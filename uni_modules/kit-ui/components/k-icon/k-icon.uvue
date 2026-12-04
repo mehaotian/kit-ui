@@ -23,8 +23,8 @@
 	})
 	// #endif
 
-	// 注入主题配置
-	const kitTheme = inject('kit-theme', null)
+	// 注入主题配置（APP 默认值须为 {}，不可用 null，否则 provide 的 UTSJSONObject 会 ClassCastException）
+	const kitTheme = inject('kit-theme', {})
 	// 获取全局配置
 	const config = getIconConfig()
 

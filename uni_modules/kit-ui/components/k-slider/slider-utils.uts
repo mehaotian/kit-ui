@@ -1,0 +1,507 @@
+/**
+ * k-slider 工具函数
+ */
+
+import type { SliderTrackRect, SliderBounds, SliderWindowResizeHandler } from './slider.type.uts'
+
+export type SliderSizeStyle = {
+	blockSize : number
+	barHeight : number
+	trackHeight : number
+}
+
+const BLOCK_MIN = 12
+const BLOCK_MAX = 28
+/** 与 uni-app x slider.tsx SLIDER_THUMB_SHADOW 一致 */
+const SLIDER_THUMB_SHADOW_LAYERS = 4
+/** 轨道上下留白 = SLIDER_THUMB_SHADOW_LAYERS */
+const SLIDER_TRACK_V_PAD = SLIDER_THUMB_SHADOW_LAYERS
+/** 比例相等判定阈值（重合态 thumb 命中） */
+export const SLIDER_RATIO_EPSILON = 0.000001
+
+/**
+ * 将滑块尺寸限制在原生 slider 允许范围内（12～28）
+ */
+export function clampBlockSize(size : number) : number {
+	if (size < BLOCK_MIN) {
+		return BLOCK_MIN
+	}
+	if (size > BLOCK_MAX) {
+		return BLOCK_MAX
+	}
+	return size
+}
+
+/**
+ * 解析 size 预设与 blockSize / barHeight 覆盖值
+ */
+export function parseSliderSize(size : string, blockSize : number, barHeight : number = 0) : SliderSizeStyle {
+	// 默认 28，对齐 uni-app x slider.tsx / slider.ts blockSize default
+	let resolvedBlock = 28
+	if (blockSize > 0) {
+		resolvedBlock = clampBlockSize(blockSize)
+	} else if (size == 'small') {
+		resolvedBlock = 14
+	} else if (size == 'large') {
+		resolvedBlock = 28
+	}
+	// 与原生 SLIDER_TRACK_HEIGHT = 2 对齐
+	let resolvedBarHeight = 2
+	if (barHeight > 0) {
+		resolvedBarHeight = barHeight
+	}
+	return {
+		blockSize: resolvedBlock,
+		barHeight: resolvedBarHeight,
+		trackHeight: resolvedBlock + SLIDER_THUMB_SHADOW_LAYERS * 2
+	}
+}
+
+/**
+ * 解析合法 min/max（max <= min 时自动修正为 min + 1）
+ */
+export function resolveSliderBounds(min : number, max : number) : SliderBounds {
+	if (max > min) {
+		return {
+			min: min,
+			max: max
+		}
+	}
+	return {
+		min: min,
+		max: min + 1
+	}
+}
+
+/**
+ * 解析轨道垂直留白（px）
+ */
+export function resolveSliderTrackPadding() : number {
+	return SLIDER_TRACK_V_PAD
+}
+
+/**
+ * 将 0～1 比例映射为 thumb 左缘 left（圆块边侧贴合轨道端点，非圆心）
+ */
+export function resolveSliderThumbLeftCalc(ratio : number, blockSize : number) : string {
+	return `calc(${ratio} * (100% - ${blockSize}px))`
+}
+
+/**
+ * 激活条 left：对齐起始 thumb 左缘
+ */
+export function resolveSliderActiveBarLeftCalc(startRatio : number, blockSize : number) : string {
+	return resolveSliderThumbLeftCalc(startRatio, blockSize)
+}
+
+/**
+ * 激活条 width：从起始 thumb 左缘到结束 thumb 右缘
+ */
+export function resolveSliderActiveBarWidthCalc(startRatio : number, endRatio : number, blockSize : number) : string {
+	const span = endRatio - startRatio
+	if (span <= 0) {
+		return `${blockSize}px`
+	}
+	return `calc(${span} * (100% - ${blockSize}px) + ${blockSize}px)`
+}
+
+/**
+ * 解析 thumb 在轨道上的可移动宽度（px）
+ */
+export function resolveSliderThumbTravel(trackWidth : number, blockSize : number) : number {
+	const travel = trackWidth - blockSize
+	if (travel < 0) {
+		return 0
+	}
+	return travel
+}
+
+/**
+ * APP setProperty 须用绝对 px（不支持 calc 百分比），thumb face 左缘位置
+ */
+export function resolveSliderThumbLeftPx(ratio : number, blockSize : number, trackWidth : number) : number {
+	return ratio * resolveSliderThumbTravel(trackWidth, blockSize)
+}
+
+/**
+ * APP 外层 thumb 容器 left（px）
+ */
+export function resolveSliderThumbOuterLeftPx(ratio : number, blockSize : number, trackWidth : number) : number {
+	return resolveSliderThumbLeftPx(ratio, blockSize, trackWidth) - SLIDER_THUMB_SHADOW_LAYERS
+}
+
+/**
+ * APP 激活条宽度（px）
+ */
+export function resolveSliderActiveBarWidthPx(
+	startRatio : number,
+	endRatio : number,
+	blockSize : number,
+	trackWidth : number
+) : number {
+	const span = endRatio - startRatio
+	if (span <= 0) {
+		return blockSize
+	}
+	return span * resolveSliderThumbTravel(trackWidth, blockSize) + blockSize
+}
+
+/**
+ * 构建 k-slider 根节点 CSS 变量（单/双滑块共用）
+ * 注意：APP Kotlin 不支持 export 函数可选参数，调用方须显式传入全部 5 个参数
+ */
+export function buildSliderCssVars(
+	blockColor : string,
+	blockSize : number,
+	trackHeight : number,
+	barHeight : number,
+	trackPadding : number
+) : string {
+	const thumbOuter = blockSize + SLIDER_THUMB_SHADOW_LAYERS * 2
+	return [
+		`--k-slider-block-color: ${blockColor}`,
+		`--k-slider-block-size: ${blockSize}px`,
+		`--k-slider-track-height: ${trackHeight}px`,
+		`--k-slider-track-padding: ${trackPadding}px`,
+		`--k-slider-bar-height: ${barHeight}px`,
+		`--k-slider-thumb-outer-size: ${thumbOuter}px`,
+		`--k-slider-ring-0-size: ${blockSize}px`,
+		`--k-slider-ring-1-size: ${blockSize + 2}px`,
+		`--k-slider-ring-2-size: ${blockSize + 4}px`,
+		`--k-slider-ring-3-size: ${blockSize + 6}px`
+	].join('; ')
+}
+
+/**
+ * 将数值限制在 min/max 区间内
+ */
+export function clampValue(value : number, min : number, max : number) : number {
+	if (value < min) {
+		return min
+	}
+	if (value > max) {
+		return max
+	}
+	return value
+}
+
+/**
+ * 按步进对齐数值
+ */
+export function snapToStep(value : number, min : number, max : number, step : number) : number {
+	if (step <= 0) {
+		return clampValue(value, min, max)
+	}
+	const offset = value - min
+	const steps = Math.round(offset / step)
+	const snapped = min + steps * step
+	return clampValue(snapped, min, max)
+}
+
+/**
+ * 数值转轨道比例（0～1）
+ */
+export function valueToRatio(value : number, min : number, max : number) : number {
+	if (max <= min) {
+		return 0
+	}
+	const ratio = (value - min) / (max - min)
+	if (ratio < 0) {
+		return 0
+	}
+	if (ratio > 1) {
+		return 1
+	}
+	return ratio
+}
+
+/**
+ * 轨道比例转数值
+ */
+export function ratioToValue(ratio : number, min : number, max : number, step : number) : number {
+	let safeRatio = ratio
+	if (safeRatio < 0) {
+		safeRatio = 0
+	}
+	if (safeRatio > 1) {
+		safeRatio = 1
+	}
+	const raw = min + safeRatio * (max - min)
+	return snapToStep(raw, min, max, step)
+}
+
+/**
+ * 解析任意输入为 number
+ */
+export function toSliderNumber(value : any) : number {
+	if (typeof value == 'number') {
+		return value
+	}
+	const text = `${value}`
+	const parsed = parseFloat(text)
+	if (isNaN(parsed)) {
+		return 0
+	}
+	return parsed
+}
+
+/**
+ * 规范化范围端点顺序
+ */
+export function normalizeRangePair(start : number, end : number) : number[] {
+	if (start <= end) {
+		return [start, end]
+	}
+	return [end, start]
+}
+
+/**
+ * 解析范围 v-model
+ */
+export function parseRangeModelValue(value : any, min : number, max : number) : number[] {
+	const bounds = resolveSliderBounds(min, max)
+	if (value instanceof Array) {
+		const arr = value as any[]
+		let start = bounds.min
+		let end = bounds.max
+		if (arr.length > 0) {
+			start = clampValue(toSliderNumber(arr[0]), bounds.min, bounds.max)
+		}
+		if (arr.length > 1) {
+			end = clampValue(toSliderNumber(arr[1]), bounds.min, bounds.max)
+		}
+		return normalizeRangePair(start, end)
+	}
+	return [bounds.min, bounds.max]
+}
+
+/**
+ * 解析默认滑块圆点颜色
+ */
+export function resolveDefaultBlockColor(blockColor : string) : string {
+	if (blockColor != '') {
+		return blockColor
+	}
+	return '#ffffff'
+}
+
+/**
+ * 从 slider 变更事件中读取数值
+ */
+export function readSliderEventValue(event : UniSliderChangeEvent, min : number, max : number) : number {
+	const detail = event.detail
+	return clampValue(detail.value, min, max)
+}
+
+/**
+ * 根据触点 X 计算轨道比例（按 thumb 半径内缩，与原生 slider 对齐）
+ */
+export function clientXToRatio(clientX : number, rect : SliderTrackRect, blockSize : number = 0) : number {
+	const inset = blockSize > 0 ? blockSize / 2 : 0
+	const innerWidth = rect.width - inset * 2
+	if (innerWidth <= 0) {
+		return 0
+	}
+	let offsetX = clientX - rect.left - inset
+	if (offsetX < 0) {
+		offsetX = 0
+	}
+	if (offsetX > innerWidth) {
+		offsetX = innerWidth
+	}
+	return offsetX / innerWidth
+}
+
+/**
+ * 读取 touch 事件 clientY
+ */
+export function readTouchClientY(event : UniTouchEvent) : number {
+	if (event.touches.length > 0) {
+		return event.touches[0].clientY
+	}
+	if (event.changedTouches.length > 0) {
+		return event.changedTouches[0].clientY
+	}
+	return 0
+}
+
+/**
+ * 判断当前手势是否以横向拖动为主（用于锁定 scroll-view 纵向滚动）
+ */
+export function isHorizontalDragGesture(
+	event : UniTouchEvent,
+	startX : number,
+	startY : number,
+	threshold : number = 6
+) : boolean {
+	const x = readTouchClientX(event)
+	const y = readTouchClientY(event)
+	const dx = Math.abs(x - startX)
+	const dy = Math.abs(y - startY)
+	if (dx <= threshold && dy <= threshold) {
+		return false
+	}
+	return dx >= dy
+}
+
+/**
+ * 阻止 touch 事件继续冒泡（配合模板 .prevent 禁用滚动）
+ */
+export function stopTouchEventBubble(event : UniTouchEvent) : void {
+	event.stopPropagation()
+}
+
+/**
+ * 读取 touch 事件 clientX（须使用 UniTouchEvent，勿用 any）
+ */
+export function readTouchClientX(event : UniTouchEvent) : number {
+	if (event.touches.length > 0) {
+		return event.touches[0].clientX
+	}
+	if (event.changedTouches.length > 0) {
+		return event.changedTouches[0].clientX
+	}
+	return 0
+}
+
+/**
+ * 规范化 range v-model（允许双端同值重叠，仅保证 start ≤ end）
+ */
+export function normalizeRangeModel(
+	start : number,
+	end : number,
+	min : number,
+	max : number,
+	step : number
+) : number[] {
+	const bounds = resolveSliderBounds(min, max)
+	const safeStart = snapToStep(clampValue(start, bounds.min, bounds.max), bounds.min, bounds.max, step)
+	const safeEnd = snapToStep(clampValue(end, bounds.min, bounds.max), bounds.min, bounds.max, step)
+	return normalizeRangePair(safeStart, safeEnd)
+}
+
+/**
+ * 根据触点位置选择更近的 thumb（同值重叠时按触点相对位置区分 start/end）
+ */
+export function pickRangeThumbByRatio(
+	ratio : number,
+	startRatio : number,
+	endRatio : number
+) : string {
+	if (Math.abs(endRatio - startRatio) < SLIDER_RATIO_EPSILON) {
+		if (ratio >= startRatio) {
+			return 'end'
+		}
+		return 'start'
+	}
+	const distStart = Math.abs(ratio - startRatio)
+	const distEnd = Math.abs(ratio - endRatio)
+	if (distStart <= distEnd) {
+		return 'start'
+	}
+	return 'end'
+}
+
+/**
+ * 计算 range 拖动后的区间
+ * 重合态：向外拖只展开当前端，向内拖才推动双端一起移动
+ */
+export function resolveRangeDragUpdate(
+	target : string,
+	snapped : number,
+	start : number,
+	end : number,
+	collapsedAtStart : boolean,
+	anchorStart : number,
+	anchorEnd : number
+) : number[] | null {
+	if (target == 'start') {
+		if (snapped == start) {
+			return null
+		}
+		let nextStart = snapped
+		let nextEnd = end
+		if (collapsedAtStart) {
+			if (snapped > anchorStart) {
+				nextEnd = snapped
+			} else {
+				nextEnd = anchorEnd
+			}
+		} else if (nextStart > nextEnd) {
+			nextEnd = nextStart
+		}
+		return normalizeRangePair(nextStart, nextEnd)
+	}
+	if (target == 'end') {
+		if (snapped == end) {
+			return null
+		}
+		let nextStart = start
+		let nextEnd = snapped
+		if (collapsedAtStart) {
+			nextStart = anchorStart
+		} else if (nextEnd < nextStart) {
+			nextStart = nextEnd
+		}
+		return normalizeRangePair(nextStart, nextEnd)
+	}
+	return null
+}
+
+// #ifndef APP
+/**
+ * 通过 UTSJSONObject 下标调用 uni.onWindowResize（WEB 端 Uni 类型未声明该 API）
+ */
+function invokeSliderUniOnWindowResize(handler : SliderWindowResizeHandler) : void {
+	const uniApi = uni as unknown as UTSJSONObject
+	const fn = uniApi['onWindowResize']
+	if (fn == null) {
+		return
+	}
+	const call = fn as ((h : SliderWindowResizeHandler) => void)
+	call(handler)
+}
+
+/**
+ * 通过 UTSJSONObject 下标调用 uni.offWindowResize
+ */
+function invokeSliderUniOffWindowResize(handler : SliderWindowResizeHandler) : void {
+	const uniApi = uni as unknown as UTSJSONObject
+	const fn = uniApi['offWindowResize']
+	if (fn == null) {
+		return
+	}
+	const call = fn as ((h : SliderWindowResizeHandler) => void)
+	call(handler)
+}
+// #endif
+
+/**
+ * 注册窗口尺寸变化监听（APP 返回 null，布局变化请 remeasure 轨道）
+ */
+export function bindSliderWindowResize(onResize : () => void) : SliderWindowResizeHandler | null {
+	// #ifdef APP
+	return null
+	// #endif
+	// #ifndef APP
+	const handler : SliderWindowResizeHandler = (_res : any) => {
+		onResize()
+	}
+	invokeSliderUniOnWindowResize(handler)
+	return handler
+	// #endif
+}
+
+/**
+ * 注销窗口尺寸变化监听
+ */
+export function unbindSliderWindowResize(handler : SliderWindowResizeHandler | null) : void {
+	// #ifdef APP
+	return
+	// #endif
+	// #ifndef APP
+	if (handler != null) {
+		invokeSliderUniOffWindowResize(handler)
+	}
+	// #endif
+}

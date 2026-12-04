@@ -92,6 +92,29 @@
 				</view>
 			</view>
 
+			<!-- 扩展控件（迭代 4） -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">扩展控件</text>
+					<text class="page-desc">slider / rate 等表单扩展控件联动</text>
+				</view>
+				<view class="demo-content demo-column">
+					<k-form ref="extendFormRef" :model="extendForm" :rules="extendRules">
+						<k-form-item label="音量" prop="volume">
+							<k-slider v-model="extendForm.volume" :show-value="true" />
+						</k-form-item>
+						<k-form-item label="服务评分" prop="score">
+							<k-rate v-model="extendForm.score" :show-score="true" />
+						</k-form-item>
+						<k-form-item label="接收通知" prop="notify">
+							<k-switch v-model="extendForm.notify" />
+						</k-form-item>
+					</k-form>
+					<k-button type="primary" text="校验提交" @click="handleExtendSubmit" />
+					<text class="demo-tip">扩展控件校验：{{ extendLog }}</text>
+				</view>
+			</view>
+
 			<!-- 主题用法 -->
 			<view class="section">
 				<view class="section-title">
@@ -164,8 +187,15 @@
 		gender : string
 	}
 
+	type ExtendFormData = {
+		volume : number
+		score : number
+		notify : boolean
+	}
+
 	const basicFormRef = ref<KFormComponentPublicInstance | null>(null)
 	const complexFormRef = ref<KFormComponentPublicInstance | null>(null)
+	const extendFormRef = ref<KFormComponentPublicInstance | null>(null)
 
 	const basicForm = reactive<BasicFormData>({
 		username: '',
@@ -209,6 +239,23 @@
 		gender: 'male'
 	})
 
+	const extendForm = reactive<ExtendFormData>({
+		volume: 40,
+		score: 0,
+		notify: true
+	})
+
+	const extendRules = {
+		volume: [
+			{ required: true, type: 'number', message: '请设置音量' },
+			{ type: 'number', min: 30, message: '音量不能低于 30' }
+		],
+		score: [
+			{ required: true, type: 'number', message: '请评分' },
+			{ type: 'number', min: 1, message: '评分不能低于 1' }
+		]
+	}
+
 	const themeForm = reactive<ThemeFormData>({
 		gender: 'male',
 		hobbies: ['read'],
@@ -217,6 +264,7 @@
 
 	const submitLog = ref<string>('暂无')
 	const validateLog = ref<string>('暂无')
+	const extendLog = ref<string>('暂无')
 
 	const themeConfig = {
 		colorPrimary: '#ea580c',
@@ -246,6 +294,18 @@
 			valid = form.validate()
 		}
 		validateLog.value = valid ? '校验通过，可提交' : '校验失败'
+	}
+
+	/**
+	 * 提交扩展控件表单
+	 */
+	const handleExtendSubmit = () => {
+		const form = extendFormRef.value
+		let valid = false
+		if (form != null) {
+			valid = form.validate()
+		}
+		extendLog.value = valid ? '校验通过' : '校验失败，请检查音量与评分'
 	}
 
 	/**

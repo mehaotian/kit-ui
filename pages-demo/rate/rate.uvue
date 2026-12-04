@@ -1,0 +1,237 @@
+<template>
+	<!-- #ifdef APP -->
+	<scroll-view style="flex: 1;">
+	<!-- #endif -->
+		<view class="page">
+			<view class="page-header">
+				<text class="page-title">k-rate 评分</text>
+				<text class="page-desc">星级评分，支持半星、只读、禁用与表单联动</text>
+			</view>
+
+			<!-- 基础用法 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">基础用法</text>
+					<text class="page-desc">v-model 双向绑定</text>
+				</view>
+				<view class="demo-content demo-column">
+					<k-rate v-model="basicValue" :show-score="true" />
+					<text class="demo-tip">当前分：{{ basicValue }}</text>
+				</view>
+			</view>
+
+			<!-- 半星 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">半星</text>
+					<text class="page-desc">allowHalf；再次点击当前值可清零</text>
+				</view>
+				<view class="demo-content demo-column">
+					<k-rate v-model="halfValue" allow-half :show-score="true" />
+					<text class="demo-tip">当前分：{{ halfValue }}</text>
+				</view>
+			</view>
+
+			<!-- 状态用法 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">状态用法</text>
+					<text class="page-desc">disabled / readonly / size / 自定义色</text>
+				</view>
+				<view class="demo-content demo-column">
+					<view class="demo-stack-item">
+						<text class="demo-label">禁用</text>
+						<k-rate v-model="disabledValue" disabled :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">只读</text>
+						<k-rate v-model="readonlyValue" readonly :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">small</text>
+						<k-rate v-model="sizeSmall" size="small" :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">large</text>
+						<k-rate v-model="sizeLarge" size="large" :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">自定义色</text>
+						<k-rate
+							v-model="colorValue"
+							active-color="#f59e0b"
+							inactive-color="#fde68a"
+							:show-score="true"
+						/>
+					</view>
+				</view>
+			</view>
+
+			<!-- 边界用法 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">边界用法</text>
+					<text class="page-desc">count / 清零 / 自定义图标</text>
+				</view>
+				<view class="demo-content demo-column">
+					<view class="demo-stack-item">
+						<text class="demo-label">3 星</text>
+						<k-rate v-model="count3" :count="3" :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">10 星</text>
+						<k-rate v-model="count10" :count="10" size="small" :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">自定义图标（心形）</text>
+						<k-rate
+							v-model="heartValue"
+							icon="heart-fill"
+							void-icon="heart-line"
+							half-icon="heart-fill"
+							active-color="#ef4444"
+							:show-score="true"
+						/>
+					</view>
+				</view>
+			</view>
+
+			<!-- 表单联动 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">表单联动</text>
+					<text class="page-desc">k-form + 最小值校验</text>
+				</view>
+				<view class="demo-content demo-column">
+					<k-form ref="formRef" :model="formData" :rules="formRules">
+						<k-form-item label="服务评分" prop="score">
+							<k-rate v-model="formData.score" :show-score="true" />
+						</k-form-item>
+						<k-form-item label="半星评分" prop="halfScore">
+							<k-rate v-model="formData.halfScore" allow-half :show-score="true" />
+						</k-form-item>
+					</k-form>
+					<k-button type="primary" text="校验提交" @click="handleFormSubmit" />
+					<text class="demo-tip">校验日志：{{ formLog }}</text>
+				</view>
+			</view>
+
+			<!-- 主题用法 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">主题用法</text>
+					<text class="page-desc">默认主题 vs k-config 注入</text>
+				</view>
+				<view class="demo-content demo-column">
+					<view class="demo-stack-item">
+						<text class="demo-label">默认（#6366f1）</text>
+						<k-rate v-model="themeDefaultValue" :show-score="true" />
+					</view>
+					<view class="demo-stack-item">
+						<text class="demo-label">橙色主题（#ea580c）</text>
+						<k-config :theme="themeConfig">
+							<k-rate v-model="themeValue" :show-score="true" />
+						</k-config>
+					</view>
+				</view>
+			</view>
+
+			<!-- 事件处理 -->
+			<view class="section">
+				<view class="section-title">
+					<text class="title-text">事件处理</text>
+					<text class="page-desc">change</text>
+				</view>
+				<view class="demo-content demo-column">
+					<k-rate v-model="eventValue" :show-score="true" @change="handleChange" />
+					<text class="demo-tip">事件日志：{{ eventLog }}</text>
+				</view>
+			</view>
+		</view>
+	<!-- #ifdef APP -->
+	</scroll-view>
+	<!-- #endif -->
+</template>
+
+<script setup lang="uts">
+	type RateFormData = {
+		score : number
+		halfScore : number
+	}
+
+	const basicValue = ref<number>(3)
+	const halfValue = ref<number>(2.5)
+	const disabledValue = ref<number>(4)
+	const readonlyValue = ref<number>(3)
+	const sizeSmall = ref<number>(2)
+	const sizeLarge = ref<number>(4)
+	const colorValue = ref<number>(3)
+	const count3 = ref<number>(2)
+	const count10 = ref<number>(7)
+	const heartValue = ref<number>(3)
+	const themeDefaultValue = ref<number>(4)
+	const themeValue = ref<number>(3)
+	const eventValue = ref<number>(1)
+	const eventLog = ref<string>('暂无')
+	const formLog = ref<string>('暂无')
+
+	const formRef = ref<KFormComponentPublicInstance | null>(null)
+
+	const formData = reactive<RateFormData>({
+		score: 0,
+		halfScore: 0
+	})
+
+	const formRules = {
+		score: [
+			{ required: true, type: 'number', message: '请评分' },
+			{ type: 'number', min: 1, message: '评分不能低于 1' }
+		],
+		halfScore: [
+			{ required: true, type: 'number', message: '请评分' },
+			{ type: 'number', min: 0.5, message: '评分不能低于 0.5' }
+		]
+	}
+
+	const themeConfig = {
+		colorPrimary: '#ea580c',
+		colorPrimaryActive: '#c2410c'
+	}
+
+	/**
+	 * 记录 change 事件
+	 */
+	const handleChange = (value : number) => {
+		eventLog.value = `change: ${value}`
+	}
+
+	/**
+	 * 提交表单校验
+	 */
+	const handleFormSubmit = () => {
+		const form = formRef.value
+		let valid = false
+		if (form != null) {
+			valid = form.validate()
+		}
+		formLog.value = valid ? '校验通过' : '校验失败，请完成评分'
+	}
+</script>
+
+<style lang="scss">
+	.demo-label {
+		font-size: 14px;
+		color: var(--k-text-color, #374151);
+		margin-bottom: 6px;
+	}
+
+	.demo-tip {
+		font-size: 12px;
+		color: var(--k-text-color-secondary, #6b7280);
+		margin-top: 8px;
+	}
+
+	.demo-stack-item {
+		margin-bottom: 12px;
+	}
+</style>

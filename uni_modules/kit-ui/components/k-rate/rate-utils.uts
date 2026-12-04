@@ -1,0 +1,148 @@
+/**
+ * k-rate 工具函数
+ * 分值钳制、半星取整、点击命中与清零判定
+ */
+
+import type { RateSizeStyle, RateStarState } from './rate.type.uts'
+
+/**
+ * 将任意值转为 number（非法时回退 defaultValue）
+ */
+export function toRateNumber(value : any, defaultValue : number = 0) : number {
+	if (typeof value == 'number') {
+		return value as number
+	}
+	if (typeof value == 'string') {
+		const parsed = parseFloat(value as string)
+		if (isNaN(parsed) == false) {
+			return parsed
+		}
+	}
+	return defaultValue
+}
+
+/**
+ * 钳制数值到 [min, max]
+ */
+export function clampRateValue(value : number, min : number, max : number) : number {
+	if (value < min) {
+		return min
+	}
+	if (value > max) {
+		return max
+	}
+	return value
+}
+
+/**
+ * 解析合法星数（至少 1）
+ */
+export function resolveRateCount(count : number) : number {
+	if (count < 1) {
+		return 1
+	}
+	return Math.floor(count)
+}
+
+/**
+ * 按步进对齐分值（整星 step=1，半星 step=0.5）
+ */
+export function snapRateValue(value : number, count : number, allowHalf : boolean) : number {
+	const max = resolveRateCount(count)
+	const clamped = clampRateValue(value, 0, max)
+	if (allowHalf) {
+		return Math.round(clamped * 2) / 2
+	}
+	return Math.round(clamped)
+}
+
+/**
+ * 规范化外部 modelValue
+ */
+export function normalizeRateValue(value : any, count : number, allowHalf : boolean) : number {
+	return snapRateValue(toRateNumber(value, 0), count, allowHalf)
+}
+
+/**
+ * 解析尺寸预设
+ */
+export function parseRateSize(size : string) : RateSizeStyle {
+	if (size == 'small') {
+		return { iconSize: 16, gap: 4 }
+	}
+	if (size == 'large') {
+		return { iconSize: 28, gap: 8 }
+	}
+	return { iconSize: 22, gap: 6 }
+}
+
+/**
+ * 根据当前分值计算第 index 颗星（1-based）的渲染态
+ * 注意：APP/Kotlin 禁止在比较式右侧写 `as number`（会误解析为 Boolean 比较）
+ */
+export function resolveStarState(value : number, index : number, allowHalf : boolean) : RateStarState {
+	if (value >= index) {
+		return 'full'
+	}
+	if (allowHalf && value >= index - 0.5) {
+		return 'half'
+	}
+	return 'void'
+}
+
+/**
+ * 根据点击落点计算目标分值
+ * @param index 1-based 星序号
+ * @param isLeftHalf 是否点在左半区（仅 allowHalf 时有效）
+ */
+export function resolveClickValue(index : number, allowHalf : boolean, isLeftHalf : boolean) : number {
+	if (allowHalf && isLeftHalf) {
+		return index - 0.5
+	}
+	return index
+}
+
+/**
+ * 再次点击当前满星时清零；否则返回 nextValue
+ */
+export function resolveToggleClearValue(current : number, nextValue : number) : number {
+	if (current == nextValue && nextValue > 0) {
+		return 0
+	}
+	return nextValue
+}
+
+/**
+ * 根据触点相对星宽的比例判断是否左半区
+ * @param localX 相对星左缘的 X
+ * @param starWidth 星宽
+ */
+export function isLeftHalfHit(localX : number, starWidth : number) : boolean {
+	if (starWidth <= 0) {
+		return false
+	}
+	return localX < starWidth / 2
+}
+
+/**
+ * 从 touch 事件读取 clientX
+ */
+export function readRateTouchClientX(event : UniTouchEvent) : number {
+	if (event.touches.length > 0) {
+		return event.touches[0].clientX
+	}
+	if (event.changedTouches.length > 0) {
+		return event.changedTouches[0].clientX
+	}
+	return 0
+}
+
+/**
+ * 格式化分值文案（半星保留一位小数）
+ */
+export function formatRateScore(value : number) : string {
+	if (Math.floor(value) == value) {
+		return `${value}`
+	}
+	return value.toFixed(1)
+}

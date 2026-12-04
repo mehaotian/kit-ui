@@ -110,7 +110,7 @@
 
 | 组件 | 说明 | 状态 |
 | --- | --- | --- |
-| k-swiper / k-swiper-item | 轮播增强 | 待开发 |
+| k-swiper / k-swiper-item | 轮播增强 | ✅ v1.1 已验收 |
 
 ---
 

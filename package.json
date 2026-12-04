@@ -15,7 +15,11 @@
     "test:icons": "node scripts/test-icon-config.js",
     "icons:test": "node scripts/test-icon-config.js",
     "check:icon-pairs": "node scripts/check-icon-pairs.js",
-    "icons:pairs": "node scripts/check-icon-pairs.js"
+    "icons:pairs": "node scripts/check-icon-pairs.js",
+    "test:slider": "node scripts/test-slider-utils.js",
+    "slider:test": "node scripts/test-slider-utils.js",
+    "test:rate": "node scripts/test-rate-utils.js",
+    "rate:test": "node scripts/test-rate-utils.js"
   },
   "keywords": [
     "uni-app",

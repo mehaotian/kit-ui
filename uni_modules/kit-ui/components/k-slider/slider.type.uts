@@ -1,0 +1,31 @@
+/**
+ * k-slider 类型定义
+ */
+
+/** 范围滑块 v-model 值 */
+export type SliderRangeValue = number[]
+
+/** 范围拖动目标 */
+export type SliderDragTarget = '' | 'start' | 'end'
+
+/** 轨道测量矩形 */
+export type SliderTrackRect = {
+	left : number
+	width : number
+}
+
+/** min/max 合法区间 */
+export type SliderBounds = {
+	min : number
+	max : number
+}
+
+/** range 手势起始锚点（重合态方向判断） */
+export type SliderRangeDragAnchor = {
+	start : number
+	end : number
+	collapsed : boolean
+}
+
+/** 窗口 resize 回调（APP 不注册） */
+export type SliderWindowResizeHandler = (res : any) => void

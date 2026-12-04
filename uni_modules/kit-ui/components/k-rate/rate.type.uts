@@ -1,0 +1,20 @@
+/**
+ * k-rate 类型定义
+ */
+
+/** 单颗星的渲染态 */
+export type RateStarState = 'full' | 'half' | 'void'
+
+/** 尺寸预设解析结果 */
+export type RateSizeStyle = {
+	iconSize : number
+	gap : number
+}
+
+/** 单颗星展示数据 */
+export type RateStarItem = {
+	index : number
+	state : RateStarState
+	iconName : string
+	color : string
+}

@@ -1,0 +1,371 @@
+<script setup lang="uts">
+	import { inject, computed, type ComputedRef } from 'vue'
+	import { buildThemeStyle, resolvePrimaryColor } from '../../utils/theme.uts'
+	import { K_FORM_ITEM_VALIDATE_TRIGGER_KEY, K_FORM_ITEM_DISABLED_KEY } from '../k-form/form-context.uts'
+	import {
+		normalizeRateValue,
+		parseRateSize,
+		resolveStarState,
+		resolveClickValue,
+		resolveToggleClearValue,
+		resolveRateCount,
+		formatRateScore
+	} from './rate-utils.uts'
+	import type { RateStarItem, RateStarState } from './rate.type.uts'
+
+	/**
+	 * k-rate 评分
+	 * 自绘星级：k-icon + 点击选星；半星用左右命中层，避免 createSelectorQuery
+	 */
+
+	type KRateProps = {
+		modelValue ?: number
+		count ?: number
+		allowHalf ?: boolean
+		disabled ?: boolean
+		readonly ?: boolean
+		size ?: string
+		activeColor ?: string
+		inactiveColor ?: string
+		icon ?: string
+		voidIcon ?: string
+		halfIcon ?: string
+		showScore ?: boolean
+		customStyle ?: string
+	}
+
+	const props = withDefaults(defineProps<KRateProps>(), {
+		modelValue: 0,
+		count: 5,
+		allowHalf: false,
+		disabled: false,
+		readonly: false,
+		size: 'medium',
+		activeColor: '',
+		inactiveColor: '',
+		icon: 'star-fill',
+		voidIcon: 'star-line',
+		halfIcon: 'star-half-fill',
+		showScore: false,
+		customStyle: ''
+	})
+
+	const emit = defineEmits<{
+		'update:modelValue' : [value: number]
+		change : [value: number]
+	}>()
+
+	const themeConfig = inject('kit-theme', {})
+	const validateByTrigger = inject<((trigger : string) => boolean) | null>(
+		K_FORM_ITEM_VALIDATE_TRIGGER_KEY,
+		null
+	)
+	const formItemDisabled = inject<ComputedRef<boolean> | null>(K_FORM_ITEM_DISABLED_KEY, null)
+
+	/**
+	 * 实际禁用状态（组件 disabled 或表单项禁用）
+	 */
+	const resolvedDisabled = computed((): boolean => {
+		if (props.disabled) {
+			return true
+		}
+		if (formItemDisabled != null && formItemDisabled.value) {
+			return true
+		}
+		return false
+	})
+
+	/**
+	 * 是否不可交互（禁用或只读）
+	 */
+	const isInteractiveLocked = computed((): boolean => {
+		return resolvedDisabled.value || props.readonly
+	})
+
+	/**
+	 * 合法星数
+	 */
+	const resolvedCount = computed((): number => {
+		return resolveRateCount(props.count)
+	})
+
+	/**
+	 * 规范化后的当前分值
+	 */
+	const currentValue = computed((): number => {
+		return normalizeRateValue(props.modelValue, resolvedCount.value, props.allowHalf)
+	})
+
+	/**
+	 * 解析激活色
+	 */
+	const resolvedActiveColor = computed((): string => {
+		if (props.activeColor != '') {
+			return props.activeColor
+		}
+		// #ifdef APP
+		return resolvePrimaryColor(themeConfig)
+		// #endif
+		// #ifndef APP
+		return 'var(--k-color-primary, #6366f1)'
+		// #endif
+	})
+
+	/**
+	 * 解析未选中色
+	 */
+	const resolvedInactiveColor = computed((): string => {
+		if (props.inactiveColor != '') {
+			return props.inactiveColor
+		}
+		// #ifdef APP
+		return '#d1d5db'
+		// #endif
+		// #ifndef APP
+		return 'var(--k-border-color, #d1d5db)'
+		// #endif
+	})
+
+	/**
+	 * 尺寸预设
+	 */
+	const sizeStyle = computed(() => {
+		return parseRateSize(props.size)
+	})
+
+	/**
+	 * 图标尺寸字符串（传给 k-icon）
+	 */
+	const iconSizeText = computed((): string => {
+		return `${sizeStyle.value.iconSize}`
+	})
+
+	/**
+	 * 单颗星容器尺寸（命中层与图标对齐）
+	 */
+	const starBoxStyle = computed((): string => {
+		const px = sizeStyle.value.iconSize
+		return `width: ${px}px; height: ${px}px;`
+	})
+
+	/**
+	 * 分值文案
+	 */
+	const scoreText = computed((): string => {
+		return formatRateScore(currentValue.value)
+	})
+
+	/**
+	 * 根节点 class
+	 */
+	const rootClass = computed((): string => {
+		const classes : string[] = ['kit-ui--root', 'k-rate']
+		if (resolvedDisabled.value) {
+			classes.push('k-rate--disabled')
+		}
+		if (props.readonly) {
+			classes.push('k-rate--readonly')
+		}
+		return classes.join(' ')
+	})
+
+	/**
+	 * 根节点样式（主题 + 自定义）
+	 */
+	const rootStyle = computed((): string => {
+		return buildThemeStyle(themeConfig, props.customStyle)
+	})
+
+	/**
+	 * 根据渲染态取图标名
+	 */
+	function resolveIconName(state : RateStarState) : string {
+		if (state == 'full') {
+			return props.icon
+		}
+		if (state == 'half') {
+			return props.halfIcon
+		}
+		return props.voidIcon
+	}
+
+	/**
+	 * 根据渲染态取颜色
+	 */
+	function resolveIconColor(state : RateStarState) : string {
+		if (state == 'void') {
+			return resolvedInactiveColor.value
+		}
+		return resolvedActiveColor.value
+	}
+
+	/**
+	 * 星列表（用于 v-for）
+	 */
+	const starList = computed((): RateStarItem[] => {
+		const list : RateStarItem[] = []
+		const count = resolvedCount.value
+		const value = currentValue.value
+		let i = 1
+		while (i <= count) {
+			const state = resolveStarState(value, i, props.allowHalf)
+			list.push({
+				index: i,
+				state: state,
+				iconName: resolveIconName(state),
+				color: resolveIconColor(state)
+			})
+			i++
+		}
+		return list
+	})
+
+	/**
+	 * 星项左边距（首颗为 0，其余用 margin；禁止 CSS gap）
+	 */
+	function starItemStyle(index : number) : string {
+		const box = starBoxStyle.value
+		if (index <= 1) {
+			return box
+		}
+		return `${box} margin-left: ${sizeStyle.value.gap}px;`
+	}
+
+	/**
+	 * 提交分值变更
+	 */
+	function commitValue(next : number) : void {
+		const normalized = normalizeRateValue(next, resolvedCount.value, props.allowHalf)
+		const cleared = resolveToggleClearValue(currentValue.value, normalized)
+		if (cleared == currentValue.value) {
+			return
+		}
+		emit('update:modelValue', cleared)
+		emit('change', cleared)
+		if (validateByTrigger != null) {
+			validateByTrigger('change')
+		}
+	}
+
+	/**
+	 * 处理选星（含再次点击满星清零）
+	 */
+	function applyStarSelection(index : number, isLeftHalf : boolean) : void {
+		if (isInteractiveLocked.value) {
+			return
+		}
+		const rawNext = resolveClickValue(index, props.allowHalf, isLeftHalf)
+		commitValue(rawNext)
+	}
+
+	/**
+	 * 整星点击（不允许半星）
+	 */
+	function handleFullStarClick(index : number) : void {
+		applyStarSelection(index, false)
+	}
+
+	/**
+	 * 半星：点击左半区
+	 */
+	function handleLeftHalfClick(index : number) : void {
+		applyStarSelection(index, true)
+	}
+
+	/**
+	 * 半星：点击右半区
+	 */
+	function handleRightHalfClick(index : number) : void {
+		applyStarSelection(index, false)
+	}
+</script>
+
+<template>
+	<view :class="rootClass" :style="rootStyle">
+		<view class="k-rate__stars">
+			<view
+				v-for="item in starList"
+				:key="item.index"
+				class="k-rate__star"
+				:style="starItemStyle(item.index)"
+			>
+				<k-icon
+					class="k-rate__icon"
+					:name="item.iconName"
+					:size="iconSizeText"
+					:color="item.color"
+					:disabled="isInteractiveLocked"
+				/>
+				<!-- 整星命中层 -->
+				<view
+					v-if="!allowHalf"
+					class="k-rate__hit k-rate__hit--full"
+					@click="handleFullStarClick(item.index)"
+				/>
+				<!-- 半星：左右命中层叠在图标上 -->
+				<view v-else class="k-rate__hit k-rate__hit--split">
+					<view class="k-rate__hit-half" @click="handleLeftHalfClick(item.index)" />
+					<view class="k-rate__hit-half" @click="handleRightHalfClick(item.index)" />
+				</view>
+			</view>
+		</view>
+		<text v-if="showScore" class="k-rate__score">{{ scoreText }}</text>
+	</view>
+</template>
+
+<style lang="scss">
+	.k-rate {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: nowrap;
+	}
+
+	.k-rate__stars {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: nowrap;
+	}
+
+	.k-rate__star {
+		position: relative;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.k-rate__icon {
+		position: relative;
+	}
+
+	.k-rate__hit {
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+	}
+
+	.k-rate__hit--split {
+		display: flex;
+		flex-direction: row;
+	}
+
+	.k-rate__hit-half {
+		flex: 1;
+		height: 100%;
+	}
+
+	.k-rate__score {
+		margin-left: 8px;
+		font-size: 14px;
+		color: var(--k-text-color-secondary, #6b7280);
+		line-height: 1.2;
+	}
+
+	.k-rate--disabled {
+		opacity: 0.5;
+	}
+</style>
