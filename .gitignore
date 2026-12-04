@@ -9,6 +9,7 @@ node_modules/
 # HBuilderX and generated output
 unpackage/
 .hbuilderx/
+/examples/vapor/uni_modules/
 /build/
 /dist/
 /lib/

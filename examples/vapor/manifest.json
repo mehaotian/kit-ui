@@ -1,0 +1,17 @@
+{
+  "name": "kit-ui-vapor",
+  "appid": "__UNI__E98EBE4",
+  "description": "kit-ui M1 工具链独立消费样板",
+  "versionName": "0.0.1",
+  "versionCode": 1,
+  "uni-app-x": {
+    "vapor": true,
+    "styleIsolationVersion": "2",
+    "vapor-render-target": "bytecode",
+    "vapor-default-script-lang": "ts"
+  },
+  "uniStatistics": { "enable": false },
+  "mp-weixin": { "appid": "", "usingComponents": true },
+  "mp-alipay": { "usingComponents": true },
+  "vueVersion": "3"
+}

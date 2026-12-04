@@ -1,0 +1,38 @@
+<script setup lang="ts">
+import type { Mode } from '../fixture'
+
+withDefaults(defineProps<{ mode?: Mode; accent?: string }>(), {
+	mode: 'auto',
+	accent: '',
+})
+</script>
+
+<template>
+	<text
+		class="isolation-probe"
+		:class="`isolation-probe--${mode}`"
+		:style="accent ? { color: accent } : {}"
+		>样式隔离与主题探针</text
+	>
+</template>
+
+<style>
+.isolation-probe {
+	padding: 16px;
+	margin-bottom: 12px;
+	border-radius: 12px;
+	font-size: 16px;
+	color: var(--probe-text, #334155);
+	background-color: var(--probe-surface, #f1f5f9);
+}
+.isolation-probe--dark {
+	--probe-text: #e2e8f0;
+	--probe-surface: #1e293b;
+}
+@media (prefers-color-scheme: dark) {
+	.isolation-probe--auto {
+		--probe-text: #e2e8f0;
+		--probe-surface: #1e293b;
+	}
+}
+</style>

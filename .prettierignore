@@ -1,5 +1,5 @@
 node_modules/
 unpackage/
 docs/archive/
-pages/
-pages-demo/
+/pages/
+/pages-demo/

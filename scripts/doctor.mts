@@ -1,61 +1,46 @@
-import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
 import { compareVersions, readJson, root } from './lib/project.mts'
+import { hbuilderxInfo, projectConfig } from './lib/hbuilderx.mts'
 
-const config = readJson<{
-	phase: string
-	nodeMinimum: string
-	hbuilderxMinimum: string
-	hbuilderxCandidate: string
-}>(path.join(root, 'project.config.json'))
-const manifest = readJson<{ 'uni-app-x': { vapor?: boolean } }>(
-	path.join(root, 'manifest.json'),
+const args = process.argv.slice(2)
+const projectIndex = args.indexOf('--project')
+if (projectIndex !== -1 && !args[projectIndex + 1])
+	throw new Error('--project 缺少路径')
+const target = path.resolve(
+	root,
+	projectIndex === -1 ? '.' : args[projectIndex + 1]!,
 )
-const candidates = process.env.KIT_UI_HBUILDERX
-	? [process.env.KIT_UI_HBUILDERX]
-	: ['/Applications/HBuilderX.app', '/Applications/HBuilderX-Alpha.app']
-const installed = candidates
-	.filter((p) => fs.existsSync(p))
-	.map((app) => {
-		const result = spawnSync(
-			'/usr/libexec/PlistBuddy',
-			[
-				'-c',
-				'Print :CFBundleShortVersionString',
-				path.join(app, 'Contents/Info.plist'),
-			],
-			{ encoding: 'utf8' },
-		)
-		return {
-			path: app,
-			version: result.status === 0 ? result.stdout.trim() : null,
-		}
-	})
+const manifest = readJson<{
+	'uni-app-x': { vapor?: boolean; 'vapor-default-script-lang'?: string }
+}>(path.join(target, 'manifest.json'))
 const nodeReady =
-	compareVersions(process.versions.node, config.nodeMinimum) >= 0
-const compilerReady = installed.some(
-	(app) => app.version === config.hbuilderxCandidate,
-)
+	compareVersions(process.versions.node, projectConfig.nodeMinimum) >= 0
+const hbuilderx = hbuilderxInfo()
 const vaporEnabled = manifest['uni-app-x'].vapor === true
+const scriptLang =
+	manifest['uni-app-x']['vapor-default-script-lang'] ??
+	(vaporEnabled ? 'ts' : 'uts')
 console.log(
 	JSON.stringify(
 		{
-			phase: config.phase,
+			phase: projectConfig.phase,
+			project: target,
 			node: {
 				version: process.versions.node,
-				minimum: config.nodeMinimum,
+				minimum: projectConfig.nodeMinimum,
 				ready: nodeReady,
 			},
 			hbuilderx: {
-				candidate: config.hbuilderxCandidate,
-				minimum: config.hbuilderxMinimum,
-				installed,
-				candidateAvailable: compilerReady,
+				expected: {
+					version: projectConfig.hbuilderxCandidate,
+					compiler: projectConfig.hbuilderxCompiler,
+				},
+				...hbuilderx,
 			},
 			vaporEnabled,
+			scriptLang,
 			validation:
-				'尚需真实 HBuilderX 编译、基座与设备验收；本命令只检查环境和配置。',
+				'仅检查本项目配置与本机工具链指纹，不代表真实编译、运行或多端验收。',
 		},
 		null,
 		2,
@@ -63,6 +48,7 @@ console.log(
 )
 if (
 	!nodeReady ||
-	(process.argv.includes('--strict') && (!compilerReady || !vaporEnabled))
+	(args.includes('--strict') &&
+		(!hbuilderx.ready || !vaporEnabled || scriptLang !== 'ts'))
 )
 	process.exitCode = 1

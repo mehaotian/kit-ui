@@ -11,10 +11,15 @@ import {
 	routeErrors,
 	type PagesConfig,
 } from './lib/project.mts'
+import { projectConfig } from './lib/hbuilderx.mts'
+import { sampleSourceFiles } from './lib/vapor-sample.mts'
+
+const sampleRoot = path.join(root, projectConfig.vaporSample)
+const sampleFiles = sampleSourceFiles()
 
 const sourceFiles = ['uni_modules/kit-ui', 'pages', 'pages-demo']
 	.flatMap((dir) => filesUnder(path.join(root, dir)))
-	.concat(path.join(root, 'App.uvue'), path.join(root, 'main.uts'))
+	.concat(path.join(root, 'App.uvue'), path.join(root, 'main.uts'), sampleFiles)
 	.filter((file) => /\.(?:uvue|uts|ts|scss)$/.test(file))
 const findings = sourceFiles.flatMap((file) =>
 	migrationFindings(
@@ -45,13 +50,20 @@ if (process.argv.includes('--update-baseline')) {
 	)
 	const pages = readJson<PagesConfig>(path.join(root, 'pages.json'))
 	errors.push(...routeErrors(root, pages))
+	const samplePages = readJson<PagesConfig>(path.join(sampleRoot, 'pages.json'))
+	errors.push(...routeErrors(sampleRoot, samplePages))
 	const routeCount =
 		pages.pages.length +
 		(pages.subPackages ?? []).reduce(
 			(sum, group) => sum + group.pages.length,
 			0,
 		)
-	const docs = ['README.md', 'AGENTS.md', 'scripts/README.md']
+	const docs = [
+		'README.md',
+		'AGENTS.md',
+		'scripts/README.md',
+		`${projectConfig.vaporSample}/README.md`,
+	]
 		.map((f) => path.join(root, f))
 		.concat(
 			filesUnder(path.join(root, '.cursor')).filter((f) =>
@@ -85,7 +97,7 @@ if (process.argv.includes('--update-baseline')) {
 		0,
 	)
 	console.log(
-		`迁移特征：当前 ${remaining} / 初始 ${recorded}；${routeCount} 条路由；检查 ${docs.length} 份当前文档/AI 文件。`,
+		`迁移特征：当前 ${remaining} / 初始 ${recorded}；主工程 ${routeCount} 条路由，蒸汽样板 ${samplePages.pages.length} 条；检查 ${docs.length} 份当前文档/AI 文件。`,
 	)
 	console.log(
 		errors.length

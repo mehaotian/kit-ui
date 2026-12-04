@@ -6,8 +6,8 @@
   "scripts": {
     "check": "npm run typecheck && npm run format:check && npm run quality && npm test",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md",
-    "format": "prettier --write AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md",
+    "format:check": "prettier --check AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md examples/vapor/README.md \"examples/vapor/*.{ts,json,html}\" \"examples/vapor/{components,pages}/**/*.uvue\" examples/vapor/App.uvue",
+    "format": "prettier --write AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md examples/vapor/README.md \"examples/vapor/*.{ts,json,html}\" \"examples/vapor/{components,pages}/**/*.uvue\" examples/vapor/App.uvue",
     "quality": "node --experimental-strip-types scripts/check-project.mts",
     "quality:baseline": "node --experimental-strip-types scripts/check-project.mts --update-baseline",
     "doctor": "node --experimental-strip-types scripts/doctor.mts",
@@ -17,7 +17,10 @@
     "test:rate": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/rate.test.mjs",
     "test:icons": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/icons.test.mjs",
     "generate:icons": "node scripts/generate-icon-config.js",
-    "check:icon-pairs": "node scripts/check-icon-pairs.js"
+    "check:icon-pairs": "node scripts/check-icon-pairs.js",
+    "doctor:sample": "node --experimental-strip-types scripts/doctor.mts --project examples/vapor --strict",
+    "vapor:prepare": "node --experimental-strip-types scripts/prepare-vapor.mts",
+    "vapor:build": "node --experimental-strip-types scripts/build-vapor.mts"
   },
   "keywords": [
     "uni-app",

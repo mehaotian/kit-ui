@@ -8,13 +8,13 @@
 
 ## 当前阶段
 
-当前是 M0 基建阶段。现有运行工程仍是待迁移的 UTS/VDOM 基线，尚未切换 vapor。不要把 Node 检查通过写成蒸汽编译、六端或视觉验收通过；不要为让检查变绿自动扩大迁移豁免。
+当前是 M1.1 工具链与独立样板阶段，使用用户指定的 HBuilderX-dev。根目录运行工程仍是待迁移的 UTS/VDOM 基线；examples/vapor 单独开启 vapor/TS，按平台记录编译与运行。不要把 Node 检查通过写成蒸汽编译、六端或视觉验收通过；不要为让检查变绿自动扩大迁移豁免。
 
 先读 [当前计划](docs/开发计划.md) 和 [项目规范](docs/项目规范.md)，按变更阅读 [基建与验证](docs/基建与验证.md)、[平台矩阵](docs/平台支持矩阵.md)、[问题清单](docs/迁移问题清单.md)。历史文档只在 docs/archive，用作问题背景。
 
 ## 执行要求
 
-- 新通用组件采用 `.uvue` / `<script setup lang="ts">`；既有 UTS 按工作包迁移，原生插件保留必要 UTS。当前编译链尚未升级时，先验证再接入 TS 组件。
+- 新通用组件采用 `.uvue` / `<script setup lang="ts">`；既有 UTS 按工作包迁移，原生插件保留必要 UTS。新 TS 实现先在独立样板验证，再按工作包接入主工程。
 - props/emits/slots 按职责裁剪；业务流程不进入基础组件。组件在 `uni_modules/kit-ui/components/`，演示在 `pages-demo/`，路由同步 pages.json。
 - 主题令牌、CSS 与命令式实色必须同源；检查 light/dark/auto 和默认无 Config 情形。
 - 使用最小必要检查。基建变更运行 `npm run check`；组件变更另按平台矩阵使用真实 HBuilderX 构建与运行，不用热更新替代全量编译。

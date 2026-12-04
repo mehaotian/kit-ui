@@ -1,0 +1,12 @@
+<script setup lang="ts">
+onLaunch(() => {
+	console.log('KIT_UI_VAPOR_READY')
+})
+</script>
+
+<style>
+/* 此类与样板组件内同名，检查隔离 2.0 是否阻止全局 class 穿透。 */
+.isolation-probe {
+	color: #dc2626;
+}
+</style>

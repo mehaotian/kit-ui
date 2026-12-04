@@ -1,8 +1,14 @@
 {
-  "phase": "M0-foundation",
+  "phase": "M1-toolchain",
   "nodeMinimum": "22.14.0",
   "hbuilderxMinimum": "5.31.0",
-  "hbuilderxCandidate": "5.38.2026113003",
+  "hbuilderxCandidate": "5.41.2026120303-dev",
+  "hbuilderxApp": "/Applications/HBuilderX-Dev.app",
+  "hbuilderxCompiler": {
+    "version": "5.41.2026120311.1803",
+    "build": "macosx:dev:45c1e23e15"
+  },
+  "vaporSample": "examples/vapor",
   "platformTargets": [
     "android",
     "ios",
