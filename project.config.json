@@ -1,0 +1,14 @@
+{
+  "phase": "M0-foundation",
+  "nodeMinimum": "22.14.0",
+  "hbuilderxMinimum": "5.31.0",
+  "hbuilderxCandidate": "5.38.2026113003",
+  "platformTargets": [
+    "android",
+    "ios",
+    "harmony",
+    "web",
+    "mp-weixin",
+    "mp-alipay"
+  ]
+}

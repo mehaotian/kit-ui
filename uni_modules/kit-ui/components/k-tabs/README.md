@@ -2,7 +2,7 @@
 
 页内分区切换：Tab 导航头由 `k-tabs` 统一渲染，内容区由 `k-tab-pane` 承载。
 
-> v1 范围：`line` / `card` / `button`、`scrollable`、`lazy`、`beforeChange`、徽标与图标。不含 `label` slot、`swipeable`、吸顶（见 `docs/k-tabs开发计划.md` §1.3）。
+> v1 范围：`line` / `card` / `button`、`scrollable`、`lazy`、`beforeChange`、徽标与图标。不含 `label` slot、`swipeable`、吸顶（见 `docs/archive/vdom/k-tabs开发计划.md` §1.3）。
 
 ## 基础用法
 
@@ -124,13 +124,13 @@ k-tab-pane             面板注册与 lazy 挂载
 | APP | 指示器走 `setProperty`；`k-tabs-nav-wrap` 注册指示器 ref |
 | 微信 MP | `scroll-view` 与 Tab 项 `id` 须在 **同一组件**（`k-tabs-nav-wrap`）；`scroll-into-view` 先清空再赋值；card/button 尺寸修饰类挂在 `nav-wrap` |
 
-详见 `docs/k-tabs跨端实现说明.md`。
+详见 `docs/archive/vdom/k-tabs跨端实现说明.md`。
 
 ## 注意事项
 
 1. **少量 Tab（如 3～5 个）且带徽标**：优先使用 `stretch` 均分宽度；不要对少量 Tab 强行 `scrollable`。
 2. 未设 `stretch` 时，若 Tab 总宽超出容器（徽标/长标题），组件会 **自动切换为 scrollable**（带 8px 滞后，避免临界宽度抖动）。
-3. 维护时不要对内部 `forceScrollByOverflow` 加 reactive watch 触发重测，详见 `docs/k-tabs跨端实现说明.md` §3.4。
+3. 维护时不要对内部 `forceScrollByOverflow` 加 reactive watch 触发重测，详见 `docs/archive/vdom/k-tabs跨端实现说明.md` §3.4。
 3. `value-type="name"` 时请勿混用未设 `name` 的 pane 与字符串 name 随意切换逻辑。
 4. 非法 `v-model`（无对应 pane）会在布局同步时自动回退到首项。
 5. 面板内嵌 `scroll-view` 时需注意与页面滚动协调，见演示页注释。
@@ -139,7 +139,7 @@ k-tab-pane             面板注册与 lazy 挂载
 
 ## 相关文档
 
-- 方案与 API：`docs/k-tabs开发计划.md`
-- 跨端实现：`docs/k-tabs跨端实现说明.md`
-- 三端验收：`docs/k-tabs三端冒烟验收清单.md`
+- 方案与 API：`docs/archive/vdom/k-tabs开发计划.md`
+- 跨端实现：`docs/archive/vdom/k-tabs跨端实现说明.md`
+- 三端验收：`docs/archive/vdom/k-tabs三端冒烟验收清单.md`
 - 演示页：`pages-demo/tabs/tabs.uvue`

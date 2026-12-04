@@ -2,7 +2,7 @@
 
 异步列表页的 **loading / empty / error** 状态壳 + **footer 分页位**。容器透明、无边框；**行内容请用 `k-cell` 或自定义 slot**。
 
-> v2 定位见 `docs/k-list架构重构与二期列表规划.md`
+> v2 定位见 `docs/archive/vdom/k-list架构重构与二期列表规划.md`
 
 ## 基础用法
 
@@ -145,7 +145,7 @@
 
 静态列表：`finished` 默认 `true` 且未触发过分页 → **不展示 footer**。
 
-逻辑实现见 `list-utils.uts`，与 `docs/k-list质量提升与9.8目标方案.md` 一致。
+逻辑实现见 `list-utils.uts`，与 `docs/archive/vdom/k-list质量提升与9.8目标方案.md` 一致。
 
 ## v1 → v2 迁移
 

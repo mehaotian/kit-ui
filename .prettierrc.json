@@ -1,0 +1,10 @@
+{
+  "singleQuote": true,
+  "semi": false,
+  "useTabs": true,
+  "trailingComma": "all",
+  "overrides": [
+    { "files": ["*.md", "*.json", "*.yml"], "options": { "useTabs": false } },
+    { "files": "*.mdc", "options": { "parser": "markdown", "useTabs": false } }
+  ]
+}

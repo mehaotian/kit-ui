@@ -69,7 +69,7 @@
 | APP | autoplay 切换重建 swiper、浮层实色兜底 |
 | WEB | `pause-on-hover` 悬停暂停自动播放 |
 
-业务侧 **统一写 `:list`**，不必为各端分别处理 swiper 结构。详见 `docs/k-swiper跨端实现说明.md`。
+业务侧 **统一写 `:list`**，不必为各端分别处理 swiper 结构。详见 `docs/archive/vdom/k-swiper跨端实现说明.md`。
 
 ### 8. 交互能力补齐
 
@@ -212,7 +212,7 @@ const banners = [
 ## 注意事项
 
 - `list` 与 default slot **二选一**；有 `list` 时忽略 slot。
-- **微信小程序**：须用 `:list` 数据驱动；slot / `k-swiper-item` 子组件不可用（见 `docs/k-swiper跨端实现说明.md`）。
+- **微信小程序**：须用 `:list` 数据驱动；slot / `k-swiper-item` 子组件不可用（见 `docs/archive/vdom/k-swiper跨端实现说明.md`）。
 - slot + `indicator-type="line"` / `number` 需设置 `item-count`（WEB / APP）。
 - `list` 项可为 `string`（纯图片 URL）或 `{ image, title, desc }` 对象。
 - 底层仍为原生 `swiper`，手势与性能与原生一致。
@@ -220,6 +220,6 @@ const banners = [
 ## 演示与文档
 
 - 演示页：`pages-demo/swiper/swiper.uvue`
-- 产品价值：`docs/k-swiper产品价值说明.md`
-- 开发计划：`docs/k-swiper开发计划.md`
-- 跨端说明：`docs/k-swiper跨端实现说明.md`
+- 产品价值：`docs/archive/vdom/k-swiper产品价值说明.md`
+- 开发计划：`docs/archive/vdom/k-swiper开发计划.md`
+- 跨端说明：`docs/archive/vdom/k-swiper跨端实现说明.md`

@@ -2,7 +2,7 @@
 
 页面级顶部导航栏，适用于 `navigationStyle: custom` 场景。内置状态栏安全区适配，**微信小程序自动避让右侧胶囊**。
 
-> v1 范围：fixed/placeholder、三列布局、leftArrow+leftText、disabled、主题色、窗口 resize 重算。不含搜索栏/透明沉浸（见 `docs/k-navbar开发计划.md` §1.3）。
+> v1 范围：fixed/placeholder、三列布局、leftArrow+leftText、disabled、主题色、窗口 resize 重算。不含搜索栏/透明沉浸（见 `docs/archive/vdom/k-navbar开发计划.md` §1.3）。
 
 ## 基础用法
 
@@ -92,7 +92,7 @@
 - 标题 absolute 全宽 overlay，相对**整屏**居中（与原生 navbar 一致）
 - 仅 `#ifdef MP-WEIXIN`；其他端走 APP/WEB 逻辑
 
-详见 `docs/k-navbar跨端实现说明.md`。
+详见 `docs/archive/vdom/k-navbar跨端实现说明.md`。
 
 ## 演示页
 
@@ -110,6 +110,6 @@
 
 ## 相关文档
 
-- 方案：`docs/k-navbar开发计划.md`
-- 跨端：`docs/k-navbar跨端实现说明.md`
-- 验收：`docs/k-navbar三端冒烟验收清单.md`
+- 方案：`docs/archive/vdom/k-navbar开发计划.md`
+- 跨端：`docs/archive/vdom/k-navbar跨端实现说明.md`
+- 验收：`docs/archive/vdom/k-navbar三端冒烟验收清单.md`

@@ -119,7 +119,7 @@ range 自绘模式在横向拖动时会：
 | 单滑块 | 原生 `<slider>` | `k-slider.uvue` |
 | 范围 | 自绘 touch | `k-slider-range.uvue` |
 
-跨端差异见 `docs/k-slider跨端实现说明.md`。
+跨端差异见 `docs/archive/vdom/k-slider跨端实现说明.md`。
 
 ## 主题变量
 

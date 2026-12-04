@@ -4,22 +4,20 @@
   "description": "kit-ui 组件库 - 基于 uni-app x 的跨端组件库",
   "main": "main.uts",
   "scripts": {
-    "dev:h5": "echo '请使用 HBuilderX 运行到浏览器'",
-    "dev:mp-weixin": "echo '请使用 HBuilderX 运行到微信小程序开发者工具'",
-    "dev:app": "echo '请使用 HBuilderX 运行到手机或模拟器'",
-    "build:h5": "echo '请使用 HBuilderX 发行到 H5'",
-    "build:mp-weixin": "echo '请使用 HBuilderX 发行到微信小程序'",
-    "build:app": "echo '请使用 HBuilderX 发行到 App'",
+    "check": "npm run typecheck && npm run format:check && npm run quality && npm test",
+    "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md",
+    "format": "prettier --write AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md",
+    "quality": "node --experimental-strip-types scripts/check-project.mts",
+    "quality:baseline": "node --experimental-strip-types scripts/check-project.mts --update-baseline",
+    "doctor": "node --experimental-strip-types scripts/doctor.mts",
+    "doctor:strict": "node --experimental-strip-types scripts/doctor.mts --strict",
+    "test": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/*.test.mjs",
+    "test:slider": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/slider.test.mjs",
+    "test:rate": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/rate.test.mjs",
+    "test:icons": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/icons.test.mjs",
     "generate:icons": "node scripts/generate-icon-config.js",
-    "icons": "node scripts/generate-icon-config.js",
-    "test:icons": "node scripts/test-icon-config.js",
-    "icons:test": "node scripts/test-icon-config.js",
-    "check:icon-pairs": "node scripts/check-icon-pairs.js",
-    "icons:pairs": "node scripts/check-icon-pairs.js",
-    "test:slider": "node scripts/test-slider-utils.js",
-    "slider:test": "node scripts/test-slider-utils.js",
-    "test:rate": "node scripts/test-rate-utils.js",
-    "rate:test": "node scripts/test-rate-utils.js"
+    "check:icon-pairs": "node scripts/check-icon-pairs.js"
   },
   "keywords": [
     "uni-app",
@@ -33,19 +31,24 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-org/kit-ui.git"
+    "url": "git+https://github.com/mehaotian/kit-ui.git"
   },
   "bugs": {
-    "url": "https://github.com/your-org/kit-ui/issues"
+    "url": "https://github.com/mehaotian/kit-ui/issues"
   },
-  "homepage": "https://github.com/your-org/kit-ui#readme",
+  "homepage": "https://github.com/mehaotian/kit-ui",
   "engines": {
-    "HBuilderX": ">=3.8.0"
+    "node": ">=22.14.0",
+    "HBuilderX": ">=5.31.0"
   },
   "uni-app": {
     "scripts": {}
   },
   "devDependencies": {
-    "@iconify-json/ant-design": "^1.2.5"
-  }
+    "@iconify-json/ant-design": "^1.2.5",
+    "@types/node": "22.14.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "private": true
 }
