@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-radio 单选框</text>
-				<text class="page-desc">用于在多个互斥选项中选择一项，支持组管理与按钮形态</text>
+				<text class="page-desc"
+					>用于在多个互斥选项中选择一项，支持组管理与按钮形态</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -19,7 +34,9 @@
 						<k-radio name="male" label="男" />
 						<k-radio name="female" label="女" />
 					</k-radio-group>
-					<text class="demo-tip">当前选中：{{ gender == '' ? '未选择' : gender }}</text>
+					<text class="demo-tip"
+						>当前选中：{{ gender == '' ? '未选择' : gender }}</text
+					>
 				</view>
 			</view>
 
@@ -114,9 +131,15 @@
 						</k-radio>
 					</k-radio-group>
 					<view class="demo-row">
-						<k-radio v-model="singleValue" name="agree" label="独立单选（布尔值）" />
+						<k-radio
+							v-model="singleValue"
+							name="agree"
+							label="独立单选（布尔值）"
+						/>
 					</view>
-					<text class="demo-tip">独立值：{{ singleValue ? 'true' : 'false' }}</text>
+					<text class="demo-tip"
+						>独立值：{{ singleValue ? 'true' : 'false' }}</text
+					>
 				</view>
 			</view>
 
@@ -132,7 +155,9 @@
 						<k-radio name="a" label="选项 A" />
 						<k-radio name="b" label="选项 B" />
 					</k-radio-group>
-					<text class="demo-theme-label">玫红主题（colorPrimary: #e11d48）</text>
+					<text class="demo-theme-label"
+						>玫红主题（colorPrimary: #e11d48）</text
+					>
 					<k-config :theme="themeConfig">
 						<k-radio-group v-model="themeValue" shape="button">
 							<k-radio name="a" label="选项 A" />
@@ -157,58 +182,60 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	const gender = ref<string>('')
-	const sizeValue = ref<string>('a')
-	const verticalValue = ref<string>('apple')
-	const buttonValue = ref<string>('day')
-	const stateValue = ref<string>('1')
-	const numberValue = ref<number>(1)
-	const slotValue = ref<string>('vip')
-	const singleValue = ref<boolean>(false)
-	const themeDefaultValue = ref<string>('a')
-	const themeValue = ref<string>('a')
-	const eventValue = ref<string>('x')
-	const eventLog = ref<string>('暂无')
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const gender = ref<string>('')
+const sizeValue = ref<string>('a')
+const verticalValue = ref<string>('apple')
+const buttonValue = ref<string>('day')
+const stateValue = ref<string>('1')
+const numberValue = ref<number>(1)
+const slotValue = ref<string>('vip')
+const singleValue = ref<boolean>(false)
+const themeDefaultValue = ref<string>('a')
+const themeValue = ref<string>('a')
+const eventValue = ref<string>('x')
+const eventLog = ref<string>('暂无')
 
-	const themeConfig = {
-		colorPrimary: '#e11d48',
-		colorPrimaryActive: '#be123c'
-	}
+const themeConfig = {
+	colorPrimary: '#e11d48',
+	colorPrimaryActive: '#be123c',
+}
 
-	/**
-	 * 记录 change 事件
-	 */
-	const handleChange = (value: string | number) => {
-		eventLog.value = `change: ${value}`
-	}
+/**
+ * 记录 change 事件
+ */
+const handleChange = (value: string | number) => {
+	eventLog.value = `change: ${value}`
+}
 </script>
 
 <style lang="scss">
-	.demo-column .k-radio-group {
-		margin-bottom: 10px;
-	}
+.demo-column .k-radio-group {
+	margin-bottom: 10px;
+}
 
-	.demo-tip {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-	}
+.demo-tip {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+}
 
-	.demo-theme-label {
-		font-size: 13px;
-		font-weight: bold;
-		color: var(--k-text-color-primary, #111827);
-		margin-bottom: 6px;
-		margin-top: 4px;
-	}
+.demo-theme-label {
+	font-size: 13px;
+	font-weight: bold;
+	color: var(--k-text-color-primary, #111827);
+	margin-bottom: 6px;
+	margin-top: 4px;
+}
 
-	.slot-label {
-		font-size: 14px;
-		color: var(--k-text-color, #374151);
-	}
+.slot-label {
+	font-size: 14px;
+	color: var(--k-text-color, #374151);
+}
 </style>

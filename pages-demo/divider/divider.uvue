@@ -1,9 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
-			
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-divider 分割线组件</text>
 				<text class="page-desc">用于分隔内容的分割线</text>
@@ -16,6 +28,7 @@
 				<view class="demo-content demo-item">
 					<text class="demo-text">上方内容</text>
 					<k-divider />
+					<k-divider :dot="false" margin="8px" />
 					<text class="demo-text">下方内容</text>
 				</view>
 			</view>
@@ -92,12 +105,12 @@
 					<text class="demo-text">大号文字</text>
 					<k-divider text="大号文字" text-size="18px" />
 					<text class="demo-text">组合样式</text>
-					<k-divider 
-						text="重要提示" 
-						color="#ff6b6b" 
-						text-color="#ff6b6b" 
-						text-size="16px" 
-						size="2px" 
+					<k-divider
+						text="重要提示"
+						color="#ff6b6b"
+						text-color="#ff6b6b"
+						text-size="16px"
+						size="2px"
 					/>
 				</view>
 			</view>
@@ -124,22 +137,23 @@
 				<view class="demo-content demo-item">
 					<text class="demo-text">上方内容</text>
 					<k-divider>
-						<text style="color: #6366f1; font-weight: bold;">自定义内容</text>
+						<text style="color: #6366f1; font-weight: bold">自定义内容</text>
 					</k-divider>
 					<text class="demo-text">下方内容</text>
 				</view>
 			</view>
-
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup>
-	/**
-	 * k-divider 分割线组件演示页面
-	 */
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+/**
+ * k-divider 分割线组件演示页面
+ */
 </script>
 
 <style lang="scss">
@@ -152,6 +166,6 @@
 
 .demo-text {
 	font-size: 24rpx;
-	color: #333;
+	color: var(--k-text-color-primary, #333);
 }
 </style>

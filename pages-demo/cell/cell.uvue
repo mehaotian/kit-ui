@@ -1,8 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-cell 单元格组件</text>
 				<text class="page-desc">单元格为列表中的单个展示项</text>
@@ -17,7 +30,7 @@
 					<k-cell title="单元格" right-text="内容" label="描述信息" />
 				</view>
 			</view>
-			
+
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">底部边线</text>
@@ -49,7 +62,12 @@
 					<k-cell title="单元格" is-link />
 					<k-cell title="单元格" right-text="详细信息" is-link />
 					<k-cell title="单元格" right-text="内容" icon="account-box-line" />
-					<k-cell title="单元格" label="描述文本" right-text="内容" icon="share-forward-line" />
+					<k-cell
+						title="单元格"
+						label="描述文本"
+						right-text="内容"
+						icon="share-forward-line"
+					/>
 				</view>
 			</view>
 			<view class="section">
@@ -57,14 +75,26 @@
 					<text class="title-text">自定义图标</text>
 				</view>
 				<view class="demo-content demo-block">
-					<k-cell title="单元格" label="描述文本"  is-link >
+					<k-cell title="单元格" label="描述文本" is-link>
 						<template #icon>
-							<image class="image-icon" src="https://picsum.photos/200/200?random=1" mode="widthFix"></image>
+							<image
+								class="image-icon"
+								src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-cell-0&format=png"
+								mode="aspectFill"
+							></image>
 						</template>
 					</k-cell>
-					<k-cell title="单元格" label="描述文本描述文本描述文本描述文本描述文本描述文本描述文本描述文本描述文本"  is-link >
+					<k-cell
+						title="单元格"
+						label="描述文本描述文本描述文本描述文本描述文本描述文本描述文本描述文本描述文本"
+						is-link
+					>
 						<template #icon>
-							<image class="image-icon" src="https://picsum.photos/200/200?random=1" mode="widthFix"></image>
+							<image
+								class="image-icon"
+								src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-cell-0&format=png"
+								mode="aspectFill"
+							></image>
 						</template>
 					</k-cell>
 				</view>
@@ -75,8 +105,16 @@
 					<text class="title-text">页面跳转</text>
 				</view>
 				<view class="demo-content demo-block">
-					<k-cell title="跳转到按钮页面" is-link url="/pages-demo/button/button" />
-					<k-cell title="跳转到布局页面" is-link url="/pages-demo/layout/layout" />
+					<k-cell
+						title="跳转到按钮页面"
+						is-link
+						url="/pages-demo/button/button"
+					/>
+					<k-cell
+						title="跳转到布局页面"
+						is-link
+						url="/pages-demo/layout/layout"
+					/>
 				</view>
 			</view>
 
@@ -86,36 +124,34 @@
 				</view>
 				<view class="demo-content">
 					<k-cell-group title="分组1">
-						<k-cell title="单元格" label="描述信息" right-text="详细信息"/>
-						<k-cell title="单元格" label="描述信息" right-text="详细信息"/>
-						<k-cell title="单元格" label="描述信息" right-text="详细信息"/>
+						<k-cell title="单元格" label="描述信息" right-text="详细信息" />
+						<k-cell title="单元格" label="描述信息" right-text="详细信息" />
+						<k-cell title="单元格" label="描述信息" right-text="详细信息" />
 					</k-cell-group>
 					<k-cell-group title="分组2" border>
 						<template #group-title>
-							<view style="background-color: #1989fa;">
-								<k-cell title="分组2" size="small" right-text="分组内容"/>
+							<view style="background-color: #1989fa">
+								<k-cell title="分组2" size="small" right-text="分组内容" />
 							</view>
 						</template>
-						<k-cell title="单元格" label="内容" right-text="详细信息"/>
-						<k-cell title="单元格" label="内容" right-text="详细信息"/>
-						<k-cell title="单元格" label="内容" right-text="详细信息"/>
+						<k-cell title="单元格" label="内容" right-text="详细信息" />
+						<k-cell title="单元格" label="内容" right-text="详细信息" />
+						<k-cell title="单元格" label="内容" right-text="详细信息" />
 					</k-cell-group>
 				</view>
-				
 			</view>
 
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">卡片风格</text>
 				</view>
-				<view class="demo-content" style="padding: 20px 0;">
+				<view class="demo-content" style="padding: 20px 0">
 					<k-cell-group inset border>
-						<k-cell title="单元格" label="内容" right-text="详细信息"/>
-						<k-cell title="单元格" label="内容" right-text="详细信息"/>
-						<k-cell title="单元格" label="内容" right-text="详细信息"/>
+						<k-cell title="单元格" label="内容" right-text="详细信息" />
+						<k-cell title="单元格" label="内容" right-text="详细信息" />
+						<k-cell title="单元格" label="内容" right-text="详细信息" />
 					</k-cell-group>
 				</view>
-				
 			</view>
 
 			<view class="section">
@@ -130,13 +166,17 @@
 					</k-cell>
 					<k-cell right-icon>
 						<template #title>
-							<view style="display: flex;flex-direction: row;">
-								<k-text style="color: #1989fa; margin-right: 5px;">自定义标题</k-text>
-								<k-tag text="SVIP" type="warning" size="12"></k-tag> 
+							<view style="display: flex; flex-direction: row">
+								<k-text style="color: #1989fa; margin-right: 5px"
+									>自定义标题</k-text
+								>
+								<k-tag text="SVIP" type="warning" size="12"></k-tag>
 							</view>
 						</template>
 						<template #extra>
-							<k-text style="color: #1989fa; margin-right: 5px;">自定义标题</k-text>
+							<k-text style="color: #1989fa; margin-right: 5px"
+								>自定义标题</k-text
+							>
 						</template>
 					</k-cell>
 				</view>
@@ -151,46 +191,47 @@
 					<k-cell title="禁用状态" disabled />
 				</view>
 			</view>
-
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	/**
-	 * Cell 单元格组件演示页面
-	 */
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+/**
+ * Cell 单元格组件演示页面
+ */
 
-	/**
-	 * 处理单元格点击事件
-	 */
-	const handleCellClick = () => {
-		uni.showToast({
-			title: '单元格被点击',
-			icon: 'none'
-		})
-	}
+/**
+ * 处理单元格点击事件
+ */
+const handleCellClick = () => {
+	uni.showToast({
+		title: '单元格被点击',
+		icon: 'none',
+	})
+}
 </script>
 
 <style lang="scss" scoped>
-	.demo-content {
-		padding: 0;
-	}
+.demo-content {
+	padding: 0;
+}
 
-	.demo-block {
-		background-color: #fff;
-		overflow: hidden;
-	}
+.demo-block {
+	background-color: var(--k-bg-color, #ffffff);
+	overflow: hidden;
+}
 
-	.group-spacing {
-		height: 16px;
-	}
-	
-	.image-icon {
-		width: 50px;
-		height: 50px;
-		border-radius: 5px;
-	}
+.group-spacing {
+	height: 16px;
+}
+
+.image-icon {
+	width: 50px;
+	height: 50px;
+	border-radius: 10px;
+}
 </style>

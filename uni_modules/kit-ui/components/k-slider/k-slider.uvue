@@ -1,46 +1,37 @@
-<script setup lang="uts">
-	import { inject, computed, ref, type ComputedRef } from 'vue'
-	import { buildThemeStyle, resolvePrimaryColor } from '../../utils/theme.uts'
-	import { K_FORM_ITEM_VALIDATE_TRIGGER_KEY, K_FORM_ITEM_DISABLED_KEY } from '../k-form/form-context.uts'
-	import {
-		parseSliderSize,
-		clampValue,
-		readSliderEventValue,
-		parseRangeModelValue,
-		normalizeRangeModel,
-		resolveSliderBounds,
-		resolveDefaultBlockColor,
-		resolveSliderTrackPadding,
-		buildSliderCssVars,
-		toSliderNumber
-	} from './slider-utils.uts'
-	import type { SliderRangeValue } from './slider.type.uts'
-	import KSliderRange from './k-slider-range.uvue'
-
-	/**
-	 * k-slider 滑块
-	 * 单值：原生 slider 薄封装；范围：自绘双端 k-slider-range
-	 * showValue 仅单滑块透传原生；range 模式请在外部自行渲染数值
-	 */
-
-	type KSliderProps = {
-		modelValue ?: any
-		min ?: number
-		max ?: number
-		step ?: number
-		disabled ?: boolean
-		range ?: boolean
-		showValue ?: boolean
-		size ?: string
-		activeColor ?: string
-		inactiveColor ?: string
-		blockSize ?: number
-		blockColor ?: string
-		barHeight ?: number
-		customStyle ?: string
-	}
-
-	const props = withDefaults(defineProps<KSliderProps>(), {
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import { useInputForm } from '../k-input/form.ts'
+import {
+	resolveSliderBounds,
+	toSliderNumber,
+	snapToStep,
+	normalizeRangeModel,
+	parseRangeModelValue,
+	parseSliderSize,
+	type SliderRangeValue,
+} from './slider-utils.ts'
+import KSliderRange from './k-slider-range.uvue'
+const props = withDefaults(
+	defineProps<{
+		modelValue?: number | number[]
+		min?: number
+		max?: number
+		step?: number
+		disabled?: boolean
+		range?: boolean
+		showValue?: boolean
+		size?: string
+		activeColor?: string
+		inactiveColor?: string
+		blockSize?: number
+		blockColor?: string
+		barHeight?: number
+		customStyle?: string
+		label?: string
+		name?: string
+	}>(),
+	{
 		modelValue: 0,
 		min: 0,
 		max: 100,
@@ -54,267 +45,186 @@
 		blockSize: 0,
 		blockColor: '',
 		barHeight: 0,
-		customStyle: ''
-	})
-
-	const emit = defineEmits<{
-		'update:modelValue' : [value: any]
-		change : [value: any]
-		changing : [value: any]
-	}>()
-
-	const themeConfig = inject('kit-theme', {})
-	/** 通知 range 子组件重算布局（避免 APP 子组件 ref 类型不可用） */
-	const layoutSyncTick = ref<number>(0)
-	const validateByTrigger = inject<((trigger : string) => boolean) | null>(
-		K_FORM_ITEM_VALIDATE_TRIGGER_KEY,
-		null
+		customStyle: '',
+		label: '滑块',
+		name: '',
+	},
+)
+const emit = defineEmits<{
+	'update:modelValue': [value: number | SliderRangeValue]
+	change: [value: number | SliderRangeValue]
+	changing: [value: number | SliderRangeValue]
+}>()
+const theme = useKitTheme(),
+	form = useInputForm(() => props.disabled)
+const bounds = computed(() => resolveSliderBounds(props.min, props.max))
+const step = computed(() =>
+	Number.isFinite(props.step) && props.step > 0 ? props.step : 1,
+)
+const value = computed(() =>
+	snapToStep(
+		toSliderNumber(props.modelValue, bounds.value.min),
+		bounds.value.min,
+		bounds.value.max,
+		step.value,
+	),
+)
+const rangeValue = computed(() => {
+	const [a, b] = parseRangeModelValue(
+		props.modelValue,
+		bounds.value.min,
+		bounds.value.max,
 	)
-	const formItemDisabled = inject<ComputedRef<boolean> | null>(K_FORM_ITEM_DISABLED_KEY, null)
-
-	/**
-	 * 实际禁用状态（组件 disabled 或表单项禁用）
-	 */
-	const resolvedDisabled = computed((): boolean => {
-		if (props.disabled) {
-			return true
-		}
-		if (formItemDisabled != null && formItemDisabled.value) {
-			return true
-		}
-		return false
-	})
-
-	/**
-	 * 合法 min/max（max <= min 时自动修正）
-	 */
-	const resolvedBounds = computed(() => {
-		return resolveSliderBounds(props.min, props.max)
-	})
-
-	/**
-	 * 单滑块绑定值
-	 */
-	const sliderValue = computed((): number => {
-		const bounds = resolvedBounds.value
-		return clampValue(toSliderNumber(props.modelValue), bounds.min, bounds.max)
-	})
-
-	/**
-	 * 范围滑块绑定值（步进对齐后传入子组件）
-	 */
-	const rangeValue = computed((): number[] => {
-		const bounds = resolvedBounds.value
-		const parsed = parseRangeModelValue(props.modelValue, bounds.min, bounds.max)
-		return normalizeRangeModel(parsed[0], parsed[1], bounds.min, bounds.max, props.step)
-	})
-
-	/**
-	 * 解析激活轨道颜色
-	 */
-	const resolvedActiveColor = computed((): string => {
-		if (props.activeColor != '') {
-			return props.activeColor
-		}
-		// #ifdef APP
-		return resolvePrimaryColor(themeConfig)
-		// #endif
-		// #ifndef APP
-		return 'var(--k-color-primary, #6366f1)'
-		// #endif
-	})
-
-	/**
-	 * 解析未激活轨道颜色（略加深，白底上更易分辨）
-	 */
-	const resolvedInactiveColor = computed((): string => {
-		if (props.inactiveColor != '') {
-			return props.inactiveColor
-		}
-		// #ifdef APP
-		return '#d1d5db'
-		// #endif
-		// #ifndef APP
-		return 'var(--k-border-color, #d1d5db)'
-		// #endif
-	})
-
-	/**
-	 * 解析滑块圆点颜色
-	 */
-	const resolvedBlockColor = computed((): string => {
-		return resolveDefaultBlockColor(props.blockColor)
-	})
-
-	/**
-	 * 解析尺寸预设（block / 轨道高度 / 留白）
-	 */
-	const resolvedSizeStyle = computed(() => {
-		return parseSliderSize(props.size, props.blockSize, props.barHeight)
-	})
-
-	/**
-	 * 解析滑块直径
-	 */
-	const resolvedBlockSize = computed((): number => {
-		return resolvedSizeStyle.value.blockSize
-	})
-
-	/**
-	 * 注入主题 CSS 变量
-	 */
-	const wrapperThemeStyle = computed((): string => {
-		const sizeStyle = resolvedSizeStyle.value
-		const themeStyle = buildThemeStyle(themeConfig, props.customStyle)
-		const blockVarStr = buildSliderCssVars(
-			resolvedBlockColor.value,
-			sizeStyle.blockSize,
-			sizeStyle.trackHeight,
-			sizeStyle.barHeight,
-			resolveSliderTrackPadding()
+	return normalizeRangeModel(
+		a,
+		b,
+		bounds.value.min,
+		bounds.value.max,
+		step.value,
+	)
+})
+const size = computed(() =>
+	parseSliderSize(props.size, props.blockSize, props.barHeight),
+)
+const active = computed(
+		() => props.activeColor || theme.tokens.value.colorPrimary,
+	),
+	inactive = computed(
+		() => props.inactiveColor || theme.tokens.value.borderColorDark,
+	),
+	block = computed(() => props.blockColor || theme.tokens.value.bgColor)
+const layout = ref(0)
+function syncLayout() {
+	layout.value++
+}
+function commit(next: number | SliderRangeValue) {
+	if (form.disabled.value) return
+	emit('update:modelValue', next)
+	emit('change', next)
+	form.notify('change')
+}
+function singleChange(event: UniSliderChangeEvent) {
+	const next = snapToStep(
+		event.detail.value,
+		bounds.value.min,
+		bounds.value.max,
+		step.value,
+	)
+	if (next !== value.value) commit(next)
+}
+function changing(event: UniSliderChangeEvent) {
+	if (!form.disabled.value)
+		emit(
+			'changing',
+			snapToStep(
+				event.detail.value,
+				bounds.value.min,
+				bounds.value.max,
+				step.value,
+			),
 		)
-		if (themeStyle == '') {
-			return blockVarStr
-		}
-		return `${themeStyle}; ${blockVarStr}`
-	})
-
-	/**
-	 * 单滑块拖动中
-	 */
-	const handleSingleChanging = (event : UniSliderChangeEvent) => {
-		const bounds = resolvedBounds.value
-		const value = readSliderEventValue(event, bounds.min, bounds.max)
-		emit('changing', value)
-	}
-
-	/**
-	 * 单滑块拖动结束
-	 */
-	const handleSingleChange = (event : UniSliderChangeEvent) => {
-		const bounds = resolvedBounds.value
-		const value = readSliderEventValue(event, bounds.min, bounds.max)
-		emit('update:modelValue', value)
-		emit('change', value)
-		if (validateByTrigger != null) {
-			validateByTrigger('change')
-		}
-	}
-
-	/**
-	 * 范围滑块 v-model 更新
-	 */
-	const handleRangeUpdate = (value : SliderRangeValue) => {
-		emit('update:modelValue', value)
-	}
-
-	/**
-	 * 范围滑块 change
-	 */
-	const handleRangeChange = (value : SliderRangeValue) => {
-		emit('change', value)
-		if (validateByTrigger != null) {
-			validateByTrigger('change')
-		}
-	}
-
-	/**
-	 * 范围滑块 changing
-	 */
-	const handleRangeChanging = (value : SliderRangeValue) => {
-		emit('changing', value)
-	}
-
-	/**
-	 * 手动重算 range 轨道布局（APP 横竖屏 / 容器尺寸变化后调用）
-	 */
-	function syncLayout() : void {
-		if (!props.range) {
-			return
-		}
-		layoutSyncTick.value = layoutSyncTick.value + 1
-	}
-
-	defineExpose({
-		syncLayout: syncLayout
-	})
+}
+function webChange(next: SliderRangeValue) {
+	commit(props.range ? next : next[1])
+}
+function webChanging(next: SliderRangeValue) {
+	if (!form.disabled.value) emit('changing', props.range ? next : next[1])
+}
+defineExpose({ syncLayout })
 </script>
-
 <template>
-	<view
-		class="kit-ui--root k-slider"
-		:class="[
-			`k-slider--${size}`,
-			{
-				'k-slider--disabled': resolvedDisabled,
-				'k-slider--range': range,
-				'k-slider--single': !range
-			}
-		]"
-		:style="wrapperThemeStyle"
-	>
-		<k-slider-range
-			v-if="range"
-			:layout-sync-tick="layoutSyncTick"
-			:model-value="rangeValue"
-			:min="resolvedBounds.min"
-			:max="resolvedBounds.max"
-			:step="step"
-			:disabled="resolvedDisabled"
-			:size="size"
-			:active-color="resolvedActiveColor"
-			:inactive-color="resolvedInactiveColor"
-			:block-size="resolvedBlockSize"
-			:block-color="resolvedBlockColor"
-			:bar-height="barHeight"
-			@update:model-value="handleRangeUpdate"
-			@change="handleRangeChange"
-			@changing="handleRangeChanging"
-		/>
+	<!-- #ifdef WEB -->
+	<view class="k-slider-web" :style="[theme.style.value, customStyle]">
+		<!-- 为原生 form 保留单滑块 name 收集；可视交互由同一轨道实现。 -->
 		<slider
-			v-else
-			class="k-slider__control"
-			:value="sliderValue"
-			:min="resolvedBounds.min"
-			:max="resolvedBounds.max"
-			:step="step"
-			:disabled="resolvedDisabled"
-			:show-value="showValue"
-			:activeColor="resolvedActiveColor"
-			:backgroundColor="resolvedInactiveColor"
-			:block-size="resolvedBlockSize"
-			:block-color="resolvedBlockColor"
-			@changing="handleSingleChanging"
-			@change="handleSingleChange"
+			v-if="name && !range"
+			:name="name"
+			:value="value"
+			style="display: none"
 		/>
+		<KSliderRange
+			style="flex: 1; min-width: 0"
+			:single="!range"
+			:model-value="range ? rangeValue : [bounds.min, value]"
+			:min="bounds.min"
+			:max="bounds.max"
+			:step="step"
+			:disabled="form.disabled.value"
+			:layout-sync-tick="layout"
+			:size="props.size"
+			:block-size="size.blockSize"
+			:bar-height="size.barHeight"
+			:active-color="active"
+			:inactive-color="inactive"
+			:block-color="block"
+			:label="label"
+			@change="webChange"
+			@changing="webChanging"
+		/>
+		<text
+			v-if="showValue && !range"
+			class="k-slider-value"
+			:style="{ color: theme.tokens.value.textColorSecondary }"
+			>{{ value }}</text
+		>
 	</view>
+	<!-- #endif -->
+	<!-- #ifndef WEB -->
+	<KSliderRange
+		v-if="range"
+		class="k-slider"
+		:style="[theme.style.value, customStyle]"
+		:model-value="rangeValue"
+		:min="bounds.min"
+		:max="bounds.max"
+		:step="step"
+		:disabled="form.disabled.value"
+		:layout-sync-tick="layout"
+		:size="props.size"
+		:block-size="size.blockSize"
+		:bar-height="size.barHeight"
+		:active-color="active"
+		:inactive-color="inactive"
+		:block-color="block"
+		:label="label"
+		@change="commit"
+		@changing="emit('changing', $event)"
+	/>
+	<slider
+		v-else
+		class="k-slider"
+		:style="[theme.style.value, customStyle]"
+		:name="name"
+		:value="value"
+		:min="bounds.min"
+		:max="bounds.max"
+		:step="step"
+		:disabled="form.disabled.value"
+		:show-value="showValue"
+		:block-size="size.blockSize"
+		:active-color="active"
+		:background-color="inactive"
+		:block-color="block"
+		:aria-label="label"
+		@change="singleChange"
+		@changing="changing"
+	/>
+	<!-- #endif -->
 </template>
-
-<style lang="scss">
-	@import '../../theme/index.scss';
-
-	.k-slider {
-		width: 100%;
-		min-height: var(--k-slider-track-height, 28px);
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		overflow: visible;
-		box-sizing: border-box;
-
-		&--single {
-			padding-top: var(--k-slider-track-padding, 4px);
-			padding-bottom: var(--k-slider-track-padding, 4px);
-		}
-
-		&--disabled {
-			opacity: 0.55;
-		}
-
-		&__control {
-			flex: 1;
-			width: 100%;
-			min-height: var(--k-slider-block-size, 28px);
-		}
-	}
+<style>
+.k-slider-web {
+	width: 100%;
+	flex-direction: row;
+	align-items: center;
+}
+.k-slider-value {
+	width: 32px;
+	text-align: right;
+	font-size: 13px;
+	flex-shrink: 0;
+}
+.k-slider {
+	width: 100%;
+	min-height: 40px;
+}
 </style>

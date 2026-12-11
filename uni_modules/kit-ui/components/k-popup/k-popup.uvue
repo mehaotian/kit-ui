@@ -1,56 +1,45 @@
-<script setup lang="uts">
-	import { computed, ref, watch, onMounted } from 'vue'
-	import KOverlay from '../k-overlay/k-overlay.uvue'
-	import { nextZIndex, Z_INDEX_POPPER, POPUP_WEB_ANIM_FRAME_GAP_WEB, POPUP_WEB_ANIM_FRAME_GAP_MP } from '../k-overlay/overlay-stack.uts'
-	import {
-		getPopupEnterTransform,
-		getPopupActiveTransform,
-		getPopupPanelOpacity,
-		getPopupTransitionProperty,
-		POPUP_TRANSITION_EASING,
-		POPUP_APP_FRAME_DELAY,
-		supportRound,
-		defaultSafeAreaBottom,
-		defaultSafeAreaTop
-	} from './popup-animation.uts'
-	import { type PopupPosition } from './popup.type.uts'
-
-	defineOptions({
-		name: 'KPopup'
-	})
-
-	/**
-	 * k-popup 弹出层容器
-	 * 支持五方向弹出、遮罩、圆角、安全区与生命周期事件
-	 */
-
-	type KPopupProps = {
-		show ?: boolean
-		position ?: string
-		overlay ?: boolean
-		overlayOpacity ?: number
-		closeOnClickOverlay ?: boolean
-		round ?: boolean
-		duration ?: number
-		zIndex ?: number
-		safeAreaInsetTop ?: boolean
-		safeAreaInsetBottom ?: boolean
-		/** 是否按 position 应用默认安全区（modal 等居中浮层应设为 false） */
-		defaultSafeArea ?: boolean
-		bgColor ?: string
-		closeable ?: boolean
-		closeIcon ?: string
-		closeIconPosition ?: string
-		zoom ?: boolean
-		lazyRender ?: boolean
-		destroyOnClose ?: boolean
-		width ?: string
-		height ?: string
-		customStyle ?: string
-		bodyPadding ?: string
-	}
-
-	const props = withDefaults(defineProps<KPopupProps>(), {
+<script setup lang="ts">
+import { computed, ref, watch, useSlots, onBeforeUnmount } from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import KOverlay from '../k-overlay/k-overlay.uvue'
+import KIcon from '../k-icon/k-icon.uvue'
+import { createPresence, durationMs } from '../k-overlay/presence.ts'
+import {
+	layerStack,
+	Z_INDEX_POPPER,
+	POPUP_TRANSITION_EASING,
+} from '../k-overlay/overlay-stack.ts'
+import { popupPosition, popupTransform } from './model.ts'
+import { createCloseGuard, type BeforeCloseHandler } from './close-guard.ts'
+const props = withDefaults(
+	defineProps<{
+		show?: boolean
+		position?: string
+		overlay?: boolean
+		overlayOpacity?: number
+		closeOnClickOverlay?: boolean
+		round?: boolean
+		duration?: number
+		zIndex?: number
+		safeAreaInsetTop?: boolean
+		safeAreaInsetBottom?: boolean
+		defaultSafeArea?: boolean
+		bgColor?: string
+		closeable?: boolean
+		closeIcon?: string
+		closeIconPosition?: string
+		zoom?: boolean
+		lazyRender?: boolean
+		destroyOnClose?: boolean
+		width?: string
+		height?: string
+		customStyle?: string
+		bodyPadding?: string
+		beforeClose?: BeforeCloseHandler
+		label?: string
+		layerBase?: number
+	}>(),
+	{
 		show: false,
 		position: 'bottom',
 		overlay: true,
@@ -59,10 +48,10 @@
 		round: false,
 		duration: 300,
 		zIndex: 0,
-		safeAreaInsetTop: false,
-		safeAreaInsetBottom: false,
 		defaultSafeArea: true,
-		bgColor: '#ffffff',
+		safeAreaInsetTop: undefined,
+		safeAreaInsetBottom: undefined,
+		bgColor: '',
 		closeable: false,
 		closeIcon: 'close-line',
 		closeIconPosition: 'top-right',
@@ -72,731 +61,276 @@
 		width: '',
 		height: '',
 		customStyle: '',
-		bodyPadding: '16px'
-	})
-
-	const emit = defineEmits<{
-		'update:show' : [value: boolean]
-		open : []
-		opened : []
-		close : []
-		closed : []
-		clickOverlay : []
-	}>()
-
-	const slots = useSlots()
-
-	// #ifdef APP
-	const panelRef = ref<UniElement | null>(null)
-	// #endif
-
-	const rendered = ref<boolean>(false)
-	const panelVisible = ref<boolean>(false)
-	const contentMounted = ref<boolean>(false)
-	const internalOverlayShow = ref<boolean>(false)
-	const resolvedZIndex = ref<number>(Z_INDEX_POPPER)
-	let closeTimer : number = 0
-
-	// #ifndef APP
-	// #ifdef WEB
-	const WEB_ANIM_FRAME_GAP = POPUP_WEB_ANIM_FRAME_GAP_WEB
-	// #endif
-	// #ifndef WEB
-	const WEB_ANIM_FRAME_GAP = POPUP_WEB_ANIM_FRAME_GAP_MP
-	// #endif
-
-	/**
-	 * WEB/MP 双帧延迟启动进入动画，确保隐藏态先完成绘制再切 visible
-	 */
-	function scheduleWebEnterAnim() {
-		closeTimer = setTimeout(() => {
-			if (!props.show) {
-				return
+		bodyPadding: '16px',
+		label: '弹出层',
+		layerBase: Z_INDEX_POPPER,
+	},
+)
+const emit = defineEmits<{
+	'update:show': [value: boolean]
+	open: []
+	opened: []
+	close: []
+	closed: []
+	clickOverlay: []
+}>()
+const theme = useKitTheme(),
+	slots = useSlots(),
+	id = Symbol('popup'),
+	z = ref(Z_INDEX_POPPER)
+const position = computed(() => popupPosition(props.position))
+const mounted = ref(false),
+	safe = ref({ top: 0, bottom: 0 })
+const explicitZ = computed(() =>
+	Number.isFinite(props.zIndex) && props.zIndex > 0 ? props.zIndex : 0,
+)
+const guard = createCloseGuard(
+	() => props.beforeClose,
+	() => emit('update:show', false),
+)
+const presence = createPresence(
+	() => props.duration,
+	(event) => {
+		if (event === 'open') {
+			mounted.value = true
+			z.value = layerStack.acquire(
+				id,
+				explicitZ.value || props.layerBase,
+				!!explicitZ.value,
+			)
+			const info = uni.getWindowInfo()
+			safe.value = {
+				top: info.safeAreaInsets?.top || 0,
+				bottom: info.safeAreaInsets?.bottom || 0,
 			}
-			if (props.overlay) {
-				internalOverlayShow.value = true
-			}
-			closeTimer = setTimeout(() => {
-				if (!props.show) {
-					return
-				}
-				panelVisible.value = true
-				closeTimer = setTimeout(() => {
-					emit('opened')
-					closeTimer = 0
-				}, props.duration) as number
-			}, WEB_ANIM_FRAME_GAP) as number
-		}, WEB_ANIM_FRAME_GAP) as number
-	}
-	// #endif
-
-	/**
-	 * 解析 position
-	 */
-	const popupPosition = computed((): PopupPosition => {
-		const pos = props.position
-		if (pos == 'top' || pos == 'bottom' || pos == 'left' || pos == 'right' || pos == 'center') {
-			return pos as PopupPosition
 		}
-		return 'bottom'
-	})
-
-	/**
-	 * 是否渲染 slot 内容
-	 */
-	const shouldRenderContent = computed((): boolean => {
-		if (!props.lazyRender) {
-			return rendered.value
+		if (event === 'closed') {
+			layerStack.release(id)
+			if (props.destroyOnClose) mounted.value = false
 		}
-		return contentMounted.value
-	})
-
-	/**
-	 * 底部安全区：prop 为 true 时开启；bottom/center 在 defaultSafeArea 为 true 时默认开启
-	 */
-	const useSafeAreaBottom = computed((): boolean => {
-		if (props.safeAreaInsetBottom) {
-			return true
-		}
-		if (!props.defaultSafeArea) {
-			return false
-		}
-		return defaultSafeAreaBottom(popupPosition.value)
-	})
-
-	/**
-	 * 顶部安全区：prop 为 true 或 position=top 时在 defaultSafeArea 下默认开启
-	 */
-	const useSafeAreaTop = computed((): boolean => {
-		if (props.safeAreaInsetTop) {
-			return true
-		}
-		if (!props.defaultSafeArea) {
-			return false
-		}
-		return defaultSafeAreaTop(popupPosition.value)
-	})
-
-	/**
-	 * 面板 class
-	 */
-	const panelClass = computed((): string => {
-		let classes = `k-popup__panel k-popup__panel--${popupPosition.value}`
-		if (panelVisible.value) {
-			classes += ' k-popup__panel--visible'
-		}
-		if (props.round && supportRound(popupPosition.value)) {
-			classes += ' k-popup__panel--round'
-		}
-		if (popupPosition.value == 'center' && !props.zoom) {
-			classes += ' k-popup__panel--no-zoom'
-		}
-		if (useSafeAreaBottom.value) {
-			classes += ' k-popup__panel--safe-bottom'
-		}
-		if (useSafeAreaTop.value) {
-			classes += ' k-popup__panel--safe-top'
-		}
-		return classes
-	})
-
-	/**
-	 * 关闭图标位置 class
-	 */
-	const closeIconClass = computed((): string => {
-		return `k-popup__close k-popup__close--${props.closeIconPosition}`
-	})
-
-	/**
-	 * 根容器样式
-	 */
-	const rootStyle = computed((): string => {
-		return `z-index: ${resolvedZIndex.value}; pointer-events: auto`
-	})
-
-	/**
-	 * 面板容器层级（高于遮罩）
-	 * 有遮罩：容器 pointer-events auto 接管空白区点击
-	 * 无遮罩 APP：父级 none 会阻断子元素点击，需改为 auto
-	 */
-	const containerStyle = computed((): string => {
-		let pointerEvents = 'none'
-		if (props.overlay) {
-			pointerEvents = 'auto'
-		}
-		// #ifdef APP
-		if (!props.overlay) {
-			pointerEvents = 'auto'
-		}
-		// #endif
-		return `z-index: ${resolvedZIndex.value + 1}; pointer-events: ${pointerEvents}`
-	})
-
-	/**
-	 * 内容区 padding（modal 等场景可传 0 由子组件自控间距）
-	 */
-	const bodyAreaStyle = computed((): string => {
-		if (props.bodyPadding == '') {
-			return 'padding:16px'
-		}
-		return `padding:${props.bodyPadding}`
-	})
-
-	/**
-	 * 面板静态样式（背景、尺寸，不含 transform）
-	 */
-	const panelStaticStyle = computed((): string => {
-		const styles : string[] = []
-		styles.push(`background-color: ${props.bgColor}`)
-		if (props.width != '') {
-			styles.push(`width: ${props.width}`)
-		}
-		if (props.height != '') {
-			styles.push(`height: ${props.height}`)
-		}
-		if (props.customStyle != '') {
-			styles.push(props.customStyle)
-		}
-		// #ifndef APP
-		styles.push(`transition: transform ${props.duration}ms ${POPUP_TRANSITION_EASING}, opacity ${props.duration}ms ${POPUP_TRANSITION_EASING}`)
-		// #endif
-		return styles.join('; ')
-	})
-
-	/**
-	 * 清除动画定时器
-	 */
-	const clearCloseTimer = () => {
-		if (closeTimer != 0) {
-			clearTimeout(closeTimer)
-			closeTimer = 0
-		}
-	}
-
-	/**
-	 * 分配 z-index
-	 */
-	const ensureZIndex = () => {
-		if (props.zIndex > 0) {
-			resolvedZIndex.value = props.zIndex
-			return
-		}
-		resolvedZIndex.value = nextZIndex(Z_INDEX_POPPER)
-	}
-
-	// #ifdef APP
-	/**
-	 * APP 端写入面板 transition（center 含 opacity，与 WEB 一致）
-	 */
-	const applyPanelStaticStyles = () => {
-		if (panelRef.value == null) {
-			return
-		}
-		const node = panelRef.value!.style!
-		const pos = popupPosition.value
-		node.setProperty('transition-property', getPopupTransitionProperty(pos))
-		node.setProperty('transition-duration', `${props.duration}ms`)
-		node.setProperty('transition-timing-function', POPUP_TRANSITION_EASING)
-		if (props.bgColor != '') {
-			node.setProperty('background-color', props.bgColor)
-		}
-		if (props.width != '') {
-			node.setProperty('width', props.width)
-		} else if (pos == 'center') {
-			node.setProperty('width', '320px')
-		}
-		if (props.height != '') {
-			node.setProperty('height', props.height)
-		}
-		if (props.round && supportRound(pos)) {
-			if (pos == 'center') {
-				node.setProperty('border-radius', '16px')
-			} else if (pos == 'bottom') {
-				node.setProperty('border-top-left-radius', '16px')
-				node.setProperty('border-top-right-radius', '16px')
-			} else if (pos == 'top') {
-				node.setProperty('border-bottom-left-radius', '16px')
-				node.setProperty('border-bottom-right-radius', '16px')
-			}
-			node.setProperty('overflow', 'hidden')
-		}
-	}
-
-	/**
-	 * APP 端同步面板 transform + opacity
-	 */
-	const syncPanelVisual = (active : boolean) => {
-		if (panelRef.value == null) {
-			return
-		}
-		const pos = popupPosition.value
-		const transformValue = active
-			? getPopupActiveTransform(pos, props.zoom)
-			: getPopupEnterTransform(pos, props.zoom)
-		panelRef.value!.style!.setProperty('transform', transformValue)
-		panelRef.value!.style!.setProperty('opacity', getPopupPanelOpacity(active, pos))
-	}
-
-	/**
-	 * APP 端按当前 panelVisible 同步面板样式（watch 与 ref 重建共用）
-	 */
-	const syncAppPanelState = () => {
-		if (panelRef.value == null || !rendered.value) {
-			return
-		}
-		applyPanelStaticStyles()
-		syncPanelVisual(panelVisible.value)
-	}
-
-	/**
-	 * APP 端等待 ref 就绪后启动面板进入动画（命名函数，支持 ref 未就绪时重试）
-	 */
-	function beginPanelEnterAnim() {
-		if (!props.show) {
-			return
-		}
-		if (panelRef.value == null) {
-			closeTimer = setTimeout(() => {
-				beginPanelEnterAnim()
-			}, POPUP_APP_FRAME_DELAY) as number
-			return
-		}
-		applyPanelStaticStyles()
-		syncPanelVisual(false)
-		closeTimer = setTimeout(() => {
-			if (!props.show) {
-				return
-			}
-			panelVisible.value = true
-			syncPanelVisual(true)
-			closeTimer = setTimeout(() => {
-				emit('opened')
-				closeTimer = 0
-			}, props.duration) as number
-		}, POPUP_APP_FRAME_DELAY) as number
-	}
-
-	/**
-	 * APP 端播放面板离开动画（与遮罩同帧启动）
-	 */
-	const runPanelLeaveAnimation = () => {
-		if (panelRef.value != null) {
-			applyPanelStaticStyles()
-		}
-		panelVisible.value = false
-		syncPanelVisual(false)
-		closeTimer = setTimeout(() => {
-			if (props.destroyOnClose) {
-				contentMounted.value = false
-			}
-			rendered.value = false
-			emit('closed')
-			closeTimer = 0
-		}, props.duration) as number
-	}
-	// #endif
-
-	/**
-	 * 更新 v-model:show
-	 */
-	const updateShow = (value : boolean) => {
-		emit('update:show', value)
-	}
-
-	/**
-	 * 打开弹层
-	 */
-	const openPopup = () => {
-		clearCloseTimer()
-		if (rendered.value && panelVisible.value) {
-			return
-		}
-		ensureZIndex()
-		rendered.value = true
-		contentMounted.value = true
-		panelVisible.value = false
-		internalOverlayShow.value = false
-		emit('open')
-		// #ifdef APP
-		closeTimer = setTimeout(() => {
-			if (!props.show) {
-				return
-			}
-			if (props.overlay) {
-				internalOverlayShow.value = true
-			}
-			beginPanelEnterAnim()
-		}, POPUP_APP_FRAME_DELAY) as number
-		// #endif
-		// #ifndef APP
-		scheduleWebEnterAnim()
-		// #endif
-	}
-
-	/**
-	 * 关闭弹层
-	 */
-	const closePopup = () => {
-		clearCloseTimer()
-		if (!rendered.value) {
-			return
-		}
-		emit('close')
-		internalOverlayShow.value = false
-		// #ifdef APP
-		runPanelLeaveAnimation()
-		// #endif
-		// #ifndef APP
-		panelVisible.value = false
-		closeTimer = setTimeout(() => {
-			if (props.destroyOnClose) {
-				contentMounted.value = false
-			}
-			rendered.value = false
-			emit('closed')
-			closeTimer = 0
-		}, props.duration) as number
-		// #endif
-	}
-
-	/**
-	 * 同步外部 show
-	 */
-	const syncShowState = (showValue : boolean) => {
-		if (showValue) {
-			openPopup()
-		} else {
-			closePopup()
-		}
-	}
-
-	/**
-	 * 遮罩区域点击：容器层接管（层级高于 k-overlay）；无遮罩时不关闭
-	 */
-	const handleMaskClick = () => {
-		if (!props.overlay) {
-			return
-		}
-		emit('clickOverlay')
-		if (props.closeOnClickOverlay) {
-			updateShow(false)
-		}
-	}
-
-	/**
-	 * 关闭图标点击
-	 */
-	const handleCloseIconClick = () => {
-		updateShow(false)
-	}
-
-	/**
-	 * 程序化打开
-	 */
-	const open = () => {
-		updateShow(true)
-	}
-
-	/**
-	 * 程序化关闭
-	 */
-	const close = () => {
-		updateShow(false)
-	}
-
-	watch(
-		(): boolean => props.show,
-		(showValue : boolean) => {
-			syncShowState(showValue)
-		}
-	)
-
-	watch(
-		(): any[] => [props.duration, props.bgColor, popupPosition.value, props.zoom, props.round],
-		() => {
-			// #ifdef APP
-			if (rendered.value) {
-				syncAppPanelState()
-			}
-			// #endif
-		}
-	)
-
-	// #ifdef APP
-	watch(
-		(): UniElement | null => panelRef.value,
-		(el : UniElement | null) => {
-			if (el == null || !rendered.value || !props.show) {
-				return
-			}
-			syncAppPanelState()
-		}
-	)
-
-	watch(
-		(): boolean => panelVisible.value,
-		() => {
-			syncAppPanelState()
-		}
-	)
-	// #endif
-
-	onMounted(() => {
-		if (props.show) {
-			syncShowState(true)
-		}
-	})
-
-	defineExpose({
-		open,
-		close
-	})
+		emit(event)
+	},
+)
+watch(
+	() => props.show,
+	(show) => {
+		guard.cancel()
+		presence.set(show)
+	},
+	{ immediate: true },
+)
+watch(() => props.beforeClose, guard.cancel)
+watch(explicitZ, (value) => {
+	if (presence.displayed.value)
+		z.value = layerStack.acquire(id, value || props.layerBase, !!value)
+})
+const content = computed(() =>
+	props.destroyOnClose
+		? presence.displayed.value
+		: !props.lazyRender || mounted.value,
+)
+const host = computed(() => presence.displayed.value || content.value)
+const safeTop = computed(
+	() =>
+		props.safeAreaInsetTop ??
+		(props.defaultSafeArea && position.value === 'top'),
+)
+const safeBottom = computed(
+	() =>
+		props.safeAreaInsetBottom ??
+		(props.defaultSafeArea && position.value === 'bottom'),
+)
+const panelStyle = computed(() => ({
+	...theme.style.value,
+	zIndex: z.value + 1,
+	backgroundColor: props.bgColor || theme.tokens.value.bgColor,
+	color: theme.tokens.value.textColorPrimary,
+	'--k-text-color-primary': theme.tokens.value.textColorPrimary,
+	'--k-text-color-secondary': theme.tokens.value.textColorSecondary,
+	width:
+		props.width ||
+		(position.value === 'center'
+			? '86%'
+			: position.value === 'left' || position.value === 'right'
+				? '75%'
+				: '100%'),
+	height:
+		props.height ||
+		(position.value === 'left' || position.value === 'right' ? '100%' : 'auto'),
+	opacity: position.value === 'center' && !presence.active.value ? 0 : 1,
+	transform: popupTransform(position.value, presence.active.value, props.zoom),
+	transition: `transform ${durationMs(props.duration)}ms ${POPUP_TRANSITION_EASING}, opacity ${durationMs(props.duration)}ms ${POPUP_TRANSITION_EASING}`,
+	borderTopLeftRadius:
+		props.round && position.value !== 'top' && position.value !== 'right'
+			? '16px'
+			: '0px',
+	borderTopRightRadius:
+		props.round && position.value !== 'top' && position.value !== 'left'
+			? '16px'
+			: '0px',
+	borderBottomLeftRadius:
+		props.round && position.value !== 'bottom' && position.value !== 'right'
+			? '16px'
+			: '0px',
+	borderBottomRightRadius:
+		props.round && position.value !== 'bottom' && position.value !== 'left'
+			? '16px'
+			: '0px',
+	paddingTop: safeTop.value ? `${safe.value.top}px` : '0px',
+	paddingBottom: safeBottom.value ? `${safe.value.bottom}px` : '0px',
+}))
+function close() {
+	guard.cancel()
+	emit('update:show', false)
+}
+function open() {
+	guard.cancel()
+	emit('update:show', true)
+}
+function requestClose() {
+	if (props.show) void guard.request('close')
+}
+function overlayClick() {
+	if (!props.show) return
+	emit('clickOverlay')
+	if (props.closeOnClickOverlay) void guard.request('overlay')
+}
+onHide(() => {
+	guard.cancel()
+	presence.settle()
+})
+onBeforeUnmount(() => {
+	guard.dispose()
+	presence.dispose()
+	layerStack.release(id)
+})
+defineExpose({ open, close })
 </script>
-
 <template>
-	<view v-if="rendered" class="k-popup-root" :style="rootStyle">
-		<k-overlay
-			v-if="overlay"
-			:show="internalOverlayShow"
-			:opacity="overlayOpacity"
-			:z-index="resolvedZIndex"
-			:duration="duration"
-		/>
+	<KOverlay
+		v-if="overlay"
+		:show="show"
+		:opacity="overlayOpacity"
+		:z-index="z"
+		:duration="duration"
+		@click="overlayClick"
+	/>
+	<view
+		v-if="host"
+		class="k-popup-panel"
+		:class="`k-popup-panel--${position}`"
+		:style="[
+			panelStyle,
+			{ display: presence.displayed.value ? 'flex' : 'none' },
+			customStyle,
+		]"
+		:aria-label="label"
+		role="dialog"
+		:aria-modal="overlay ? 'true' : 'false'"
+		@click.stop
+	>
+		<slot v-if="slots.header" name="header" />
 		<view
-			class="k-popup-root__container"
-			:class="'k-popup-root__container--' + popupPosition"
-			:style="containerStyle"
-			@click="handleMaskClick"
+			v-if="
+				content && bodyPadding && bodyPadding !== '0' && bodyPadding !== '0px'
+			"
+			:style="{
+				padding: bodyPadding,
+				paddingRight:
+					closeable && !closeIconPosition.endsWith('left')
+						? '56px'
+						: bodyPadding,
+				paddingLeft:
+					closeable && closeIconPosition.endsWith('left')
+						? '56px'
+						: bodyPadding,
+				width: '100%',
+				boxSizing: 'border-box',
+			}"
+			><slot
+		/></view>
+		<slot v-else-if="content" />
+		<button
+			v-if="closeable"
+			class="k-popup-close"
+			:class="`k-popup-close--${closeIconPosition}`"
+			:aria-label="'关闭' + label"
+			:disabled="guard.pending.value"
+			@click="requestClose"
 		>
-			<view
-				ref="panelRef"
-				:class="panelClass"
-				:style="panelStaticStyle"
-				@click.stop
-			>
-				<view
-					v-if="closeable"
-					class="k-popup__close-wrap"
-					:class="closeIconClass"
-					@click.stop="handleCloseIconClick"
-				>
-					<k-icon :name="closeIcon" size="20" color="#6b7280" />
-				</view>
-				<view v-if="slots['header'] != null" class="k-popup__header">
-					<slot name="header" />
-				</view>
-				<view v-if="shouldRenderContent" class="k-popup__body" :style="bodyAreaStyle">
-					<slot />
-				</view>
-			</view>
-		</view>
+			<KIcon :name="closeIcon" :size="20" color="text-secondary" />
+		</button>
 	</view>
 </template>
-
-<style lang="scss">
-	.k-popup-root {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-	}
-
-	.k-popup-root__container {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.k-popup-root__container--bottom {
-		justify-content: flex-end;
-	}
-
-	.k-popup-root__container--top {
-		justify-content: flex-start;
-	}
-
-	.k-popup-root__container--left {
-		flex-direction: row;
-		justify-content: flex-start;
-	}
-
-	.k-popup-root__container--right {
-		flex-direction: row;
-		justify-content: flex-end;
-	}
-
-	.k-popup-root__container--center {
-		justify-content: center;
-		align-items: center;
-	}
-
-	.k-popup__panel {
-		position: relative;
-		pointer-events: auto;
-		/* #ifndef APP */
-		max-width: 100%;
-		/* #endif */
-	}
-
-	.k-popup__panel--bottom {
-		/* #ifndef APP */
-		width: 100%;
-		transform: translateY(100%);
-		/* #endif */
-		/* #ifdef APP */
-		width: 100%;
-		/* #endif */
-	}
-
-	.k-popup__panel--top {
-		/* #ifndef APP */
-		width: 100%;
-		transform: translateY(-100%);
-		/* #endif */
-		/* #ifdef APP */
-		width: 100%;
-		/* #endif */
-	}
-
-	.k-popup__panel--left {
-		height: 100%;
-		width: 280px;
-		/* #ifndef APP */
-		transform: translateX(-100%);
-		/* #endif */
-	}
-
-	.k-popup__panel--right {
-		height: 100%;
-		width: 280px;
-		/* #ifndef APP */
-		transform: translateX(100%);
-		/* #endif */
-	}
-
-	.k-popup__panel--center {
-		/* #ifndef APP */
-		width: 85%;
-		max-width: 360px;
-		transform: scale(0.85);
-		opacity: 0;
-		/* #endif */
-		/* #ifdef APP */
-		width: 320px;
-		/* opacity/transform 由 setProperty 驱动，勿在 CSS 写死 opacity:0 避免节点重建后丢失 */
-		/* #endif */
-	}
-
-	.k-popup__panel--center.k-popup__panel--no-zoom {
-		/* #ifndef APP */
-		transform: none;
-		opacity: 0;
-		/* #endif */
-	}
-
-	.k-popup__panel--bottom.k-popup__panel--visible {
-		/* #ifndef APP */
-		transform: translateY(0);
-		/* #endif */
-	}
-
-	.k-popup__panel--top.k-popup__panel--visible {
-		/* #ifndef APP */
-		transform: translateY(0);
-		/* #endif */
-	}
-
-	.k-popup__panel--left.k-popup__panel--visible {
-		/* #ifndef APP */
-		transform: translateX(0);
-		/* #endif */
-	}
-
-	.k-popup__panel--right.k-popup__panel--visible {
-		/* #ifndef APP */
-		transform: translateX(0);
-		/* #endif */
-	}
-
-	.k-popup__panel--center.k-popup__panel--visible {
-		/* #ifndef APP */
-		transform: scale(1);
-		opacity: 1;
-		/* #endif */
-	}
-
-	.k-popup__panel--center.k-popup__panel--no-zoom.k-popup__panel--visible {
-		/* #ifndef APP */
-		transform: none;
-		opacity: 1;
-		/* #endif */
-	}
-
-	.k-popup__panel--round.k-popup__panel--center {
-		border-radius: 16px;
-		overflow: hidden;
-	}
-
-	.k-popup__panel--round.k-popup__panel--bottom {
-		border-top-left-radius: 16px;
-		border-top-right-radius: 16px;
-		overflow: hidden;
-	}
-
-	.k-popup__panel--round.k-popup__panel--top {
-		border-bottom-left-radius: 16px;
-		border-bottom-right-radius: 16px;
-		overflow: hidden;
-	}
-
-	.k-popup__panel--safe-bottom {
-		padding-bottom: env(safe-area-inset-bottom);
-	}
-
-	.k-popup__panel--safe-top {
-		padding-top: env(safe-area-inset-top);
-	}
-
-	.k-popup__header {
-		padding: 16px 16px 8px 16px;
-	}
-
-	.k-popup__body {
-		box-sizing: border-box;
-	}
-
-	.k-popup__close-wrap {
-		position: absolute;
-		width: 32px;
-		height: 32px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 2;
-	}
-
-	.k-popup__close--top-right {
-		top: 8px;
-		right: 8px;
-	}
-
-	.k-popup__close--top-left {
-		top: 8px;
-		left: 8px;
-	}
-
-	.k-popup__close--bottom-right {
-		bottom: 8px;
-		right: 8px;
-	}
-
-	.k-popup__close--bottom-left {
-		bottom: 8px;
-		left: 8px;
-	}
+<style>
+.k-popup-panel {
+	overflow: visible;
+	position: fixed;
+	box-sizing: border-box;
+	flex-direction: column;
+	max-width: 100%;
+	max-height: 100%;
+}
+.k-popup-panel--bottom {
+	left: 0;
+	bottom: 0;
+}
+.k-popup-panel--top {
+	left: 0;
+	top: 0;
+}
+.k-popup-panel--left {
+	left: 0;
+	top: 0;
+}
+.k-popup-panel--right {
+	right: 0;
+	top: 0;
+}
+.k-popup-panel--center {
+	left: 50%;
+	top: 50%;
+}
+.k-popup-close {
+	display: flex;
+	box-shadow: none;
+	outline: none;
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background-color: transparent;
+	align-items: center;
+	justify-content: center;
+}
+.k-popup-close--top-left {
+	left: 8px;
+	right: auto;
+}
+.k-popup-close--bottom-left {
+	left: 8px;
+	right: auto;
+	top: auto;
+	bottom: 8px;
+}
+.k-popup-close--bottom-right {
+	top: auto;
+	bottom: 8px;
+}
+/* #ifndef APP */
+.k-popup-close::after {
+	display: none;
+	border: 0;
+}
+/* #endif */
+/* #ifdef WEB */
+.k-popup-close:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+/* #endif */
 </style>

@@ -1,13 +1,30 @@
 <template>
 	<!-- 弹层打开时锁定页面滚动 -->
+	<!-- #ifndef WEB -->
 	<page-meta :page-style="'overflow:' + pageOverflow" />
-	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
 	<!-- #endif -->
-		<view class="page">
+	<!-- #ifdef APP -->
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-modal 模态框</text>
-				<text class="page-desc">基于 k-popup center 预设，Z_INDEX_MODAL 层级</text>
+				<text class="page-desc"
+					>基于 k-popup center 预设，Z_INDEX_MODAL 层级</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -18,7 +35,12 @@
 				</view>
 				<view class="demo-content demo-column">
 					<view class="demo-stack-item">
-						<k-button block type="primary" text="打开确认框" @click="basicShow = true" />
+						<k-button
+							block
+							type="primary"
+							text="打开确认框"
+							@click="basicShow = true"
+						/>
 					</view>
 				</view>
 			</view>
@@ -37,7 +59,12 @@
 						<k-button block text="自定义文案" @click="customTextShow = true" />
 					</view>
 					<view class="demo-stack-item">
-						<k-button block type="primary" text="异步关闭（模拟请求）" @click="asyncCloseShow = true" />
+						<k-button
+							block
+							type="primary"
+							text="异步关闭（模拟请求）"
+							@click="asyncCloseShow = true"
+						/>
 					</view>
 				</view>
 			</view>
@@ -50,7 +77,11 @@
 				</view>
 				<view class="demo-content demo-column">
 					<view class="demo-stack-item">
-						<k-button block text="未勾选不可确认" @click="beforeCloseShow = true" />
+						<k-button
+							block
+							text="未勾选不可确认"
+							@click="beforeCloseShow = true"
+						/>
 					</view>
 					<view class="demo-stack-item">
 						<text class="demo-tip">拦截日志：{{ interceptLog }}</text>
@@ -69,7 +100,12 @@
 						<k-input v-model="submitName" placeholder="请输入昵称" />
 					</view>
 					<view class="demo-stack-item">
-						<k-button block type="primary" text="提交" @click="openSubmitModal" />
+						<k-button
+							block
+							type="primary"
+							text="提交"
+							@click="openSubmitModal"
+						/>
 					</view>
 				</view>
 			</view>
@@ -90,7 +126,7 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 
@@ -181,157 +217,167 @@
 	/>
 </template>
 
-<script setup lang="uts">
-	import { resolvePageMetaOverflow } from '@/uni_modules/kit-ui/components/k-popup/popup-utils.uts'
+<script setup lang="ts">
+import { useDemoScrollLock } from '../demo-scroll.ts'
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import { useDemoTasks } from '../demo-tasks.ts'
+const tasks = useDemoTasks()
+onHide(tasks.clear)
 
-	const basicShow = ref<boolean>(false)
-	const alertShow = ref<boolean>(false)
-	const customTextShow = ref<boolean>(false)
-	const asyncCloseShow = ref<boolean>(false)
-	const beforeCloseShow = ref<boolean>(false)
-	const submitModalShow = ref<boolean>(false)
-	const maskLockShow = ref<boolean>(false)
-	const slotShow = ref<boolean>(false)
+const basicShow = ref<boolean>(false)
+const alertShow = ref<boolean>(false)
+const customTextShow = ref<boolean>(false)
+const asyncCloseShow = ref<boolean>(false)
+const beforeCloseShow = ref<boolean>(false)
+const submitModalShow = ref<boolean>(false)
+const maskLockShow = ref<boolean>(false)
+const slotShow = ref<boolean>(false)
 
-	const agreeChecked = ref<boolean>(false)
-	const interceptLog = ref<string>('暂无')
-	const submitName = ref<string>('')
+const agreeChecked = ref<boolean>(false)
+const interceptLog = ref<string>('暂无')
+const submitName = ref<string>('')
 
-	const feedbackToastShow = ref<boolean>(false)
-	const feedbackToastMessage = ref<string>('')
-	const feedbackToastType = ref<string>('text')
+const feedbackToastShow = ref<boolean>(false)
+const feedbackToastMessage = ref<string>('')
+const feedbackToastType = ref<string>('text')
 
-	/**
-	 * 任一弹层打开时锁定页面滚动
-	 */
-	const anyModalVisible = computed((): boolean => {
-		return basicShow.value
-			|| alertShow.value
-			|| customTextShow.value
-			|| asyncCloseShow.value
-			|| beforeCloseShow.value
-			|| submitModalShow.value
-			|| maskLockShow.value
-			|| slotShow.value
-	})
+/**
+ * 任一弹层打开时锁定页面滚动
+ */
+const anyModalVisible = computed((): boolean => {
+	return (
+		basicShow.value ||
+		alertShow.value ||
+		customTextShow.value ||
+		asyncCloseShow.value ||
+		beforeCloseShow.value ||
+		submitModalShow.value ||
+		maskLockShow.value ||
+		slotShow.value
+	)
+})
 
-	const pageOverflow = computed((): string => {
-		return resolvePageMetaOverflow(anyModalVisible.value)
-	})
+const releaseScroll = useDemoScrollLock(anyModalVisible)
+onHide(releaseScroll.clear)
+onShow(() => releaseScroll.sync())
+const pageOverflow = computed((): string => {
+	return anyModalVisible.value ? 'hidden' : 'visible'
+})
 
-	/**
-	 * 展示 toast 反馈（modal 仍打开时切换 toast 内容，依赖 k-toast switchToastContent）
-	 */
-	function showFeedbackToast(message : string, type : string = 'text') {
-		feedbackToastMessage.value = message
-		feedbackToastType.value = type
-		if (!feedbackToastShow.value) {
-			feedbackToastShow.value = true
-		}
+/**
+ * 展示 toast 反馈（modal 仍打开时切换 toast 内容，依赖 k-toast switchToastContent）
+ */
+function showFeedbackToast(message: string, type: string = 'text') {
+	feedbackToastMessage.value = message
+	feedbackToastType.value = type
+	if (!feedbackToastShow.value) {
+		feedbackToastShow.value = true
 	}
+}
 
-	/**
-	 * 记录 modal 动作日志
-	 */
-	const appendLog = (message : string) => {
-		const time = Date.now() % 100000
-		interceptLog.value = `[${time}] ${message}`
-	}
+/**
+ * 记录 modal 动作日志
+ */
+const appendLog = (message: string) => {
+	const time = Date.now() % 100000
+	interceptLog.value = `[${time}] ${message}`
+}
 
-	/**
-	 * 每次打开协议弹窗时重置勾选（勾选控件在弹窗内，避免打开前勾选被清空）
-	 */
-	function resetAgreeChecked() {
-		agreeChecked.value = false
-	}
+/**
+ * 每次打开协议弹窗时重置勾选（勾选控件在弹窗内，避免打开前勾选被清空）
+ */
+function resetAgreeChecked() {
+	agreeChecked.value = false
+}
 
-	/**
-	 * 异步 beforeClose：模拟网络请求，resolve(true) 后关闭 modal
-	 */
-	function handleAsyncBeforeClose(action : string) : boolean | Promise<boolean> {
-		appendLog(`beforeClose: ${action}`)
-		if (action != 'confirm') {
-			return true
-		}
-		return new Promise((resolve : (value : boolean) => void) => {
-			setTimeout(() => {
-				showFeedbackToast('提交成功', 'success')
-				resolve(true)
-			}, 1500)
-		})
-	}
-
-	/**
-	 * beforeClose 同步拦截：未勾选时 confirm 返回 false 并 toast 提示
-	 */
-	function handleBeforeClose(action : string) : boolean {
-		appendLog(`beforeClose: ${action}`)
-		if (action == 'confirm' && !agreeChecked.value) {
-			showFeedbackToast('请先勾选同意', 'fail')
-			return false
-		}
+/**
+ * 异步 beforeClose：模拟网络请求，resolve(true) 后关闭 modal
+ */
+function handleAsyncBeforeClose(action: string): boolean | Promise<boolean> {
+	appendLog(`beforeClose: ${action}`)
+	if (action != 'confirm') {
 		return true
 	}
+	return new Promise((resolve: (value: boolean) => void) => {
+		tasks.later(() => {
+			showFeedbackToast('提交成功', 'success')
+			resolve(true)
+		}, 1500)
+	})
+}
 
-	/**
-	 * 打开提交确认 modal
-	 */
-	const openSubmitModal = () => {
-		if (submitName.value == '') {
-			showFeedbackToast('请输入昵称', 'fail')
-			return
-		}
-		submitModalShow.value = true
+/**
+ * beforeClose 同步拦截：未勾选时 confirm 返回 false 并 toast 提示
+ */
+function handleBeforeClose(action: string): boolean {
+	appendLog(`beforeClose: ${action}`)
+	if (action == 'confirm' && !agreeChecked.value) {
+		showFeedbackToast('请先勾选同意', 'fail')
+		return false
 	}
+	return true
+}
 
-	/**
-	 * 提交确认后 toast 成功反馈
-	 */
-	const handleSubmitConfirm = () => {
-		showFeedbackToast('提交成功', 'success')
+/**
+ * 打开提交确认 modal
+ */
+const openSubmitModal = () => {
+	if (submitName.value == '') {
+		showFeedbackToast('请输入昵称', 'fail')
+		return
 	}
+	submitModalShow.value = true
+}
+
+/**
+ * 提交确认后 toast 成功反馈
+ */
+const handleSubmitConfirm = () => {
+	showFeedbackToast('提交成功', 'success')
+}
 </script>
 
 <style lang="scss">
-	.demo-tip {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-		line-height: 18px;
-	}
+.demo-tip {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+	line-height: 18px;
+}
 
-	.modal-agree-body {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-	}
+.modal-agree-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
 
-	.modal-agree-tip {
-		font-size: 14px;
-		color: var(--k-text-color-secondary, #6b7280);
-		line-height: 22px;
-		text-align: center;
-	}
+.modal-agree-tip {
+	font-size: 14px;
+	color: var(--k-text-color-secondary, #6b7280);
+	line-height: 22px;
+	text-align: center;
+}
 
-	.modal-agree-check {
-		width: 100%;
-		margin-top: 16px;
-		display: flex;
-		flex-direction: row;
-		justify-content: center;
-	}
+.modal-agree-check {
+	width: 100%;
+	margin-top: 16px;
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+}
 
-	.modal-slot-body {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 12px 0 4px 0;
-	}
+.modal-slot-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 12px 0 4px 0;
+}
 
-	.modal-slot-text {
-		font-size: 14px;
-		color: var(--k-text-color-secondary, #6b7280);
-		margin-top: 12px;
-		text-align: center;
-		line-height: 22px;
-	}
+.modal-slot-text {
+	font-size: 14px;
+	color: var(--k-text-color-secondary, #6b7280);
+	margin-top: 12px;
+	text-align: center;
+	line-height: 22px;
+}
 </style>

@@ -1,10 +1,19 @@
 <script setup lang="ts">
+// #ifdef MP-WEIXIN
+import { loadIconFont } from './uni_modules/kit-ui/components/k-icon/font.ts'
+// #endif
 onLaunch(() => {
+	// #ifdef MP-WEIXIN
+	loadIconFont().catch((error: unknown) =>
+		console.error('kit-ui 字体初始化失败', error),
+	)
+	// #endif
 	console.log('KIT_UI_VAPOR_READY')
 })
 </script>
 
-<style>
+<style lang="scss">
+@use './pages-demo/demo.scss';
 /* 此类与样板组件内同名，检查隔离 2.0 是否阻止全局 class 穿透。 */
 .isolation-probe {
 	color: #dc2626;

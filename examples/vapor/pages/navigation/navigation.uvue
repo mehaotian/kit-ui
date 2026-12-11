@@ -1,0 +1,216 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import KNavbar from '../../uni_modules/kit-ui/components/k-navbar/k-navbar.uvue'
+import KTabs from '../../uni_modules/kit-ui/components/k-tabs/k-tabs.uvue'
+import KTabPane from '../../uni_modules/kit-ui/components/k-tab-pane/k-tab-pane.uvue'
+import KSwiper from '../../uni_modules/kit-ui/components/k-swiper/k-swiper.uvue'
+import KSwiperItem from '../../uni_modules/kit-ui/components/k-swiper-item/k-swiper-item.uvue'
+import KImage from '../../uni_modules/kit-ui/components/k-image/k-image.uvue'
+import KBadge from '../../uni_modules/kit-ui/components/k-badge/k-badge.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import KInput from '../../uni_modules/kit-ui/components/k-input/k-input.uvue'
+import { themeTokens } from '../../uni_modules/kit-ui/theme/tokens.ts'
+import type { SwiperExpose } from '../../uni_modules/kit-ui/components/k-swiper/model.ts'
+import type { TabValue } from '../../uni_modules/kit-ui/components/k-tabs/model.ts'
+const dark = ref(false),
+	active = ref<TabValue>(0),
+	type = ref('line'),
+	draft = ref(''),
+	allow = ref(false),
+	calls = ref(0),
+	current = ref(0),
+	changes = ref(0),
+	autoplay = ref(false),
+	swiper = ref<SwiperExpose | null>(null),
+	showImage = ref(true),
+	log = ref('尚无操作')
+const palette = computed(() => themeTokens[dark.value ? 'dark' : 'light'])
+const panes = ref([
+	{ name: 0, title: '概览', badge: '' },
+	{ name: 'details', title: '详情', badge: 12 },
+	{ name: 'disabled', title: '禁用', badge: '' },
+])
+const list = ref([
+	{
+		image:
+			'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+		title: '探索组件',
+		desc: '简洁交互',
+	},
+	{
+		image:
+			'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+		title: '主题一致',
+		desc: '明暗相宜',
+	},
+	{
+		image:
+			'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+		title: '灵活组合',
+		desc: '按需使用',
+	},
+])
+function beforeChange(name: TabValue) {
+	calls.value++
+	return Promise.resolve(name !== 'details' || allow.value)
+}
+</script>
+<template>
+	<KConfig :mode="dark ? 'dark' : 'light'">
+		<KNavbar
+			title="导航与轮播"
+			fixed
+			placeholder
+			right-text="保存"
+			:auto-back="false"
+			@click-left="log = '返回事件'"
+			@click-right="log = '保存事件'"
+		/>
+		<view
+			class="navigation-demo"
+			:style="{ backgroundColor: palette.bgColorPage }"
+		>
+			<KButton :text="dark ? '切换亮色' : '切换暗色'" @click="dark = !dark" />
+			<KButton
+				v-for="item in ['line', 'card', 'button']"
+				:key="item"
+				:text="'导航样式 ' + item"
+				@click="type = item"
+			/>
+			<KButton
+				:text="allow ? '已允许详情' : '允许切换详情'"
+				@click="allow = !allow"
+			/>
+			<KButton text="反转标签顺序" @click="panes.reverse()" />
+			<KButton text="删除首个标签" @click="panes.shift()" />
+			<KTabs
+				v-model="active"
+				:type="type"
+				stretch
+				:before-change="beforeChange"
+				label="内容分类"
+				><KTabPane
+					v-for="(pane, index) in panes"
+					:key="pane.name"
+					:name="pane.name"
+					:order="index"
+					:title="pane.title"
+					:badge="pane.badge"
+					:disabled="pane.name === 'disabled'"
+					><KInput
+						v-if="pane.name === 0"
+						v-model="draft"
+						placeholder="非 lazy 面板保留输入"
+					/><text v-else :style="{ color: palette.textColorPrimary }"
+						>{{ pane.title }}内容</text
+					></KTabPane
+				></KTabs
+			>
+			<text :style="{ color: palette.textColorSecondary }"
+				>激活 {{ active }}；拦截调用 {{ calls }}；输入 {{ draft }}</text
+			>
+			<KTabs type="button" lazy label="更多分类"
+				><KTabPane
+					v-for="index in 8"
+					:key="index"
+					:name="index"
+					:title="'分类 ' + index"
+					:dot="index === 3"
+			/></KTabs>
+			<KSwiper
+				ref="swiper"
+				v-model="current"
+				mode="banner"
+				:list="list"
+				:autoplay="autoplay"
+				@change="changes++"
+			/>
+			<KButton text="上一项" @click="swiper?.prev()" /><KButton
+				text="下一项"
+				@click="swiper?.next()"
+			/><KButton
+				:text="autoplay ? '暂停自动轮播' : '开启自动轮播'"
+				@click="autoplay = !autoplay"
+			/><KButton text="保留首张图片" @click="list = list.slice(0, 1)" />
+			<text :style="{ color: palette.textColorSecondary }"
+				>轮播 {{ current }}；change {{ changes }}</text
+			>
+			<KSwiper
+				mode="card"
+				:list="[
+					{
+						image:
+							'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+						title: '主题卡片',
+					},
+					{
+						image:
+							'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+						title: '另一张卡片',
+					},
+				]"
+			/>
+			<KSwiper
+				:list="[
+					'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+					'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+				]"
+				indicator-type="number"
+			/>
+			<!-- #ifndef MP -->
+			<KSwiper indicator-type="line"
+				><KSwiperItem
+					><text
+						class="custom-slide"
+						:style="{
+							color: palette.colorPrimary,
+							backgroundColor: palette.colorPrimaryBg,
+						}"
+						>自定义内容 A</text
+					></KSwiperItem
+				><KSwiperItem
+					><text
+						class="custom-slide"
+						:style="{
+							color: palette.textColorPrimary,
+							backgroundColor: palette.bgColor,
+						}"
+						>自定义内容 B</text
+					></KSwiperItem
+				></KSwiper
+			>
+			<!-- #endif -->
+			<KBadge :value="120" type="error" /><KBadge :value="0" show-zero /><KBadge
+				dot
+			/><KBadge value="新"
+				><text :style="{ color: palette.textColorPrimary }"
+					>嵌套角标</text
+				></KBadge
+			>
+			<KImage
+				v-if="showImage"
+				src="/static/icon-sample.png"
+				:width="120"
+				:height="80"
+				mode="aspectFit"
+				shape="round"
+				label="迁移图片"
+			/>
+			<KButton text="卸载/挂载图片" @click="showImage = !showImage" />
+			<text :style="{ color: palette.textColorSecondary }">{{ log }}</text>
+		</view>
+	</KConfig>
+</template>
+<style>
+.navigation-demo {
+	padding: 20px;
+}
+.custom-slide {
+	width: 100%;
+	height: 100%;
+	line-height: 160px;
+	text-align: center;
+	font-size: 20px;
+}
+</style>

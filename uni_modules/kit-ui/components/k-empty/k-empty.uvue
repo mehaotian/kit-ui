@@ -1,88 +1,48 @@
-<template>
-	<view class="k-empty" :style="emptyStyle">
-		<view v-if="showIconArea" class="k-empty__icon">
-			<slot name="icon">
-				<k-icon :name="props.icon" :size="props.iconSize" :color="emptyIconColor" />
-			</slot>
-		</view>
-		<text v-if="props.description != ''" class="k-empty__description">{{ props.description }}</text>
-		<view v-if="hasActionSlot" class="k-empty__action">
-			<slot></slot>
-		</view>
-	</view>
-</template>
-
-<script setup lang="uts">
-	import { buildThemeStyle, resolveSecondaryColor } from '../../utils/theme.uts'
-
-	type KEmptyProps = {
-		description ?: string
-		icon ?: string
-		iconSize ?: string
-		customStyle ?: string
-	}
-
-	defineOptions({
-		name: 'KEmpty'
-	})
-
-	const props = withDefaults(defineProps<KEmptyProps>(), {
+<script setup lang="ts">
+import { useKitTheme } from '../../theme/context.ts'
+import KIcon from '../k-icon/k-icon.uvue'
+const props = withDefaults(
+	defineProps<{
+		description?: string
+		icon?: string
+		iconSize?: string | number
+		customStyle?: string
+	}>(),
+	{
 		description: '暂无数据',
-		icon: 'file-list-3-line',
-		iconSize: '48',
-		customStyle: ''
-	})
-
-	const slots = useSlots()
-	const themeConfig = inject('kit-theme', {})
-
-	const emptyIconColor = computed(() : string => {
-		return resolveSecondaryColor(themeConfig, '#dcdee0')
-	})
-
-	const showIconArea = computed(() : boolean => {
-		return props.icon != '' || slots['icon'] != null
-	})
-
-	const hasActionSlot = computed(() : boolean => {
-		return slots['default'] != null
-	})
-
-	const emptyStyle = computed(() : string => {
-		return buildThemeStyle(themeConfig, props.customStyle)
-	})
+		icon: 'inbox-line',
+		iconSize: 48,
+		customStyle: '',
+	},
+)
+const theme = useKitTheme()
 </script>
-
-<style lang="scss">
-	.k-empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		padding: 32px 16px;
-		box-sizing: border-box;
-
-		&__icon {
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			justify-content: center;
-			margin-bottom: 16px;
-		}
-
-		&__description {
-			font-size: 14px;
-			color: var(--k-empty-description-color, #969799);
-			line-height: 20px;
-			text-align: center;
-		}
-
-		&__action {
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			justify-content: center;
-			margin-top: 16px;
-		}
-	}
+<template>
+	<view class="k-empty" :style="[theme.style.value, customStyle]"
+		><slot name="icon"
+			><KIcon
+				v-if="props.icon"
+				:name="icon"
+				:size="iconSize"
+				:color="theme.tokens.value.textColorPlaceholder" /></slot
+		><text
+			v-if="description"
+			class="k-empty-description"
+			:style="{ color: theme.tokens.value.textColorSecondary }"
+			>{{ description }}</text
+		><slot
+	/></view>
+</template>
+<style>
+.k-empty {
+	align-items: center;
+	justify-content: center;
+	padding: 32px 16px;
+}
+.k-empty-description {
+	font-size: 14px;
+	line-height: 22px;
+	text-align: center;
+	margin: 12px 0;
+}
 </style>

@@ -1,0 +1,22 @@
+<script setup lang="ts">
+import { computed, provide, ref } from 'vue'
+import KInput from '../uni_modules/kit-ui/components/k-input/k-input.uvue'
+const value = ref('')
+const disabled = ref(false)
+const triggers = ref<string[]>([])
+provide(
+	'k-form-item-disabled',
+	computed(() => disabled.value),
+)
+provide('k-form-item-validate-trigger', (trigger: string) => {
+	triggers.value.push(`${trigger}:${value.value}`)
+	return true
+})
+</script>
+<template>
+	<view>
+		<button @click="disabled = !disabled">切换注入禁用</button>
+		<KInput v-model="value" label="上下文字段" placeholder="上下文字段" />
+		<text>校验记录：{{ triggers.join(' | ') }}</text>
+	</view>
+</template>

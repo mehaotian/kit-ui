@@ -1,0 +1,57 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import KIcon from '../../uni_modules/kit-ui/components/k-icon/k-icon.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import KInput from '../../uni_modules/kit-ui/components/k-input/k-input.uvue'
+import KCell from '../../uni_modules/kit-ui/components/k-cell/k-cell.uvue'
+import KCellGroup from '../../uni_modules/kit-ui/components/k-cell-group/k-cell-group.uvue'
+const kind = ref('empty')
+const count = ref(1)
+const value = ref('基建验证')
+const rows = computed(() => Array.from({ length: count.value }, (_, i) => i))
+onLoad((options) => {
+	kind.value = options?.['case'] ?? 'empty'
+	count.value = options?.['count'] === '100' ? 100 : 1
+})
+</script>
+<template>
+	<view class="foundation-page" :data-case="kind" :data-count="count">
+		<KConfig v-if="kind === 'config'" mode="light"
+			><text>主题内容</text></KConfig
+		>
+		<template v-if="kind === 'icon'"
+			><KIcon v-for="row in rows" :key="row" name="check-line"
+		/></template>
+		<template v-if="kind === 'button'"
+			><KButton v-for="row in rows" :key="row" text="按钮"
+		/></template>
+		<KButton v-if="kind === 'button-icon'" text="图标按钮" icon="check-line" />
+		<KInput v-if="kind === 'input'" v-model="value" label="输入" />
+		<KInput
+			v-if="kind === 'readonly'"
+			:model-value="value"
+			readonly
+			clearable
+			show-password
+		/>
+		<KInput
+			v-if="kind === 'input-error'"
+			v-model="value"
+			error
+			error-message="错误说明"
+		/>
+		<template v-if="kind === 'cell'"
+			><KCell v-for="row in rows" :key="row" title="标题"
+		/></template>
+		<KCell v-if="kind === 'cell-value'" title="标题" value="内容" />
+		<KCellGroup v-if="kind === 'group'"
+			><KCell title="第一项" /><KCell title="第二项"
+		/></KCellGroup>
+	</view>
+</template>
+<style>
+.foundation-page {
+	padding: 16px;
+}
+</style>

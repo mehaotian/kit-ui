@@ -45,3 +45,7 @@ temp/
 *.key
 *.crt
 *.csr
+
+# Generated full demo consumer, source remains pages-demo/
+/examples/vapor/pages-demo/
+/examples/vapor/.kit-ui-demo-source

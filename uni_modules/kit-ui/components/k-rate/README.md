@@ -1,84 +1,63 @@
 # k-rate 评分
 
-用于星级评分与满意度打分。基于 `k-icon` 自绘，支持整星 / 半星、只读、禁用与表单联动。
+支持整星、半星、只读展示和可选分值。
 
 ## 基础用法
 
 ```vue
-<template>
-  <k-rate v-model="score" :show-score="true" />
-</template>
-
-<script setup lang="uts">
-const score = ref(3)
+<script setup lang="ts">
+import { ref } from 'vue'
+const score = ref(3.5)
 </script>
+<template>
+  <k-rate v-model="score" allow-half show-score label="服务评分" />
+  <k-rate :model-value="4" readonly />
+  <k-rate :count="10" size="small" />
+</template>
 ```
 
-## 半星
+## 使用说明
 
-```vue
-<k-rate v-model="score" allow-half :show-score="true" />
-```
+点击当前分值可清零；readonly 保留展示外观并阻止编辑，disabled 同时显示禁用状态。count 限制为 1–100 的整数。正常选择只派发一次 update/change，并通知 FormItem 校验。
 
-再次点击当前满星（或当前半星对应命中区）可清零。
+## API
 
-## 组件属性
+### Props
 
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| modelValue / v-model | Number | `0` | 当前分值（`0`～`count`） |
-| count | Number | `5` | 星数（至少 1） |
-| allowHalf | Boolean | `false` | 是否允许半星 |
-| disabled | Boolean | `false` | 是否禁用（含 form-item 继承） |
-| readonly | Boolean | `false` | 只读（可展示，不可改） |
-| size | String | `'medium'` | 尺寸：`small` / `medium` / `large` |
-| activeColor | String | `''` | 选中色，空则主题主色 |
-| inactiveColor | String | `''` | 未选中色，默认 `#d1d5db` |
-| icon | String | `'star-fill'` | 满星图标名（k-icon） |
-| voidIcon | String | `'star-line'` | 空星图标名 |
-| halfIcon | String | `'star-half-fill'` | 半星图标名 |
-| showScore | Boolean | `false` | 是否在右侧显示分值 |
-| customStyle | String | `''` | 根节点内联样式 |
+| 属性          | 类型      | 默认值             | 说明                     |
+| ------------- | --------- | ------------------ | ------------------------ |
+| modelValue    | `number`  | `0`                | v-model 当前值           |
+| count         | `number`  | `5`                | 星数，有限整数 1–100     |
+| allowHalf     | `boolean` | `false`            | 启用半星选择             |
+| disabled      | `boolean` | `false`            | 禁用用户交互             |
+| readonly      | `boolean` | `false`            | 只读展示                 |
+| size          | `string`  | `'medium'`         | small / medium / large   |
+| activeColor   | `string`  | `''`               | 选中星颜色；空时使用主题 |
+| inactiveColor | `string`  | `''`               | 未选中颜色；空时使用主题 |
+| icon          | `string`  | `'star-fill'`      | 整星图标                 |
+| voidIcon      | `string`  | `'star-line'`      | 空星图标                 |
+| halfIcon      | `string`  | `'star-half-fill'` | 只读半星图标             |
+| showScore     | `boolean` | `false`            | 显示当前分值             |
+| customStyle   | `string`  | `''`               | 根节点附加样式           |
+| label         | `string`  | `'评分'`           | 评分区域可访问名称       |
 
-## 组件事件
+### Events
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| update:modelValue | 分值变化 | `value: number` |
-| change | 分值变化（触发 form change 校验） | `value: number` |
+| 事件              | 参数（按顺序）  | 说明               |
+| ----------------- | --------------- | ------------------ |
+| update:modelValue | `value: number` | v-model 值更新请求 |
+| change            | `value: number` | 用户操作成功改变值 |
 
-## 尺寸预设
+### Slots
 
-| size | 图标约 px | 星间距 |
-| --- | --- | --- |
-| small | 16 | 4 |
-| medium | 22 | 6 |
-| large | 28 | 8 |
+无插槽。
 
-## 主题变量
+## 主题与平台
 
-| 变量 | 说明 |
-| --- | --- |
-| `--k-color-primary` | 默认选中色 |
-| `--k-border-color` | 默认空星色（WEB/MP） |
-| `--k-text-color-secondary` | 分值文案色 |
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-## 表单联动
+## 完整示例
 
-与 `k-switch` / `k-slider` 一致：
+[正式rate演示](../../../../pages-demo/rate/rate.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-- inject `K_FORM_ITEM_DISABLED_KEY` → 继承表单项禁用
-- `change` 时调用 `validateByTrigger('change')`
-
-```vue
-<k-form-item label="评分" prop="score">
-  <k-rate v-model="form.score" />
-</k-form-item>
-```
-
-## 注意事项
-
-- 半星通过左右透明命中层判定，不依赖 `createSelectorQuery`。
-- `readonly` 仅锁定交互，不降低透明度；`disabled` 会降低透明度。
-- 一期不支持拖拽连续评分、文字描述联动；可用业务层自行扩展。
-- 样式红线：无 `grid` / `gap` / `@media`；分值文案写在 `text`。
+包含：基础用法、半星、状态用法、边界用法、表单联动、主题用法、事件处理。

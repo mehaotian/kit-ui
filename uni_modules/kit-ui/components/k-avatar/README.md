@@ -1,170 +1,72 @@
-# k-avatar 头像组件
+# k-avatar 头像
 
-头像组件，支持图片、文字、图标等多种展示形式，提供丰富的配置选项。
+显示图片、文字首字母或图标，可选徽标与点击操作。
 
 ## 基础用法
 
 ```vue
 <template>
-  <!-- 图片头像 -->
-  <k-avatar src="https://example.com/avatar.jpg" />
-  
-  <!-- 文字头像 -->
-  <k-avatar text="张" />
-  
-  <!-- 图标头像 -->
-  <k-avatar icon="user" />
-</template>
-```
-
-## 尺寸
-
-支持多种预设尺寸，也可以自定义尺寸。
-
-```vue
-<template>
-  <!-- 预设尺寸 -->
-  <k-avatar size="small" text="小" />
-  <k-avatar size="medium" text="中" />
-  <k-avatar size="large" text="大" />
-  
-  <!-- 自定义尺寸 -->
-  <k-avatar :size="60" text="60" />
-</template>
-```
-
-## 形状
-
-支持圆形和方形两种形状。
-
-```vue
-<template>
-  <!-- 圆形（默认） -->
-  <k-avatar shape="circle" text="圆" />
-  
-  <!-- 方形 -->
-  <k-avatar shape="square" text="方" />
-</template>
-```
-
-## 带徽标
-
-可以在头像右上角显示徽标。
-
-```vue
-<template>
-  <k-avatar 
-    text="张" 
-    :badge="{ count: 5, color: '#ff4757' }" 
+  <k-avatar
+    src="https://cdn.devimg.cn/avatar/devimg/kit-ui/160.png?shape=square"
+    label="用户头像"
   />
+  <k-avatar text="张三" shape="circle" :size="48" />
+  <k-avatar icon="user-line" type="icon" dot />
+  <k-avatar text="李四" :badge="3" clickable label="查看李四资料" />
 </template>
 ```
 
-## 可点击
+## 使用说明
 
-设置 `clickable` 属性使头像可点击，并监听点击事件。
+图片失败后回退到文字/图标；换 src 会重置失败状态。文字按 Unicode 码点提取：多词取首字母，连续中文取前两个字。合法尺寸保留原单位，非法/负尺寸回退 40px。只有 clickable 才建立激活行为，disabled 阻止点击；头像展示本身不执行导航。
 
-```vue
-<template>
-  <k-avatar 
-    text="点" 
-    clickable 
-    @click="handleClick" 
-  />
-</template>
+## API
 
-<script setup>
-function handleClick() {
-  console.log('头像被点击了')
-}
-</script>
-```
+### Props
 
-## 头像组
+| 属性        | 类型               | 默认值          | 说明                                                 |
+| ----------- | ------------------ | --------------- | ---------------------------------------------------- |
+| type        | `string`           | `''`            | image / text / icon；有 src 优先图片，其次文字、图标 |
+| src         | `string`           | `''`            | 图片地址                                             |
+| text        | `string`           | `''`            | 显示文案                                             |
+| icon        | `string`           | `''`            | 图标名称                                             |
+| size        | `string \| number` | `'medium'`      | small / medium / large 或合法长度，如 48、80rpx、2em |
+| shape       | `string`           | `'rounded'`     | square / rounded / circle                            |
+| radius      | `string`           | `'8px'`         | rounded 的圆角                                       |
+| fit         | `string`           | `'scaleToFill'` | 图片裁切模式                                         |
+| bgColor     | `string`           | `''`            | 背景色；空时使用主题                                 |
+| textColor   | `string`           | `''`            | 文字色；空时使用主题                                 |
+| iconColor   | `string`           | `''`            | 图标色；空时使用主题                                 |
+| iconSize    | `string \| number` | `0`             | 0 根据头像尺寸计算                                   |
+| dot         | `boolean`          | `false`         | 显示红点                                             |
+| badge       | `string \| number` | `''`            | 徽标内容                                             |
+| badgeMax    | `number`           | `99`            | 徽标数量上限                                         |
+| badgeColor  | `string`           | `''`            | 徽标背景色                                           |
+| clickable   | `boolean`          | `false`         | 启用点击/键盘激活                                    |
+| disabled    | `boolean`          | `false`         | 禁用用户交互                                         |
+| customStyle | `string`           | `''`            | 根节点附加样式                                       |
+| label       | `string`           | `''`            | 可访问名称                                           |
 
-多个头像可以组合展示。
+### Events
 
-```vue
-<template>
-  <view class="avatar-group">
-    <k-avatar 
-      v-for="user in users" 
-      :key="user.id"
-      :src="user.avatar" 
-      :text="user.name" 
-      size="medium"
-    />
-  </view>
-</template>
+| 事件       | 参数（按顺序）                          | 说明             |
+| ---------- | --------------------------------------- | ---------------- |
+| click      | `event: UniPointerEvent \| UniKeyEvent` | 启用状态激活     |
+| imageError | `event: UniImageErrorEvent`             | 当前头像图片失败 |
+| imageLoad  | `event: UniImageLoadEvent`              | 当前头像图片成功 |
 
-<style>
-.avatar-group {
-  display: flex;
-  flex-direction: row;
-}
-.avatar-group .k-avatar {
-  margin-right: -8px;
-}
-</style>
-```
+### Slots
 
-## 自定义内容
-
-通过默认插槽可以自定义头像内容。
-
-```vue
-<template>
-  <k-avatar size="large">
-    <k-icon name="star" size="24" color="#ffd700" />
-  </k-avatar>
-</template>
-```
-
-## Props
-
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| src | 图片地址 | string | - |
-| text | 文字内容 | string | - |
-| icon | 图标名称 | string | - |
-| iconSize | 图标大小 | string \| number | - |
-| size | 头像尺寸，可选值：small/medium/large 或数字 | string \| number | 'medium' |
-| shape | 头像形状，可选值：circle/square | string | 'circle' |
-| bgColor | 背景颜色 | string | '#ccc' |
-| textColor | 文字颜色 | string | '#fff' |
-| clickable | 是否可点击 | boolean | false |
-| badge | 徽标配置 | string \| number | null |
-| badgeColor | 徽标颜色 | string | '#ff4757' |
-
-## Events
-
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击头像时触发（需设置 clickable 为 true） | - |
-
-## Slots
-
-| 插槽名 | 说明 |
-| --- | --- |
+| 名称    | 说明           |
+| ------- | -------------- |
 | default | 自定义头像内容 |
 
-## 样式变量
+## 主题与平台
 
-组件提供了以下 CSS 变量，可用于自定义样式：
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-```css
-.k-avatar {
-  --k-avatar-bg-color: #ccc;           /* 默认背景色 */
-  --k-avatar-text-color: #fff;         /* 默认文字颜色 */
-  --k-avatar-border-radius: 50%;       /* 圆形边框半径 */
-  --k-avatar-square-border-radius: 4px; /* 方形边框半径 */
-}
-```
+## 完整示例
 
-## 注意事项
+[正式avatar演示](../../../../pages-demo/avatar/avatar.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-1. 当同时设置 `src`、`text` 和 `icon` 时，优先级为：插槽内容 > src > icon > text
-2. 图片加载失败时会自动降级显示文字或图标
-3. 文字头像会自动截取第一个字符显示
-4. 自定义尺寸时建议使用偶数值以获得更好的显示效果
-5. 在 uni-app x 中，某些样式可能在不同平台有差异，请注意测试
+包含：基础用法、头像尺寸、头像形状、带徽标的头像、可点击头像、头像组、自定义内容。

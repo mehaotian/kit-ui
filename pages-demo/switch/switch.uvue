@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-switch 开关</text>
-				<text class="page-desc">用于两种状态的切换，支持加载态与自定义颜色</text>
+				<text class="page-desc"
+					>用于两种状态的切换，支持加载态与自定义颜色</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -82,7 +97,11 @@
 					</view>
 					<view class="demo-row">
 						<text class="demo-label">自定义值</text>
-						<k-switch v-model="customValue" :active-value="1" :inactive-value="0" />
+						<k-switch
+							v-model="customValue"
+							:active-value="1"
+							:inactive-value="0"
+						/>
 					</view>
 					<text class="demo-tip">自定义值：{{ customValue }}</text>
 				</view>
@@ -121,51 +140,53 @@
 				<text class="demo-tip">事件日志：{{ eventLog }}</text>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	const basicValue = ref<boolean>(true)
-	const sizeValue = ref<boolean>(true)
-	const disabledOff = ref<boolean>(false)
-	const disabledOn = ref<boolean>(true)
-	const loadingValue = ref<boolean>(true)
-	const colorValue = ref<boolean>(true)
-	const customValue = ref<number>(1)
-	const themeDefaultValue = ref<boolean>(true)
-	const themeValue = ref<boolean>(true)
-	const eventValue = ref<boolean>(false)
-	const eventLog = ref<string>('暂无')
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const basicValue = ref<boolean>(true)
+const sizeValue = ref<boolean>(true)
+const disabledOff = ref<boolean>(false)
+const disabledOn = ref<boolean>(true)
+const loadingValue = ref<boolean>(true)
+const colorValue = ref<boolean>(true)
+const customValue = ref<number>(1)
+const themeDefaultValue = ref<boolean>(true)
+const themeValue = ref<boolean>(true)
+const eventValue = ref<boolean>(false)
+const eventLog = ref<string>('暂无')
 
-	const themeConfig = {
-		colorPrimary: '#7c3aed',
-		colorPrimaryActive: '#6d28d9'
-	}
+const themeConfig = {
+	colorPrimary: '#7c3aed',
+	colorPrimaryActive: '#6d28d9',
+}
 
-	/**
-	 * 记录 change 事件
-	 */
-	const handleChange = (value: boolean) => {
-		eventLog.value = `change: ${value ? '开启' : '关闭'}`
-	}
+/**
+ * 记录 change 事件
+ */
+const handleChange = (value: boolean) => {
+	eventLog.value = `change: ${value ? '开启' : '关闭'}`
+}
 </script>
 
 <style lang="scss">
-	.demo-row {
-		margin-bottom: 10px;
-	}
+.demo-row {
+	margin-bottom: 10px;
+}
 
-	.demo-label {
-		font-size: 14px;
-		color: var(--k-text-color, #374151);
-		flex: 1;
-	}
+.demo-label {
+	font-size: 14px;
+	color: var(--k-text-color, #374151);
+	flex: 1;
+}
 
-	.demo-tip {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-		margin-top: 4px;
-	}
+.demo-tip {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+	margin-top: 4px;
+}
 </style>

@@ -9,7 +9,7 @@ import {
 	valueToRatio,
 	ratioToValue,
 	clientXToRatio,
-} from '../uni_modules/kit-ui/components/k-slider/slider-utils.uts'
+} from '../uni_modules/kit-ui/components/k-slider/slider-utils.ts'
 
 test('范围倒序、越界及步进按真实源码规范化', () => {
 	assert.deepEqual(resolveSliderBounds(100, 100), { min: 100, max: 101 })
@@ -63,4 +63,42 @@ test('比例转换在多组步进中满足范围与往返不变量', () => {
 	}
 	assert.equal(clientXToRatio(50, { left: 50, width: 100 }, 20), 0)
 	assert.equal(clientXToRatio(150, { left: 50, width: 100 }, 20), 1)
+})
+
+test('非法数字和小数步进不会产生 NaN/漂移，范围缺省与拖动取消/过期测量', async () => {
+	const { toSliderNumber, parseRangeModelValue } = await import(
+		'../uni_modules/kit-ui/components/k-slider/slider-utils.ts'
+	)
+	const { createRangeGesture } = await import(
+		'../uni_modules/kit-ui/components/k-slider/gesture.ts'
+	)
+	assert.equal(toSliderNumber('12abc'), 0)
+	assert.deepEqual(resolveSliderBounds(NaN, Infinity), { min: 0, max: 1 })
+	assert.deepEqual(parseRangeModelValue([undefined, NaN], 20, 80), [20, 80])
+	assert.equal(snapToStep(0.30000000000000004, 0, 1, 0.1), 0.3)
+	assert.equal(snapToStep(NaN, 0, 100, 5), 0)
+	const changes = [],
+		commits = []
+	const drag = createRangeGesture(
+		() => [20, 80],
+		(next) => changes.push(next),
+		(next) => commits.push(next),
+	)
+	const old = drag.begin('start')
+	drag.update(40, old)
+	drag.cancel()
+	assert.equal(drag.current(old), false)
+	assert.equal(drag.update(60, old), null)
+	drag.end()
+	assert.deepEqual(commits, [])
+	const next = drag.begin('end')
+	drag.update(90, next)
+	drag.update(90, next)
+	drag.end()
+	drag.end()
+	assert.deepEqual(commits, [[20, 90]])
+	assert.deepEqual(changes, [
+		[40, 80],
+		[20, 90],
+	])
 })

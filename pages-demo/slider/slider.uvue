@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-slider 滑块</text>
-				<text class="page-desc">在数值区间内拖动手势选择，支持步进、禁用与表单联动</text>
+				<text class="page-desc"
+					>在数值区间内拖动手势选择，支持步进、禁用与表单联动</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -20,6 +35,25 @@
 				</view>
 			</view>
 
+			<view class="section">
+				<view class="section-title"
+					><text class="title-text">原生表单</text
+					><text class="page-desc"
+						>name 保留数值字段收集，可与原生提交按钮组合</text
+					></view
+				>
+				<form @submit="submitNativeSlider">
+					<k-slider
+						v-model="nativeValue"
+						name="volume"
+						:show-value="true"
+					/><button class="k-button k-button--primary" form-type="submit">
+						提交音量
+					</button>
+				</form>
+				<text class="demo-tip">{{ nativeLog }}</text>
+			</view>
+
 			<!-- 范围双滑块 -->
 			<view class="section">
 				<view class="section-title">
@@ -28,7 +62,9 @@
 				</view>
 				<view class="demo-content demo-column">
 					<k-slider v-model="dualRangeValue" range />
-					<text class="demo-tip">选中区间：{{ dualRangeValue[0] }} - {{ dualRangeValue[1] }}</text>
+					<text class="demo-tip"
+						>选中区间：{{ dualRangeValue[0] }} - {{ dualRangeValue[1] }}</text
+					>
 					<view class="demo-stack-item">
 						<text class="demo-label">价格筛选（100～1000，步进 50）</text>
 						<k-slider
@@ -38,7 +74,9 @@
 							:max="1000"
 							:step="50"
 						/>
-						<text class="demo-tip">当前：{{ priceRange[0] }} - {{ priceRange[1] }} 元</text>
+						<text class="demo-tip"
+							>当前：{{ priceRange[0] }} - {{ priceRange[1] }} 元</text
+						>
 					</view>
 				</view>
 			</view>
@@ -52,7 +90,9 @@
 				<view class="demo-content demo-column">
 					<k-slider v-model="whiteBgValue" :show-value="true" />
 					<k-slider v-model="whiteBgRange" range />
-					<text class="demo-tip">区间：{{ whiteBgRange[0] }} - {{ whiteBgRange[1] }}</text>
+					<text class="demo-tip"
+						>区间：{{ whiteBgRange[0] }} - {{ whiteBgRange[1] }}</text
+					>
 				</view>
 			</view>
 
@@ -69,7 +109,12 @@
 					</view>
 					<view class="demo-stack-item">
 						<text class="demo-label">范围 20～80</text>
-						<k-slider v-model="rangeValue" :min="20" :max="80" :show-value="true" />
+						<k-slider
+							v-model="rangeValue"
+							:min="20"
+							:max="80"
+							:show-value="true"
+						/>
 					</view>
 				</view>
 			</view>
@@ -122,12 +167,19 @@
 					</view>
 					<view class="demo-stack-item">
 						<text class="demo-label">blockSize=12（最小）</text>
-						<k-slider v-model="blockValue" :block-size="12" :show-value="true" />
+						<k-slider
+							v-model="blockValue"
+							:block-size="12"
+							:show-value="true"
+						/>
 					</view>
 					<view class="demo-stack-item">
 						<text class="demo-label">重叠拖动（可拖至同值，继续拖会展开）</text>
 						<k-slider v-model="collapsedRange" range />
-						<text class="demo-tip">区间：{{ collapsedRange[0] }} - {{ collapsedRange[1] }}（试着把两端拖到一起再向两侧拖开）</text>
+						<text class="demo-tip"
+							>区间：{{ collapsedRange[0] }} -
+							{{ collapsedRange[1] }}（试着把两端拖到一起再向两侧拖开）</text
+						>
 					</view>
 				</view>
 			</view>
@@ -144,7 +196,12 @@
 							<k-slider v-model="formData.volume" :show-value="true" />
 						</k-form-item>
 						<k-form-item label="亮度" prop="brightness">
-							<k-slider v-model="formData.brightness" :min="10" :max="100" :show-value="true" />
+							<k-slider
+								v-model="formData.brightness"
+								:min="10"
+								:max="100"
+								:show-value="true"
+							/>
 						</k-form-item>
 					</k-form>
 					<k-button type="primary" text="校验提交" @click="handleFormSubmit" />
@@ -179,137 +236,155 @@
 					<text class="page-desc">change / changing（含 range）</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-slider v-model="eventValue" :show-value="true" @change="handleSingleChange" @changing="handleSingleChanging" />
+					<k-slider
+						v-model="eventValue"
+						:show-value="true"
+						@change="handleSingleChange"
+						@changing="handleSingleChanging"
+					/>
 					<k-slider
 						v-model="eventRangeValue"
 						range
 						@change="handleRangeChangeEvent"
 						@changing="handleRangeChangingEvent"
 					/>
-					<text class="demo-tip">区间：{{ eventRangeValue[0] }} - {{ eventRangeValue[1] }}</text>
+					<text class="demo-tip"
+						>区间：{{ eventRangeValue[0] }} - {{ eventRangeValue[1] }}</text
+					>
 					<text class="demo-tip">事件日志：{{ eventLog }}</text>
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	type SliderFormData = {
-		volume : number
-		brightness : number
+<script setup lang="ts">
+const nativeValue = ref(40)
+const nativeLog = ref('尚未提交')
+function submitNativeSlider(event: {
+	detail: { value: Record<string, unknown> }
+}) {
+	nativeLog.value = JSON.stringify(event.detail.value)
+}
+
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import type { KFormExpose } from '../../uni_modules/kit-ui/components/k-form/form.type.ts'
+type SliderFormData = {
+	volume: number
+	brightness: number
+}
+
+const basicValue = ref<number>(50)
+const dualRangeValue = ref<number[]>([20, 80])
+const priceRange = ref<number[]>([200, 800])
+const whiteBgValue = ref<number>(45)
+const whiteBgRange = ref<number[]>([30, 70])
+const stepValue = ref<number>(50)
+const rangeValue = ref<number>(40)
+const disabledValue = ref<number>(60)
+const sizeSmall = ref<number>(30)
+const sizeLarge = ref<number>(70)
+const colorValue = ref<number>(45)
+const maxValue = ref<number>(100)
+const largeStepValue = ref<number>(50)
+const blockValue = ref<number>(35)
+const collapsedRange = ref<number[]>([50, 50])
+const themeDefaultValue = ref<number>(55)
+const themeValue = ref<number>(65)
+const eventValue = ref<number>(20)
+const eventRangeValue = ref<number[]>([25, 75])
+const eventLog = ref<string>('暂无')
+const formLog = ref<string>('暂无')
+
+const formRef = ref<KFormExpose | null>(null)
+
+const formData = reactive<SliderFormData>({
+	volume: 30,
+	brightness: 50,
+})
+
+const formRules = {
+	volume: [
+		{ required: true, type: 'number', message: '请设置音量' },
+		{ type: 'number', min: 20, message: '音量不能低于 20' },
+	],
+	brightness: [
+		{ required: true, type: 'number', message: '请设置亮度' },
+		{ type: 'number', min: 30, max: 100, message: '亮度需在 30～100 之间' },
+	],
+}
+
+const themeConfig = {
+	colorPrimary: '#7c3aed',
+	colorPrimaryActive: '#6d28d9',
+}
+
+/**
+ * 记录单滑块 change
+ */
+const handleSingleChange = (value: number) => {
+	eventLog.value = `change: ${value}`
+}
+
+/**
+ * 记录单滑块 changing
+ */
+const handleSingleChanging = (value: number) => {
+	eventLog.value = `changing: ${value}`
+}
+
+/**
+ * 记录范围 change
+ */
+const handleRangeChangeEvent = (value: number[]) => {
+	eventLog.value = `range change: ${value[0]}-${value[1]}`
+}
+
+/**
+ * 记录范围 changing
+ */
+const handleRangeChangingEvent = (value: number[]) => {
+	eventLog.value = `range changing: ${value[0]}-${value[1]}`
+}
+
+/**
+ * 提交表单校验
+ */
+const handleFormSubmit = () => {
+	const form = formRef.value
+	let valid = false
+	if (form != null) {
+		valid = form.validate()
 	}
-
-	const basicValue = ref<number>(50)
-	const dualRangeValue = ref<number[]>([20, 80])
-	const priceRange = ref<number[]>([200, 800])
-	const whiteBgValue = ref<number>(45)
-	const whiteBgRange = ref<number[]>([30, 70])
-	const stepValue = ref<number>(50)
-	const rangeValue = ref<number>(40)
-	const disabledValue = ref<number>(60)
-	const sizeSmall = ref<number>(30)
-	const sizeLarge = ref<number>(70)
-	const colorValue = ref<number>(45)
-	const maxValue = ref<number>(100)
-	const largeStepValue = ref<number>(50)
-	const blockValue = ref<number>(35)
-	const collapsedRange = ref<number[]>([50, 50])
-	const themeDefaultValue = ref<number>(55)
-	const themeValue = ref<number>(65)
-	const eventValue = ref<number>(20)
-	const eventRangeValue = ref<number[]>([25, 75])
-	const eventLog = ref<string>('暂无')
-	const formLog = ref<string>('暂无')
-
-	const formRef = ref<KFormComponentPublicInstance | null>(null)
-
-	const formData = reactive<SliderFormData>({
-		volume: 30,
-		brightness: 50
-	})
-
-	const formRules = {
-		volume: [
-			{ required: true, type: 'number', message: '请设置音量' },
-			{ type: 'number', min: 20, message: '音量不能低于 20' }
-		],
-		brightness: [
-			{ required: true, type: 'number', message: '请设置亮度' },
-			{ type: 'number', min: 30, max: 100, message: '亮度需在 30～100 之间' }
-		]
-	}
-
-	const themeConfig = {
-		colorPrimary: '#7c3aed',
-		colorPrimaryActive: '#6d28d9'
-	}
-
-	/**
-	 * 记录单滑块 change
-	 */
-	const handleSingleChange = (value : number) => {
-		eventLog.value = `change: ${value}`
-	}
-
-	/**
-	 * 记录单滑块 changing
-	 */
-	const handleSingleChanging = (value : number) => {
-		eventLog.value = `changing: ${value}`
-	}
-
-	/**
-	 * 记录范围 change
-	 */
-	const handleRangeChangeEvent = (value : number[]) => {
-		eventLog.value = `range change: ${value[0]}-${value[1]}`
-	}
-
-	/**
-	 * 记录范围 changing
-	 */
-	const handleRangeChangingEvent = (value : number[]) => {
-		eventLog.value = `range changing: ${value[0]}-${value[1]}`
-	}
-
-	/**
-	 * 提交表单校验
-	 */
-	const handleFormSubmit = () => {
-		const form = formRef.value
-		let valid = false
-		if (form != null) {
-			valid = form.validate()
-		}
-		formLog.value = valid ? '校验通过' : '校验失败，请调整滑块数值'
-	}
+	formLog.value = valid ? '校验通过' : '校验失败，请调整滑块数值'
+}
 </script>
 
 <style lang="scss">
-	.demo-label {
-		font-size: 14px;
-		color: var(--k-text-color, #374151);
-		margin-bottom: 6px;
-	}
+.demo-label {
+	font-size: 14px;
+	color: var(--k-text-color, #374151);
+	margin-bottom: 6px;
+}
 
-	.demo-tip {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-		margin-top: 8px;
-	}
+.demo-tip {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+	margin-top: 8px;
+}
 
-	.demo-column {
-		overflow: visible;
-	}
+.demo-column {
+	overflow: visible;
+}
 
-	.demo-column .k-slider {
-		width: 100%;
-	}
+.demo-column .k-slider {
+	width: 100%;
+}
 
-	.section--white-card {
-		background-color: #ffffff;
-	}
+.section--white-card {
+	background-color: var(--k-bg-color, #ffffff);
+}
 </style>

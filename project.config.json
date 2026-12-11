@@ -1,12 +1,12 @@
 {
-  "phase": "M1-toolchain",
+  "phase": "M2-component-migration",
   "nodeMinimum": "22.14.0",
   "hbuilderxMinimum": "5.31.0",
-  "hbuilderxCandidate": "5.41.2026120303-dev",
+  "hbuilderxCandidate": "5.42.2026120801-dev",
   "hbuilderxApp": "/Applications/HBuilderX-Dev.app",
   "hbuilderxCompiler": {
-    "version": "5.41.2026120311.1803",
-    "build": "macosx:dev:45c1e23e15"
+    "version": "5.42.2026120723.0912",
+    "build": "macosx:dev:9887d9d4ce"
   },
   "vaporSample": "examples/vapor",
   "platformTargets": [

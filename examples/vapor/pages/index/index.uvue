@@ -9,7 +9,35 @@ const appearance = ref({ accent: '' })
 </script>
 
 <template>
-	<view class="fixture-page">
+	<view class="fixture-page"
+		><button @click="uni.navigateTo({ url: '/pages/containers/containers' })">
+			查看折叠、列表与刷新</button
+		><button @click="uni.navigateTo({ url: '/pages/display/display' })">
+			查看展示、布局与时间轴</button
+		><button @click="uni.navigateTo({ url: '/pages/images/images' })">
+			查看 CDN 图片示例
+		</button>
+		<button @click="uni.navigateTo({ url: '/pages/navigation/navigation' })">
+			查看导航与轮播组件
+		</button>
+		<button @click="uni.navigateTo({ url: '/pages/feedback/feedback' })">
+			查看评分滑块与反馈组件
+		</button>
+		<button @click="uni.navigateTo({ url: '/pages/forms/forms' })">
+			查看表单与选择组件
+		</button>
+		<button
+			class="fixture-reset"
+			@click="uni.navigateTo({ url: '/pages/actions/actions' })"
+		>
+			查看图标与按钮样例
+		</button>
+		<button
+			class="fixture-reset"
+			@click="uni.navigateTo({ url: '/pages/theme/theme' })"
+		>
+			查看主题上下文样例
+		</button>
 		<text class="fixture-title">蒸汽 / TS 独立消费样板</text>
 		<text class="fixture-note"
 			>探针默认应为灰蓝字，不能被全局同名 class 染成红色。</text
@@ -32,25 +60,46 @@ const appearance = ref({ accent: '' })
 			替换配置对象 / 恢复默认
 		</button>
 		<text class="fixture-note"
-			>以下直接消费仓库中的既有 UTS 组件，不引入旧 demo 全局样式。</text
+			>以下直接消费仓库中的 TS 文本组件，不引入旧 demo 全局样式。</text
 		>
 		<KText text="KIT_UI_SOURCE_CONSUMER：kit-ui 文本组件" size="lg" />
+		<button @click="uni.navigateTo({ url: '/pages/fields/fields' })">
+			查看输入与单元格样例
+		</button>
 	</view>
 </template>
 
-<style>
+<style lang="scss">
+@use '../../uni_modules/kit-ui/theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'fixture-page',
+	(
+		'background-color': 'bg-color-page',
+	)
+);
+@include theme.k-theme(
+	'fixture-title',
+	(
+		'color': 'text-color-primary',
+	)
+);
+@include theme.k-theme(
+	'fixture-note',
+	(
+		'color': 'text-color-secondary',
+	)
+);
+
 .fixture-page {
 	padding: 20px;
 }
 .fixture-title {
 	font-size: 22px;
 	font-weight: bold;
-	color: #0f172a;
 	margin-bottom: 16px;
 }
 .fixture-note {
 	font-size: 14px;
-	color: #475569;
 	margin-bottom: 16px;
 }
 .fixture-controls {

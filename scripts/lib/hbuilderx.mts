@@ -55,6 +55,22 @@ export const buildTargets = {
 } as const
 export type BuildTarget = keyof typeof buildTargets
 
+export function runningPlatforms(log: string): string[] {
+	const begin = log.indexOf('{')
+	if (begin < 0) throw new Error('无法读取样板运行状态')
+	const result = JSON.parse(log.slice(begin, log.lastIndexOf('}') + 1)) as {
+		success?: boolean
+		running?: { platform?: string }[]
+	}
+	if (
+		result.success !== true ||
+		!Array.isArray(result.running) ||
+		result.running.some((item) => typeof item.platform !== 'string')
+	)
+		throw new Error('样板运行状态无效')
+	return result.running.map((item) => item.platform!)
+}
+
 // CLI 参数错误也可能返回 0；必须同时有日志与新产物证据。
 export function buildErrors(
 	target: BuildTarget,
@@ -68,12 +84,23 @@ export function buildErrors(
 		target === 'app-harmony'
 			? /已从 uni-app x 项目编译生成鸿蒙项目/.test(log) &&
 				/运行包制作成功/.test(log)
-			: /编译成功/.test(log)
+			: target === 'web'
+				? /导出Web成功/.test(log)
+				: /编译成功/.test(log)
 	if (!success) errors.push('日志缺少当前平台的完整构建成功标记')
-	if (/编译失败|\bERROR\b|\[error\]|不支持仅编译|请移除.+重试/i.test(log))
+	if (
+		/编译失败|Build failed|\bERROR\b|\[error\]|不支持仅编译|请移除.+重试/i.test(
+			log,
+		)
+	)
 		errors.push('日志包含编译或调用错误')
 	if (target === 'web') {
-		if (!/导出Web成功/.test(log) || !artifacts.includes('index.html'))
+		if (!/蒸汽模式/.test(log) || !/默认 script lang：ts/.test(log))
+			errors.push('未确认蒸汽与默认 TS 编译')
+		if (
+			!artifacts.includes('index.html') ||
+			!artifacts.some((file) => file.endsWith('.js'))
+		)
 			errors.push('缺少 Web 导出或入口产物')
 	} else if (target.startsWith('app-')) {
 		if (!/蒸汽模式/.test(log) || !/默认 script lang：ts/.test(log))

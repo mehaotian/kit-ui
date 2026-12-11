@@ -1,510 +1,334 @@
-<script setup lang="uts">
-	import { onMounted, onBeforeUnmount } from 'vue'
-	import { ItemChildType } from './item.type.uts'
-	// 尺寸类型定义
-	type SizeType = 'small' | 'medium' | 'large'
-
-	// 组件属性类型定义
-	type KCellProps = {
-		// 单元格标题
-		title ?: string
-		// 单元格内容
-		value ?: string
-		// 标题下方的描述信息
-		label ?: string
-		// 单元格大小 'small' | 'medium' | 'large'
-		size ?: string
-		// 左侧图标名称
-		icon ?: string
-		// 右侧文本
-		rightText ?: string
-		// 是否显示右侧箭头
-		isLink ?: boolean
-		// 是否可点击
-		clickable ?: boolean
-		// 是否显示边框
-		border ?: boolean
-		// 是否禁用
-		disabled ?: boolean
-		// 跳转链接
-		url ?: string
-		// 链接跳转类型'navigateTo' | 'redirectTo' | 'reLaunch' | 'switchTab'
-		linkType ?: string
-		// 是否必填（显示红色星号）
-		required ?: boolean
-		// 自定义类名
-		customStyle ?: string
-	}
-
-	type SzieItem = {
-		height : string
-		padding : string
-		fontSize : string
-	}
-	type SizeMapType = {
-		small : SzieItem
-		medium : SzieItem
-		large : SzieItem
-	}
-
-	// 组件属性定义
-	const props = withDefaults(defineProps<KCellProps>(), {
-		title: '',
-		value: '',
-		label: '',
-		size: 'medium',
-		icon: '',
-		rightText: '',
-		isLink: false,
-		clickable: false,
-		border: null,
-		disabled: false,
-		url: '',
-		linkType: 'navigateTo',
-		required: false,
-		customStyle: ''
-	})
-
-	defineOptions({
-		name: "KCell"
-	})
-
-	// 定义事件
-	const emit = defineEmits<{
-		click : [event: any]
-	}>()
-
-	// 获取插槽
-	const slots = useSlots()
-
-	// 主题注入
-	const themeConfig = inject('kit-theme', {})
-
-	// 获取父组件配置
-	type InjectType = {
-		border : boolean
-		inset : boolean
-	}
-	const cellGroupConfig = inject('k-cell-group', {})
-
-	const cellChild = inject<((child : ItemChildType) => string) | null>('k-collapse-register-child', null)
-	const cellUnregister = inject<((child : ItemChildType) => void) | null>('k-cell-unregister-child', null)
-
-	let registeredChild : ItemChildType | null = null
-
-	const groupsData : InjectType = {
-		inset: false,
-		border: false
-	}
-
-	// 获取父组件实例，报错到临时变量中
-	for (let key in cellGroupConfig) {
-		const value = cellGroupConfig[key]
-		groupsData[key] = value
-	}
-
-	// 判断是否有默认插槽
-	const hasDefaultSlot = computed(() : boolean => {
-		return slots['default'] != null
-	})
-
-	// 判断是否有额外内容插槽
-	const hasExtraSlot = computed(() : boolean => {
-		return slots['extra'] != null
-	})
-
-	// 判断是否有右侧图标插槽
-	const hasRightIconSlot = computed(() : boolean => {
-		return slots['right-icon'] != null
-	})
-
-	// 判断是否显示左侧图标
-	const showLeftIcon = computed(() : boolean => {
-		return props.icon != '' || slots['icon'] != null
-	})
-
-	// 判断是否显示描述信息
-	const showLabel = computed(() : boolean => {
-		return props.label != '' || slots['label'] != null
-	})
-
-	// 判断是否显示箭头
-	const showArrow = computed(() : boolean => {
-		return props.isLink || (props.clickable && !props.disabled)
-	})
-
-
-	let isBorder = ref<boolean | null>(null)
-
-	// 判断是否显示边框
-	const showBorder = computed(() : boolean => {
-		// 优先判断是否最后一个，最后一个不允许显示标框
-		if (isBorder.value != null) {
-			return isBorder.value
-		}
-		// 优先使用组件自身的 border 属性
-		if (props.border != null) {
-			return props.border
-		}
-
-		// 其次使用父组件的 border 配置
-		return groupsData.border
-	})
-
-
-	// 获取尺寸信息
-	const getSizeInfo = (size : string) : SzieItem => {
-
-		const sizeMap : SizeMapType = {
-			small: {
-				height: '44px',
-				padding: '8px 16px',
-				fontSize: '14px'
-			},
-			medium: {
-				height: '50px',
-				padding: '12px 16px',
-				fontSize: '16px'
-			},
-			large: {
-				height: '56px',
-				padding: '12px 16px',
-				fontSize: '16px'
-			}
-		}
-		let data = sizeMap[size] as SzieItem
-		return data
-	}
-
-	// 计算尺寸信息
-	const sizeInfo = computed(() => {
-		return getSizeInfo(props.size)
-	})
-
-	// 计算单元格类名
-	const cellClass = computed(() : string[] => {
-		const classes = ['k-cell']
-
-		// 添加尺寸样式
-		classes.push(`k-cell--${props.size}`)
-
-		// 添加可点击样式
-		if ((props.clickable || props.isLink) && !props.disabled) {
-			classes.push('k-cell--clickable')
-		}
-
-		// 添加禁用样式
-		if (props.disabled) {
-			classes.push('k-cell--disabled')
-		}
-		return classes
-	})
-
-	// 计算单元格样式
-	const cellStyle = computed(() : string => {
-		const styles : string[] = []
-
-		// 主题变量注入
-		for (let key in themeConfig) {
-			const value = themeConfig[key]
-			if (key != 'mode' && value != null) {
-				// 将驼峰命名转换为 kebab-case
-				const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
-				styles.push(`--k-${cssVar}: ${value}`)
-			}
-		}
-
-		// 尺寸样式
-		const size = sizeInfo.value
-		// styles.push(`min-height: ${size['height']}`)
-		styles.push(`padding: ${size['padding']}`)
-
-		if (props.customStyle != '') {
-			styles.push(props.customStyle)
-		}
-		return styles.join('; ')
-	})
-
-	// 点击事件处理
-	const handleClick = (event : any) => {
-		if (props.disabled) {
-			return
-		}
-
-		if (props.clickable || props.isLink) {
-			emit('click', event)
-		}
-
-		// 处理 URL 跳转
-		if (props.url != '') {
-			switch (props.linkType) {
-				case 'navigateTo':
-					uni.navigateTo({ url: props.url })
-					break
-				case 'redirectTo':
-					uni.redirectTo({ url: props.url })
-					break
-				case 'reLaunch':
-					uni.reLaunch({ url: props.url })
-					break
-				case 'switchTab':
-					uni.switchTab({ url: props.url })
-					break
-			}
-		}
-	}
-	
-	function initBorder() {
-		// 这是最后一个不显示 边框
-		isBorder.value = false
-	}
-	function initBorderNull() {
-		isBorder.value = null
-	}
-	
-	onMounted(() => {
-		if (cellChild != null) {
-			const childData : ItemChildType = {
-				initBorder,
-				initBorderNull,
-			}
-			registeredChild = childData
-			cellChild(childData)
-		}
-	})
-
-	/**
-	 * 动态列表卸载时从父级 registry 移除，避免底线错乱
-	 */
-	onBeforeUnmount(() => {
-		const unregister = cellUnregister
-		const childToUnregister = registeredChild
-		if (unregister != null && childToUnregister != null) {
-			unregister(childToUnregister)
-			registeredChild = null
-		}
-	})
-
-
-	defineExpose({
-		initBorder,
-		initBorderNull
-	})
+<script setup lang="ts">
+import {
+	computed,
+	inject,
+	onBeforeUnmount,
+	onMounted,
+	useSlots,
+	ref,
+	type Ref,
+	unref,
+} from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import KIcon from '../k-icon/k-icon.uvue'
+import type { CellProps, CellBorderChild } from './model.ts'
+const props = withDefaults(defineProps<CellProps>(), {
+	title: '',
+	value: '',
+	label: '',
+	size: 'medium',
+	icon: '',
+	rightText: '',
+	isLink: false,
+	clickable: false,
+	border: null,
+	disabled: false,
+	url: '',
+	linkType: 'navigateTo',
+	required: false,
+	customStyle: '',
+})
+const emit = defineEmits<{ click: [event: UniPointerEvent | UniKeyEvent] }>()
+const theme = useKitTheme()
+const slots = useSlots()
+const group = inject<{ border?: boolean } | Ref<{ border?: boolean }>>(
+	'k-cell-group',
+	{},
+)
+const register = inject<((child: CellBorderChild) => unknown) | null>(
+	'k-collapse-register-child',
+	null,
+)
+const unregister = inject<((child: CellBorderChild) => void) | null>(
+	'k-cell-unregister-child',
+	null,
+)
+const groupBorder = computed(() => unref(group).border === true)
+const lastInGroup = ref(false)
+const child: CellBorderChild = {
+	initBorder: () => {
+		lastInGroup.value = true
+	},
+	initBorderNull: () => {
+		lastInGroup.value = false
+	},
+}
+onMounted(() => register?.(child))
+onBeforeUnmount(() => unregister?.(child))
+const hasLabel = computed(() => !!props.label || !!slots.label)
+const content = computed(() => props.value || props.rightText)
+const showBorder = computed(() => {
+	if (props.border != null) return props.border
+	return groupBorder.value && !lastInGroup.value
+})
+const interactive = computed(
+	() => !props.disabled && (props.clickable || props.isLink || !!props.url),
+)
+const classes = computed(() => [
+	`k-cell--${props.size}`,
+	`k-cell--${theme.mode.value}`,
+	{
+		'k-cell--interactive': interactive.value,
+		'k-cell--disabled': props.disabled,
+		'k-cell--border': showBorder.value,
+	},
+])
+const style = computed(() => ({
+	...theme.style.value,
+	backgroundColor: theme.tokens.value.bgColor,
+	borderBottomWidth: showBorder.value ? '1px' : '0px',
+	borderBottomColor: showBorder.value
+		? theme.tokens.value.borderColorLight
+		: 'transparent',
+}))
+const titleStyle = computed(() => ({
+	color: theme.tokens.value.textColorPrimary,
+	fontSize:
+		props.size === 'small'
+			? '13px'
+			: props.size === 'large'
+				? '16px'
+				: theme.tokens.value.fontSizeBase,
+}))
+const activate = () => {
+	if (!props.url) return
+	if (props.linkType === 'redirectTo') uni.redirectTo({ url: props.url })
+	else if (props.linkType === 'reLaunch') uni.reLaunch({ url: props.url })
+	else if (props.linkType === 'switchTab') uni.switchTab({ url: props.url })
+	else uni.navigateTo({ url: props.url })
+}
+const click = (event: UniPointerEvent) => {
+	if (!interactive.value) return
+	emit('click', event)
+	activate()
+}
+// WEB synthetic click follows Enter/Space on native controls; use view keydown explicitly.
+const keydown = (event: UniKeyEvent) => {
+	// #ifdef WEB
+	if (event.key !== 'Enter' && event.key !== ' ') return
+	event.preventDefault()
+	if (!interactive.value) return
+	emit('click', event)
+	activate()
+	// #endif
+}
 </script>
 <template>
-	<view :class="cellClass" :style="cellStyle" @click="handleClick">
-		<!-- 左侧图标 -->
-		<view v-if="showLeftIcon" class="k-cell__left-icon">
-			<slot name="icon">
-				<k-icon v-if="props.icon != ''" :name="props.icon" size="16" />
-			</slot>
+	<!-- App Dev 5.41 view has no role/tabindex/ARIA; merge when capability aligns (M14). -->
+	<!-- #ifdef APP -->
+
+	<view
+		class="k-cell"
+		:class="classes"
+		:style="[style, customStyle]"
+		:hover-class="interactive ? 'k-cell--pressed' : 'none'"
+		@click="click"
+	>
+		<view v-if="icon || slots.icon" class="k-cell__icon-slot"
+			><slot name="icon"
+				><KIcon
+					v-if="icon"
+					:name="icon"
+					:size="20"
+					color="text-secondary" /></slot
+		></view>
+		<text
+			v-if="required"
+			class="k-cell__required"
+			:style="{ color: theme.tokens.value.colorError }"
+			>*</text
+		>
+		<view v-if="hasLabel" class="k-cell__body">
+			<slot name="title"
+				><text v-if="title" class="k-cell__title" :style="titleStyle">{{
+					title
+				}}</text></slot
+			>
+			<slot name="label"
+				><text
+					v-if="label"
+					class="k-cell__label"
+					:style="{ color: theme.tokens.value.textColorSecondary }"
+					>{{ label }}</text
+				></slot
+			>
 		</view>
-
-		<!-- 主体内容 -->
-		<view class="k-cell__body">
-			<!-- 标题区域 -->
-			<view class="k-cell__title">
-				<slot name="title">
-					<view v-if="props.title != ''" class="k-cell__title-wrapper">
-						<text class="k-cell__title-text">{{ props.title }}</text>
-						<!-- <text v-if="props.required" class="k-cell__required">*</text> -->
-					</view>
-				</slot>
-				<!-- 描述信息 -->
-				<view v-if="showLabel" class="k-cell__label">
-					<slot name="label">
-						<text class="k-cell__label-text">{{ props.label }}</text>
-					</slot>
-				</view>
-			</view>
-			<!-- 内容值 -->
-			<!-- <text v-if="props.value != '' && !hasDefaultSlot" class="k-cell__value-text">{{ props.value }}</text> -->
-
-			<!-- 默认插槽内容 -->
-			<!-- <view v-if="hasDefaultSlot" class="k-cell__content">
-				<slot></slot>
-			</view> -->
-		</view>
-
-		<!-- 右侧内容 -->
-		<view class="k-cell__right">
-			<!-- 右侧文本 -->
-			<view v-if="props.rightText != ''" class="k-cell__right-text">
-				<text class="k-cell__right-text-content">{{ props.rightText }}</text>
-			</view>
-
-			<!-- 右侧额外内容插槽 -->
-			<view v-if="hasExtraSlot" class="k-cell__extra">
-				<slot name="extra"></slot>
-			</view>
-
-			<!-- 右侧图标 -->
-			<view v-if="hasRightIconSlot" class="k-cell__right-icon">
-				<slot name="right-icon"></slot>
-			</view>
-
-			<!-- 箭头图标 -->
-			<view v-if="showArrow" class="k-cell__arrow">
-				<k-icon name="arrow-right-s-line" size="16" color="#c8c9cc" />
-			</view>
-		</view>
-		<view :class="{'k-cell--border':showBorder}"></view>
+		<slot v-else name="title"
+			><text
+				v-if="title"
+				class="k-cell__title k-cell__title--single"
+				:style="titleStyle"
+				>{{ title }}</text
+			></slot
+		>
+		<slot
+			><text
+				v-if="content"
+				class="k-cell__value"
+				:style="{ color: theme.tokens.value.textColorSecondary }"
+				>{{ content }}</text
+			></slot
+		>
+		<slot name="extra" />
+		<slot name="right-icon"
+			><KIcon
+				v-if="isLink || (clickable && !disabled)"
+				class="k-cell__arrow"
+				:size="20"
+				name="arrow-right-s-line"
+				color="text-secondary"
+		/></slot>
 	</view>
+
+	<!-- #endif -->
+	<!-- #ifndef APP -->
+
+	<view
+		class="k-cell"
+		:class="classes"
+		:style="[style, customStyle]"
+		:hover-class="interactive ? 'k-cell--pressed' : 'none'"
+		:role="interactive ? 'button' : undefined"
+		:tabindex="interactive ? 0 : undefined"
+		:aria-disabled="disabled ? 'true' : undefined"
+		@click="click"
+		@keydown="keydown"
+	>
+		<view v-if="icon || slots.icon" class="k-cell__icon-slot"
+			><slot name="icon"
+				><KIcon
+					v-if="icon"
+					:name="icon"
+					:size="20"
+					color="text-secondary" /></slot
+		></view>
+		<text
+			v-if="required"
+			class="k-cell__required"
+			:style="{ color: theme.tokens.value.colorError }"
+			>*</text
+		>
+		<view v-if="hasLabel" class="k-cell__body">
+			<slot name="title"
+				><text v-if="title" class="k-cell__title" :style="titleStyle">{{
+					title
+				}}</text></slot
+			>
+			<slot name="label"
+				><text
+					v-if="label"
+					class="k-cell__label"
+					:style="{ color: theme.tokens.value.textColorSecondary }"
+					>{{ label }}</text
+				></slot
+			>
+		</view>
+		<slot v-else name="title"
+			><text
+				v-if="title"
+				class="k-cell__title k-cell__title--single"
+				:style="titleStyle"
+				>{{ title }}</text
+			></slot
+		>
+		<slot
+			><text
+				v-if="content"
+				class="k-cell__value"
+				:style="{ color: theme.tokens.value.textColorSecondary }"
+				>{{ content }}</text
+			></slot
+		>
+		<slot name="extra" />
+		<slot name="right-icon"
+			><KIcon
+				v-if="isLink || (clickable && !disabled)"
+				class="k-cell__arrow"
+				:size="20"
+				name="arrow-right-s-line"
+				color="text-secondary"
+		/></slot>
+	</view>
+
+	<!-- #endif -->
 </template>
 <style lang="scss">
-	.k-cell {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		background-color: var(--k-cell-background-color, #ffffff);
-		position: relative;
-		box-sizing: border-box;
-
-		// 左侧图标
-		&__left-icon {
-			margin-right: 8px;
-			display: flex;
-			align-items: center;
-		}
-
-		// 主体内容
-		&__body {
-			flex: 1;
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			// min-height: 24px;
-		}
-
-		// 标题
-		&__title {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-
-			&-wrapper {
-				flex: 1;
-				display: flex;
-				flex-direction: row;
-				align-items: center;
-			}
-
-			&-text {
-				font-size: 15px;
-				color: var(--k-cell-text-color, #323233);
-				line-height: 1.2;
-			}
-		}
-
-		// 描述信息
-		&__label {
-			margin-top: 4px;
-			display: flex;
-
-			&-text {
-				font-size: 12px;
-				color: var(--k-cell-label-color, #969799);
-				line-height: 1.2;
-			}
-		}
-
-		// 必填标识
-		&__required {
-			font-size: 16px;
-			color: #ee0a24;
-			margin-left: 2px;
-		}
-
-		// 右侧内容
-		&__right {
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			flex-shrink: 0;
-			// web badge 可能垂直不居中，加个2px ，可以视觉上是居中的
-			padding-top: 2px;
-		}
-
-		// 右侧文本
-		&__right-text {
-			margin-right: 4px;
-			display: flex;
-			align-items: center;
-
-			&-content {
-				font-size: 14px;
-				color: var(--k-cell-text-color, #969799);
-				line-height: 1.2;
-				margin-left: 8px;
-			}
-		}
-
-		// 额外内容
-		&__extra {
-			margin-right: 4px;
-			display: flex;
-			align-items: center;
-		}
-
-		// 右侧图标
-		&__right-icon {
-			margin-right: 4px;
-			display: flex;
-			align-items: center;
-		}
-
-		// 箭头
-		&__arrow {
-			display: flex;
-			align-items: center;
-		}
-
-		// 边框
-		&--border {
-			position: absolute;
-			bottom: 0;
-			left: 16px;
-			right: 0;
-			border-bottom: 1rpx #ebedf0 solid;
-		}
-
-		// 可点击状态
-		&--clickable {
-			&:active {
-				background-color: var(--k-cell-active-color, #f2f3f5);
-			}
-		}
-
-		// 禁用状态
-		&--disabled {
-			opacity: 0.6;
-
-			.k-cell__title-text,
-			.k-cell__right-text-content {
-				color: var(--k-cell-disabled-color, #c8c9cc);
-			}
-		}
-
-		// 尺寸变体
-		&--small {
-			.k-cell__title-text {
-				font-size: 13px;
-			}
-
-			.k-cell__right-text-content {
-				font-size: 12px;
-			}
-		}
-
-		&--large {
-			.k-cell__title-text {
-				font-size: 18px;
-			}
-
-			.k-cell__right-text-content {
-				font-size: 16px;
-			}
-		}
-	}
+@use '../../theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'k-cell',
+	(
+		'background-color': 'bg-color',
+	)
+);
+.k-cell {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	padding: 14px 16px;
+	flex-direction: row;
+	align-items: center;
+	border-bottom-style: solid;
+}
+.k-cell--small {
+	min-height: 40px;
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
+.k-cell--large {
+	min-height: 56px;
+	padding-top: 12px;
+	padding-bottom: 12px;
+}
+.k-cell--disabled {
+	opacity: 0.45;
+}
+.k-cell--pressed {
+	opacity: 0.75;
+}
+.k-cell__icon-slot {
+	justify-content: center;
+	align-items: center;
+	margin-right: 12px;
+	flex-shrink: 0;
+}
+.k-cell__body {
+	flex: 1;
+	min-width: 0;
+}
+.k-cell__title {
+	line-height: 22px;
+}
+.k-cell__title--single {
+	flex: 1;
+	min-width: 0;
+}
+.k-cell__value {
+	margin-left: 12px;
+	text-align: right;
+	font-size: 14px;
+	line-height: 22px;
+	flex-shrink: 1;
+}
+.k-cell__label {
+	overflow: visible;
+	font-size: 13px;
+	line-height: 20px;
+	margin-top: 4px;
+}
+.k-cell__required {
+	margin-right: 4px;
+}
+.k-cell__arrow {
+	margin-left: 8px;
+	flex-shrink: 0;
+}
+/* #ifdef WEB */
+.k-cell--interactive {
+	cursor: pointer;
+}
+.k-cell--interactive:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+/* #endif */
 </style>

@@ -1,238 +1,78 @@
-# Cell 单元格
+# k-cell 单元格
 
-单元格为列表中的单个展示项。
+用于设置项、信息行与导航入口，可组合 CellGroup 或 List。
 
 ## 基础用法
 
-`Cell` 可以单独使用，也可以与 `CellGroup` 搭配使用，`CellGroup` 可以为 `Cell` 提供上下文。
-
 ```vue
 <template>
-  <k-cell title="单元格" value="内容" />
-  <k-cell title="单元格" value="内容" label="描述信息" />
-</template>
-```
-
-## 单元格大小
-
-通过 `size` 属性可以控制单元格的大小。
-
-```vue
-<template>
-  <k-cell title="大号单元格" value="内容" size="large" />
-  <k-cell title="默认单元格" value="内容" />
-  <k-cell title="小号单元格" value="内容" size="small" />
-</template>
-```
-
-## 展示图标
-
-通过 `icon` 属性在标题左侧展示图标。
-
-```vue
-<template>
-  <k-cell title="单元格" value="内容" icon="location" />
-  <k-cell title="单元格" value="内容" icon="phone" />
-</template>
-```
-
-## 展示箭头
-
-设置 `is-link` 属性后会在单元格右侧显示箭头，并且可以通过 `right-text` 属性设置右侧文本。
-
-```vue
-<template>
-  <k-cell title="单元格" is-link />
-  <k-cell title="单元格" value="内容" is-link />
-  <k-cell title="单元格" right-text="详细信息" is-link />
-</template>
-```
-
-## 页面跳转
-
-可以通过 `url` 属性进行页面跳转，通过 `link-type` 属性控制跳转类型。
-
-```vue
-<template>
-  <k-cell title="跳转到按钮页面" is-link url="/pages/button/button" />
-  <k-cell title="跳转到布局页面" is-link url="/pages/layout/layout" link-type="redirectTo" />
-</template>
-```
-
-## 分组标题
-
-通过 `CellGroup` 的 `title` 属性可以指定分组标题。
-
-```vue
-<template>
-  <k-cell-group title="分组1">
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
+  <k-cell-group title="账户设置" inset>
+    <k-cell title="昵称" value="小明" />
+    <k-cell
+      title="个人资料"
+      label="完善资料便于识别"
+      icon="user-line"
+      is-link
+      url="/pages/profile/profile"
+    />
+    <k-cell title="接收通知"><k-switch /></k-cell>
   </k-cell-group>
-  
-  <k-cell-group title="分组2">
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
+  <k-cell title="服务条款" clickable :border="false" />
 </template>
 ```
 
-## 卡片风格
+## 使用说明
 
-通过 `CellGroup` 的 `inset` 属性，可以将单元格转换为圆角卡片风格（目前只在 iOS 下生效）。
+value 优先于 rightText，default 插槽优先于二者；label 是标题下方说明。只有 clickable、isLink 或 url 非空时才建立行交互；disabled 阻止事件和导航。
 
-```vue
-<template>
-  <k-cell-group title="卡片分组" inset>
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
-</template>
-```
-
-## 必填项
-
-通过 `required` 属性可以在标题前显示红色星号，表示必填项。
-
-```vue
-<template>
-  <k-cell title="姓名" required />
-  <k-cell title="手机号" required />
-  <k-cell title="邮箱" />
-</template>
-```
-
-## 自定义插槽
-
-如以上用法不能满足你的需求，可以使用插槽来自定义内容。
-
-```vue
-<template>
-  <k-cell title="自定义右侧内容" is-link>
-    <template #extra>
-      <k-badge :value="99" />
-    </template>
-  </k-cell>
-  
-  <k-cell>
-    <template #title>
-      <text style="color: #1989fa;">自定义标题</text>
-    </template>
-    <template #default>
-      <text style="color: #999;">自定义内容</text>
-    </template>
-  </k-cell>
-</template>
-```
-
-## 点击事件
-
-可以监听单元格的点击事件，通过 `clickable` 属性开启点击反馈。
-
-```vue
-<template>
-  <k-cell title="点击单元格" clickable @click="handleCellClick" />
-  <k-cell title="禁用状态" disabled />
-</template>
-
-<script setup>
-const handleCellClick = () => {
-  uni.showToast({
-    title: '单元格被点击',
-    icon: 'none'
-  })
-}
-</script>
-```
+border 未指定时跟随组设置，分组最后一项自动隐藏底线；显式 true/false 优先。默认插槽中的交互控件应按业务需要阻止点击冒泡。
 
 ## API
 
-### CellGroup Props
+### Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| title | 分组标题 | _string_ | - |
-| inset | 是否展示为圆角卡片风格 | _boolean_ | `false` |
-| border | 是否显示外边框 | _boolean_ | `true` |
-| custom-class | 自定义类名 | _string_ | - |
+| 属性        | 类型                                                        | 默认值         | 说明                                           |
+| ----------- | ----------------------------------------------------------- | -------------- | ---------------------------------------------- |
+| title       | `string`                                                    | `''`           | 标题文本                                       |
+| value       | `string`                                                    | `''`           | 右侧内容文本；优先于 rightText                 |
+| label       | `string`                                                    | `''`           | 标题下方说明文本                               |
+| size        | `CellSize`                                                  | `'medium'`     | small / medium / large                         |
+| icon        | `string`                                                    | `''`           | 图标名称                                       |
+| rightText   | `string`                                                    | `''`           | 右侧文本兼容入口；value 非空时不显示           |
+| isLink      | `boolean`                                                   | `false`        | 显示箭头并允许整行激活                         |
+| clickable   | `boolean`                                                   | `false`        | 启用点击/键盘激活                              |
+| border      | `boolean \| null`                                           | `null`         | null 为继承分组；显式值覆盖分组                |
+| disabled    | `boolean`                                                   | `false`        | 禁用用户交互                                   |
+| url         | `string`                                                    | `''`           | 点击后的站内路由；空值仅通知事件               |
+| linkType    | `'navigateTo' \| 'redirectTo' \| 'reLaunch' \| 'switchTab'` | `'navigateTo'` | navigateTo / redirectTo / reLaunch / switchTab |
+| required    | `boolean`                                                   | `false`        | 标题前显示必填标记                             |
+| customStyle | `string`                                                    | `''`           | 根节点附加样式                                 |
 
-### Cell Props
+类型定义与值域以 [k-cell.uvue](../k-cell/k-cell.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| title | 左侧标题 | _string_ | - |
-| value | 右侧内容 | _string_ | - |
-| label | 标题下方的描述信息 | _string_ | - |
-| size | 单元格大小，可选值为 `large` `small` | _string_ | `medium` |
-| icon | 左侧图标名称 | _string_ | - |
-| right-text | 右侧文本 | _string_ | - |
-| is-link | 是否展示右侧箭头并开启点击反馈 | _boolean_ | `false` |
-| clickable | 是否开启点击反馈 | _boolean_ | `false` |
-| border | 是否显示内边框 | _boolean \| null_ | `null` |
-| disabled | 是否禁用单元格 | _boolean_ | `false` |
-| url | 点击后跳转的链接地址 | _string_ | - |
-| link-type | 链接跳转类型，可选值为 `redirectTo` `reLaunch` `switchTab` | _string_ | `navigateTo` |
-| required | 是否显示表单必填星号 | _boolean_ | `false` |
-| custom-class | 自定义类名 | _string_ | - |
+### Events
 
-### Cell Events
+| 事件  | 参数（按顺序）                          | 说明         |
+| ----- | --------------------------------------- | ------------ |
+| click | `event: UniPointerEvent \| UniKeyEvent` | 启用状态激活 |
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击单元格时触发 | _event: Event_ |
+### Slots
 
-### CellGroup Slots
+| 名称       | 说明                           |
+| ---------- | ------------------------------ |
+| icon       | 左侧图标                       |
+| title      | 标题                           |
+| label      | 标题下说明                     |
+| default    | 右侧内容，替换 value/rightText |
+| extra      | 附加内容                       |
+| right-icon | 右箭头/尾部图标                |
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 默认插槽 |
-| title | 自定义分组标题 |
+## 主题与平台
 
-### Cell Slots
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 自定义右侧内容 |
-| icon | 自定义左侧图标 |
-| title | 自定义标题 |
-| label | 自定义标题下方的描述信息 |
-| right-icon | 自定义右侧图标 |
-| extra | 自定义单元格最右侧的额外内容 |
+## 完整示例
 
-## 主题定制
+[正式cell演示](../../../../pages-demo/cell/cell.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-### 样式变量
-
-组件提供了下列 CSS 变量，可用于自定义样式，使用方法请参考 [ConfigProvider 组件](#/config)。
-
-| 名称 | 默认值 | 描述 |
-| --- | --- | --- |
-| --k-cell-font-size | _16px_ | 单元格字体大小 |
-| --k-cell-line-height | _24px_ | 单元格行高 |
-| --k-cell-vertical-padding | _10px_ | 单元格垂直内边距 |
-| --k-cell-horizontal-padding | _16px_ | 单元格水平内边距 |
-| --k-cell-text-color | _#323233_ | 单元格文字颜色 |
-| --k-cell-background | _#fff_ | 单元格背景色 |
-| --k-cell-border-color | _#ebedf0_ | 单元格边框颜色 |
-| --k-cell-active-color | _#f2f3f5_ | 单元格点击时背景色 |
-| --k-cell-required-color | _#ee0a24_ | 单元格必填项颜色 |
-| --k-cell-label-color | _#969799_ | 单元格标签颜色 |
-| --k-cell-label-font-size | _12px_ | 单元格标签字体大小 |
-| --k-cell-label-line-height | _18px_ | 单元格标签行高 |
-| --k-cell-label-margin-top | _4px_ | 单元格标签上边距 |
-| --k-cell-value-color | _#969799_ | 单元格内容颜色 |
-| --k-cell-icon-size | _16px_ | 单元格图标大小 |
-| --k-cell-right-icon-color | _#969799_ | 单元格右侧图标颜色 |
-| --k-cell-large-vertical-padding | _13px_ | 大号单元格垂直内边距 |
-| --k-cell-large-title-font-size | _16px_ | 大号单元格标题字体大小 |
-| --k-cell-small-vertical-padding | _8px_ | 小号单元格垂直内边距 |
-| --k-cell-small-title-font-size | _14px_ | 小号单元格标题字体大小 |
-| --k-cell-group-background | _#fff_ | 单元格组背景色 |
-| --k-cell-group-title-color | _#969799_ | 单元格组标题颜色 |
-| --k-cell-group-title-padding | _16px 16px 8px_ | 单元格组标题内边距 |
-| --k-cell-group-title-font-size | _14px_ | 单元格组标题字体大小 |
-| --k-cell-group-title-line-height | _16px_ | 单元格组标题行高 |
-| --k-cell-group-inset-padding | _0 16px_ | 单元格组圆角卡片模式内边距 |
-| --k-cell-group-inset-radius | _8px_ | 单元格组圆角卡片模式圆角大小 |
-| --k-cell-group-inset-title-padding | _16px 16px 8px 32px_ | 单元格组圆角卡片模式标题内边距 |
+包含：基础用法、底部边线、单元格大小、展示图标/箭头、自定义图标、页面跳转、分组标题、卡片风格、自定义插槽、点击事件。

@@ -1,140 +1,84 @@
 # k-slider 滑块
 
-用于在数值区间内通过拖动手势进行选择。单值模式基于原生 `slider` 薄封装；范围模式为自绘双端滑块。
+支持单值原生滑块和双值范围选择，数值按范围与步长规范化。
 
 ## 基础用法
 
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+const value = ref(30)
+const range = ref<[number, number]>([20, 80])
+</script>
 <template>
-  <k-slider v-model="volume" :show-value="true" />
+  <k-slider v-model="value" :step="5" show-value label="音量" />
+  <k-slider
+    v-model="range"
+    range
+    :min="0"
+    :max="100"
+    :step="5"
+    label="价格范围"
+  />
+  <k-slider :model-value="50" disabled />
 </template>
-
-<script setup lang="uts">
-const volume = ref(50)
-</script>
 ```
 
-## 范围双滑块
+## 使用说明
 
-`range` 模式**不提供**组件内数值展示，请在外部用 `v-model` 数组自行渲染（避免右侧文案挤压轨道、遮挡 thumb）。
+单值模式使用原生 slider；range 模式接受 [start,end]，保持有序边界。step 必须为正并满足宿主对 min/max 区间的约束，建议使其整除 max-min。非法数值被收敛到有效边界。
 
-```vue
-<template>
-  <k-slider v-model="priceRange" range :min="100" :max="1000" :step="50" />
-  <text class="range-tip">{{ priceRange[0] }} - {{ priceRange[1] }} 元</text>
-</template>
+拖动时 changing 与 update:modelValue 提供即时值；交互结束时 change 提供最终值。范围拖动被取消、页面隐藏或卸载时清理监听与在途测量。容器在非窗口事件下改变尺寸时可调用 syncLayout。
 
-<script setup lang="uts">
-const priceRange = ref<number[]>([200, 800])
-</script>
-```
+## API
 
-## 组件属性
+### Props
 
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| modelValue / v-model | Number / Number[] | `0` | 单滑块为 `number`；`range` 时为 `[start, end]` |
-| range | Boolean | `false` | 是否范围选择（自绘双端） |
-| min | Number | `0` | 最小值 |
-| max | Number | `100` | 最大值 |
-| step | Number | `1` | 步进 |
-| disabled | Boolean | `false` | 是否禁用（含 form-item 继承） |
-| showValue | Boolean | `false` | **仅单滑块**：透传原生 `show-value`；`range=true` 时无效 |
-| size | String | `'medium'` | 尺寸：`small` / `medium` / `large` |
-| activeColor | String | `''` | 已选轨道颜色，空则主题主色 |
-| inactiveColor | String | `''` | 未选轨道颜色，默认 `#d1d5db` |
-| blockColor | String | `''` | 滑块圆点颜色，默认 `#ffffff` |
-| barHeight | Number | `0` | **range 模式**轨道高度（px）；`0` 表示跟随 size（约 2px） |
-| blockSize | Number | `0` | 圆点直径（12～28）；`0` 时 medium 默认 **28**（对齐原生 slider） |
-| customStyle | String | `''` | 根节点内联样式 |
+| 属性          | 类型                 | 默认值     | 说明                                     |
+| ------------- | -------------------- | ---------- | ---------------------------------------- |
+| modelValue    | `number \| number[]` | `0`        | 单值 number；range 时为 [number, number] |
+| min           | `number`             | `0`        | 最小值                                   |
+| max           | `number`             | `100`      | 最大值                                   |
+| step          | `number`             | `1`        | 正步长                                   |
+| disabled      | `boolean`            | `false`    | 禁用用户交互                             |
+| range         | `boolean`            | `false`    | 双值范围模式                             |
+| showValue     | `boolean`            | `false`    | 显示当前值                               |
+| size          | `string`             | `'medium'` | small / medium / large                   |
+| activeColor   | `string`             | `''`       | 激活颜色；空时使用主题                   |
+| inactiveColor | `string`             | `''`       | 未激活颜色；空时使用主题                 |
+| blockSize     | `number`             | `0`        | 滑块尺寸；0 使用默认尺寸                 |
+| blockColor    | `string`             | `''`       | 滑块色；空时使用主题                     |
+| barHeight     | `number`             | `0`        | 仅自定义范围轨道高度；0 使用尺寸默认值   |
+| customStyle   | `string`             | `''`       | 根节点附加样式                           |
+| label         | `string`             | `'滑块'`   | 滑块可访问名称                           |
+| name          | `string`             | `''`       | 单值原生 form 的数值字段名称             |
 
-## 组件事件
+### Events
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| update:modelValue | 松手后更新 | `number` 或 `[number, number]` |
-| change | 拖动结束 | 同上 |
-| changing | 拖动过程中 | 同上（不触发 form 校验） |
+| 事件              | 参数（按顺序）                      | 说明               |
+| ----------------- | ----------------------------------- | ------------------ |
+| update:modelValue | `value: number \| SliderRangeValue` | v-model 值更新请求 |
+| change            | `value: number \| SliderRangeValue` | 交互完成后的最终值 |
+| changing          | `value: number \| SliderRangeValue` | 拖动中的值         |
 
-## 实例方法
+### Slots
 
-| 方法 | 说明 |
-| --- | --- |
-| syncLayout() | 重算 range 轨道与 thumb 位置；WEB/MP 通常自动处理，**APP 横竖屏或父级布局变化后**可手动调用 |
+无插槽。
 
-```vue
-<k-slider ref="sliderRef" v-model="range" range />
+### 实例方法
 
-<script setup lang="uts">
-const sliderRef = ref<KSliderComponentPublicInstance | null>(null)
+| 方法         | 返回值 | 说明                 |
+| ------------ | ------ | -------------------- |
+| syncLayout() | void   | 重新测量范围滑块容器 |
 
-onShow(() => {
-  sliderRef.value?.syncLayout?.()
-})
-</script>
-```
+## 主题与平台
 
-## 数值展示建议
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-| 模式 | 推荐做法 |
-| --- | --- |
-| 单滑块 | 可用 `show-value`（原生）；或外部 `<text>{{ value }}</text>` |
-| 双滑块 | **外部渲染**区间文案，可自由加单位、格式化、布局 |
-| 大数值 / 长文案 | 优先外部渲染，避免原生 APP 4 位 `show-value` 限制 |
+## 完整示例
 
-## 白底可见性
+[正式slider演示](../../../../pages-demo/slider/slider.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-默认策略：
+包含：基础用法、范围双滑块、白底对比、步进与范围、状态用法、边界用法、表单联动、主题用法、事件处理。
 
-- 圆点 `#ffffff` + 1px 淡描边（range 自绘）
-- 轨道默认 `#d1d5db`（较原生默认略深），白卡片上对比更清晰
-- range 轨道默认 **2px**（与原生单滑块对齐），可通过 `barHeight` 调整
-- range 圆点：复刻 uni-app x `slider.tsx` — 白圆 + 4 层 `rgba(100,100,100,0.04~0.01)` 描边环
-- medium 默认 blockSize **28**（与原生一致，此前误用 20 导致单双大小不一致）
-
-## 范围拖动与页面滚动
-
-range 自绘模式在横向拖动时会：
-
-1. thumb 按下即锁定横向手势
-2. 轨道点击后根据 `touchmove` 方向判断横/纵
-3. 模板使用 `@touchmove.stop.prevent` + `stopPropagation` 减少 scroll-view 抢滚动
-
-若在极端嵌套滚动场景仍冲突，可在拖动期间暂时禁用外层 `scroll-view` 的 `scroll-y`。
-
-**双端重叠**：range 允许双端同值重合。重合后 **向外拖**（start 左 / end 右）只展开当前端；**向内拖**（start 右 / end 左）才推动双端一起移动。整段手势锁定 touchstart 选中的 thumb。
-
-## 表单联动
-
-```vue
-<k-form-item label="音量" prop="volume">
-  <k-slider v-model="form.volume" :show-value="true" />
-</k-form-item>
-```
-
-## 实现说明
-
-| 模式 | 引擎 | 组件 |
-| --- | --- | --- |
-| 单滑块 | 原生 `<slider>` | `k-slider.uvue` |
-| 范围 | 自绘 touch | `k-slider-range.uvue` |
-
-跨端差异见 `docs/archive/vdom/k-slider跨端实现说明.md`。
-
-## 主题变量
-
-| 变量 | 说明 |
-| --- | --- |
-| `--k-color-primary` | 默认激活轨道颜色 |
-| `--k-border-color` | 默认未激活轨道颜色 |
-| `--k-slider-block-color` | 圆点颜色（根节点注入） |
-
-## 注意事项
-
-- `range` 模式 v-model 必须为数组；单模式为 `number`。
-- `range` 模式下 `showValue` 不生效，请用外部 `text` 展示区间。
-- `range` 重合态：向外拖展开、向内拖推动；手势全程不切换 thumb。
-- `min >= max` 时内部自动修正为 `max = min + 1`，避免比例计算异常。
-- 单滑块 `block-size` 受原生限制 12～28；range 自绘同口径。
-- APP 端 range 位置通过 `UniElement.style.setProperty` 写入；单滑块 `activeColor` 使用实色。
-- 工具函数回归：`npm run test:slider`（见 `scripts/test-slider-utils.js`）。
+Web 单值与范围复用同一轨道、滑块和键鼠交互；设置 name 时仅增加隐藏的原生 slider 以保留 form 数值收集。App/小程序单值仍使用原生 slider，需在对应端集中验证外观。

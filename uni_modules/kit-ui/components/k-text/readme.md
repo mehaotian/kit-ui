@@ -1,156 +1,75 @@
-# k-text 文本组件
+# k-text 文本
 
-`k-text` 是一个功能丰富的文本组件，支持多种类型、尺寸和状态的文本显示，并提供文本溢出处理、格式化和装饰等功能。
+主题文字、截断与常见显示格式化，默认一个 text 节点。
 
 ## 基础用法
 
-```html
-<k-text>默认文本</k-text>
-<k-text type="primary">主要文本</k-text>
-<k-text type="success">成功文本</k-text>
-<k-text type="warning">警告文本</k-text>
-<k-text type="danger">危险文本</k-text>
-<k-text type="info">信息文本</k-text>
+```vue
+<template>
+  <k-text text="主要内容" weight="bold" size="lg" />
+  <k-text type="success" text="已完成" />
+  <k-text
+    :text="12345.6"
+    format="price"
+    :format-options="{ digits: 2, symbol: '¥' }"
+  />
+  <k-text
+    text="13812345678"
+    format="mask"
+    :format-options="{ type: 'phone' }"
+  />
+  <k-text text="较长内容" ellipsis :lines="2" selectable />
+</template>
 ```
 
-## 文本尺寸
+## 使用说明
 
-```html
-<k-text size="xs">超小号文本</k-text>
-<k-text size="sm">小号文本</k-text>
-<k-text size="base">基础文本</k-text>
-<k-text size="md">中号文本</k-text>
-<k-text size="lg">大号文本</k-text>
-<k-text size="xl">超大号文本</k-text>
-<k-text size="xxl">特大号文本</k-text>
-```
+text 支持字符串/数字，0 正常显示，default 插槽优先。date 使用宿主本地时间，支持 YYYY/YY/MM/M/DD/D/HH/H/mm/m/ss/s，默认 YYYY-MM-DD；非法日期原样返回。
 
-## 文本粗细
+price 的 digits 默认 2、范围 0–20，symbol 默认 ¥，thousandsSeparator 默认 true；非法数值原样返回，仅作展示，不承担金额运算。mask 的 type 可为 phone/email/name/idcard/custom，startLen/endLen 为非负整数，maskChar 默认 \*，按 Unicode 码点处理；这只是显示格式化。完整选项见 [model.ts](model.ts)。
 
-```html
-<k-text weight="light">细体文本</k-text>
-<k-text weight="normal">常规文本</k-text>
-<k-text weight="medium">中粗文本</k-text>
-<k-text weight="bold">粗体文本</k-text>
-```
-
-## 文本溢出
-
-### 单行溢出
-
-```html
-<k-text ellipsis>这是一段很长的文本，超出部分将显示省略号...</k-text>
-```
-
-### 多行溢出
-
-```html
-<k-text ellipsis :lines="2">这是一段很长的文本，将在第二行结束时显示省略号...</k-text>
-```
-
-## 文本格式化
-
-### 日期格式化
-
-```html
-<k-text format="date" text="2023-05-20"></k-text>
-<k-text format="date" text="2023-05-20" :formatOptions="{ format: 'YYYY年MM月DD日' }"></k-text>
-```
-
-### 金额格式化
-
-```html
-<k-text format="price" text="1234.56"></k-text>
-<k-text format="price" text="1234.56" :formatOptions="{ symbol: '$', digits: 2, thousandsSeparator: true }"></k-text>
-```
-
-### 文本脱敏
-
-```html
-<k-text format="mask" text="13812345678" :formatOptions="{ type: 'phone' }"></k-text>
-<k-text format="mask" text="example@email.com" :formatOptions="{ type: 'email' }"></k-text>
-<k-text format="mask" text="张三" :formatOptions="{ type: 'name' }"></k-text>
-<k-text format="mask" text="123456789012345678" :formatOptions="{ type: 'idcard' }"></k-text>
-<k-text format="mask" text="自定义脱敏文本" :formatOptions="{ type: 'custom', startLen: 2, endLen: 2, maskChar: '#' }"></k-text>
-```
-
-## 文本装饰
-
-```html
-<k-text decoration="underline">下划线文本</k-text>
-<k-text decoration="line-through">删除线文本</k-text>
-```
-
-## 文本对齐
-
-```html
-<k-text align="left">左对齐文本</k-text>
-<k-text align="center">居中对齐文本</k-text>
-<k-text align="right">右对齐文本</k-text>
-```
-
-## 自定义颜色
-
-```html
-<k-text color="#8a2be2">自定义颜色文本</k-text>
-```
-
-## 自定义样式
-
-```html
-<k-text customStyle="letter-spacing: 2px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">自定义样式文本</k-text>
-```
+保留 space/decode：对 text/格式化结果执行空格与实体转换，不向原生 text 透传废弃属性。default 插槽负责自身内容，组件不遍历插槽转换。overflow 不是公开属性；未实现的 locale/pattern 不作为能力承诺，本期不提供多语言。多行截断、选择和大字体的原生表现见平台验收。
 
 ## API
 
 ### Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| type | 文本类型，可选值为 `default`、`primary`、`success`、`warning`、`danger`、`info` | String | `default` |
-| size | 文本尺寸，可选值为 `xs`、`sm`、`base`、`md`、`lg`、`xl`、`xxl` | String | `base` |
-| weight | 文本粗细，可选值为 `light`、`normal`、`medium`、`bold` | String | `normal` |
-| color | 自定义文本颜色 | String | - |
-| customStyle | 自定义样式 | String | - |
-| ellipsis | 是否显示省略号 | Boolean | `false` |
-| lines | 最大行数，仅在 `ellipsis` 为 `true` 时生效 | Number | `1` |
-| selectable | 是否可选择 | Boolean | `false` |
-| space | 空格处理方式，可选值为 `ensp`、`emsp`、`nbsp` | String | - |
-| decode | 是否解码 | Boolean | `false` |
-| text | 文本内容 | String | - |
-| format | 格式化类型，可选值为 `date`、`price`、`mask` | String | - |
-| formatOptions | 格式化选项 | Object | `{}` |
-| decoration | 装饰类型，可选值为 `underline`、`line-through`、`none` | String | `none` |
-| align | 对齐方式，可选值为 `left`、`center`、`right` | String | `left` |
+| 属性          | 类型                | 默认值      | 说明                                                                             |
+| ------------- | ------------------- | ----------- | -------------------------------------------------------------------------------- |
+| type          | `string`            | `'default'` | default / primary / success / warning / error / danger / info                    |
+| size          | `string \| number`  | `'base'`    | xs / sm / base / md / lg / xl / xxl 或数值/长度，预设最小 12px；显式合法字号保留 |
+| weight        | `string`            | `'normal'`  | light / normal / medium / bold                                                   |
+| color         | `string`            | `''`        | 自定义前景色；空时使用主题                                                       |
+| customStyle   | `string`            | `''`        | 根节点附加样式                                                                   |
+| ellipsis      | `boolean`           | `false`     | 启用省略                                                                         |
+| lines         | `number`            | `1`         | 省略的最大行数                                                                   |
+| space         | `string`            | `''`        | 空 / ensp / emsp / nbsp，替换 text 内容的普通空格                                |
+| decode        | `boolean`           | `false`     | 解码常见命名实体及十进制/十六进制数字实体，不执行 HTML                           |
+| selectable    | `boolean`           | `false`     | 允许选择文字                                                                     |
+| text          | `string \| number`  | `''`        | 显示文案                                                                         |
+| format        | `string`            | `''`        | 空 / date / price / mask                                                         |
+| formatOptions | `TextFormatOptions` | `{}`        | 对应格式化的标准对象选项                                                         |
+| decoration    | `string`            | `'none'`    | none / underline / line-through                                                  |
+| align         | `string`            | `'left'`    | left / center / right                                                            |
 
-### 格式化选项
+类型定义与值域以 [k-text.uvue](../k-text/k-text.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-#### 日期格式化选项 (format="date")
+### Events
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| format | 日期格式，如 `YYYY-MM-DD HH:mm:ss` | String | `YYYY-MM-DD` |
-| locale | 地区，如 `zh-CN` | String | - |
+无组件自定义事件。
 
-#### 金额格式化选项 (format="price")
+### Slots
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| digits | 小数位数 | Number | `2` |
-| symbol | 货币符号 | String | `¥` |
-| thousandsSeparator | 是否使用千分位分隔符 | Boolean | `true` |
+| 名称    | 说明                                      |
+| ------- | ----------------------------------------- |
+| default | 替换 text；使用插槽时不对插槽内容做格式化 |
 
-#### 脱敏选项 (format="mask")
+## 主题与平台
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| type | 脱敏类型，可选值为 `phone`、`email`、`name`、`idcard`、`custom` | String | `custom` |
-| startLen | 起始保留长度，仅在 `type` 为 `custom` 时生效 | Number | `0` |
-| endLen | 结尾保留长度，仅在 `type` 为 `custom` 时生效 | Number | `0` |
-| maskChar | 掩码字符 | String | `*` |
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-### 插槽
+## 完整示例
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 文本内容，优先级高于 `text` 属性 |
+[正式text演示](../../../../pages-demo/text/text.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
+
+包含：基础用法、自定义主题颜色、文本尺寸、自定义尺寸（数值和单位）、文本粗细、文本溢出、日期格式化、金额格式化、文本脱敏、文本装饰、文本对齐、自定义颜色和样式。

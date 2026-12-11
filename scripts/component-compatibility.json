@@ -1,0 +1,816 @@
+{
+  "description": "迁移前公开组件契约基线 d642894；配合正式场景和实际行为检查。减少条目须说明旧能力无效或交付等效兼容，不能自动重建。",
+  "exceptions": {
+    "k-loading.Events.close": "旧版只声明从未派发，无关闭能力，不恢复空接口。"
+  },
+  "components": {
+    "k-avatar": {
+      "Props": [
+        "type",
+        "src",
+        "text",
+        "icon",
+        "size",
+        "shape",
+        "radius",
+        "fit",
+        "bgColor",
+        "textColor",
+        "iconColor",
+        "iconSize",
+        "dot",
+        "badge",
+        "badgeMax",
+        "badgeColor",
+        "clickable",
+        "customStyle"
+      ],
+      "Events": ["click", "imageError", "imageLoad"],
+      "Slots": ["default"]
+    },
+    "k-badge": {
+      "Props": [
+        "value",
+        "max",
+        "type",
+        "size",
+        "position",
+        "show",
+        "dot",
+        "showZero",
+        "backgroundColor",
+        "color",
+        "borderColor",
+        "offset"
+      ],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-button": {
+      "Props": [
+        "type",
+        "size",
+        "text",
+        "disabled",
+        "loading",
+        "block",
+        "plain",
+        "round",
+        "circle",
+        "icon",
+        "gradient",
+        "shadow"
+      ],
+      "Events": ["click"],
+      "Slots": ["default"]
+    },
+    "k-card": {
+      "Props": [
+        "title",
+        "subtitle",
+        "bordered",
+        "shadow",
+        "radius",
+        "padding",
+        "clickable",
+        "disabled",
+        "customStyle"
+      ],
+      "Events": ["click"],
+      "Slots": ["header", "default", "footer"]
+    },
+    "k-cell-group": {
+      "Props": ["title", "inset", "border", "customClass"],
+      "Events": [],
+      "Slots": ["group-title", "default"]
+    },
+    "k-cell": {
+      "Props": [
+        "title",
+        "value",
+        "label",
+        "size",
+        "icon",
+        "rightText",
+        "isLink",
+        "clickable",
+        "border",
+        "disabled",
+        "url",
+        "linkType",
+        "required",
+        "customStyle"
+      ],
+      "Events": ["click"],
+      "Slots": ["icon", "title", "label", "default", "extra", "right-icon"]
+    },
+    "k-checkbox-group": {
+      "Props": [
+        "modelValue",
+        "disabled",
+        "direction",
+        "size",
+        "fillMode",
+        "max",
+        "min",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change"],
+      "Slots": ["default"]
+    },
+    "k-checkbox": {
+      "Props": [
+        "name",
+        "label",
+        "disabled",
+        "labelDisabled",
+        "modelValue",
+        "indeterminate",
+        "size",
+        "shape",
+        "iconPlacement",
+        "fillMode",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change"],
+      "Slots": ["default"]
+    },
+    "k-col": {
+      "Props": ["span", "offset", "push", "pull", "xs", "sm", "md", "lg", "xl"],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-collapse-item": {
+      "Props": [
+        "title",
+        "name",
+        "expanded",
+        "disabled",
+        "border",
+        "expandIcon",
+        "iconPosition",
+        "customStyle"
+      ],
+      "Events": ["change", "click"],
+      "Slots": ["icon", "title", "default"]
+    },
+    "k-collapse": {
+      "Props": ["modelValue", "accordion"],
+      "Events": ["update:modelValue", "change"],
+      "Slots": ["default"]
+    },
+    "k-config": {
+      "Props": ["theme", "mode"],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-divider": {
+      "Props": [
+        "direction",
+        "color",
+        "size",
+        "text",
+        "textPosition",
+        "textColor",
+        "textSize",
+        "margin"
+      ],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-empty": {
+      "Props": ["description", "icon", "iconSize", "customStyle"],
+      "Events": [],
+      "Slots": ["icon", "default"]
+    },
+    "k-form-item": {
+      "Props": [
+        "label",
+        "prop",
+        "required",
+        "rules",
+        "labelWidth",
+        "contentAlign",
+        "validateStatus",
+        "borderBottom",
+        "errorMessage",
+        "customStyle"
+      ],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-form": {
+      "Props": [
+        "model",
+        "rules",
+        "labelWidth",
+        "labelAlign",
+        "labelPosition",
+        "disabled",
+        "showErrorMessage",
+        "border",
+        "customStyle"
+      ],
+      "Events": ["submit", "validate"],
+      "Slots": ["default"]
+    },
+    "k-grid-item": {
+      "Props": [
+        "text",
+        "icon",
+        "iconColor",
+        "dot",
+        "badge",
+        "url",
+        "to",
+        "replace",
+        "linkType",
+        "name",
+        "customStyle"
+      ],
+      "Events": ["click"],
+      "Slots": ["icon", "text", "default"]
+    },
+    "k-grid": {
+      "Props": [
+        "column",
+        "border",
+        "borderColor",
+        "gutter",
+        "square",
+        "clickable",
+        "direction",
+        "center",
+        "iconSize",
+        "bgColor",
+        "reverse",
+        "customClass",
+        "customStyle"
+      ],
+      "Events": ["click"],
+      "Slots": ["default"]
+    },
+    "k-icon": {
+      "Props": [
+        "name",
+        "size",
+        "color",
+        "prefix",
+        "customStyle",
+        "disabled",
+        "loading",
+        "spin",
+        "spinSpeed",
+        "spinReverse"
+      ],
+      "Events": ["click", "error", "load"],
+      "Slots": []
+    },
+    "k-image": {
+      "Props": [
+        "src",
+        "mode",
+        "width",
+        "height",
+        "shape",
+        "radius",
+        "lazy",
+        "fadeShow",
+        "webp",
+        "showMenuByLongpress",
+        "draggable",
+        "placeholderText",
+        "placeholderIcon",
+        "placeholderIconSize",
+        "placeholderIconColor",
+        "loadingIcon",
+        "loadingIconSize",
+        "loadingIconColor",
+        "loadingType",
+        "loadingSize",
+        "loadingColor",
+        "errorText",
+        "errorIcon",
+        "errorIconSize",
+        "errorIconColor",
+        "fallbackSrc",
+        "preview",
+        "showMask",
+        "maskOpacity",
+        "maskColor",
+        "disabled"
+      ],
+      "Events": ["click", "load", "error", "preview"],
+      "Slots": ["placeholder", "loading", "error", "mask"]
+    },
+    "k-input": {
+      "Props": [
+        "modelValue",
+        "type",
+        "placeholder",
+        "disabled",
+        "readonly",
+        "clearable",
+        "clearTrigger",
+        "showPassword",
+        "maxlength",
+        "size",
+        "error",
+        "errorMessage",
+        "prefixIcon",
+        "suffixIcon",
+        "border",
+        "round",
+        "confirmType",
+        "showWordLimit",
+        "inputAlign",
+        "customStyle",
+        "name",
+        "adjustPosition"
+      ],
+      "Events": [
+        "update:modelValue",
+        "input",
+        "change",
+        "focus",
+        "blur",
+        "clear",
+        "confirm"
+      ],
+      "Slots": ["prefix", "suffix"]
+    },
+    "k-list": {
+      "Props": [
+        "loading",
+        "finished",
+        "error",
+        "empty",
+        "emptyText",
+        "emptyIcon",
+        "errorText",
+        "loadingText",
+        "loadingMore",
+        "loadMoreError",
+        "finishedText",
+        "loadMoreLoadingText",
+        "loadMoreErrorText",
+        "loadMoreIdleText",
+        "loadMoreTexts",
+        "hideFinishedFooter",
+        "customStyle"
+      ],
+      "Events": ["retry", "loadMore", "loadMoreRetry"],
+      "Slots": [
+        "loading",
+        "error",
+        "empty",
+        "empty-action",
+        "default",
+        "footer"
+      ]
+    },
+    "k-load-more": {
+      "Props": [
+        "loading",
+        "finished",
+        "error",
+        "loadingText",
+        "finishedText",
+        "errorText",
+        "idleText",
+        "customStyle"
+      ],
+      "Events": ["load", "retry"],
+      "Slots": []
+    },
+    "k-loading": {
+      "Props": [
+        "type",
+        "size",
+        "color",
+        "text",
+        "textSize",
+        "customStyle",
+        "vertical"
+      ],
+      "Events": ["close"],
+      "Slots": []
+    },
+    "k-modal": {
+      "Props": [
+        "show",
+        "title",
+        "content",
+        "showCancelButton",
+        "showConfirmButton",
+        "confirmText",
+        "cancelText",
+        "confirmType",
+        "cancelType",
+        "confirmDisabled",
+        "confirmLoading",
+        "closeOnClickOverlay",
+        "beforeClose",
+        "duration",
+        "overlayOpacity",
+        "width",
+        "lazyRender",
+        "destroyOnClose",
+        "zIndex"
+      ],
+      "Events": [
+        "update:show",
+        "open",
+        "opened",
+        "close",
+        "closed",
+        "confirm",
+        "cancel",
+        "clickOverlay"
+      ],
+      "Slots": ["title", "default"]
+    },
+    "k-navbar": {
+      "Props": [
+        "title",
+        "leftText",
+        "leftArrow",
+        "rightText",
+        "fixed",
+        "placeholder",
+        "safeAreaInsetTop",
+        "border",
+        "disabled",
+        "zIndex",
+        "background",
+        "titleColor",
+        "leftColor",
+        "rightColor",
+        "autoBack",
+        "delta",
+        "customStyle",
+        "customClass"
+      ],
+      "Events": ["click-left", "click-right"],
+      "Slots": ["left", "title", "right"]
+    },
+    "k-overlay": {
+      "Props": ["show", "opacity", "zIndex", "duration", "customStyle"],
+      "Events": ["click", "open", "opened", "close", "closed"],
+      "Slots": []
+    },
+    "k-popup": {
+      "Props": [
+        "show",
+        "position",
+        "overlay",
+        "overlayOpacity",
+        "closeOnClickOverlay",
+        "round",
+        "duration",
+        "zIndex",
+        "safeAreaInsetTop",
+        "safeAreaInsetBottom",
+        "defaultSafeArea",
+        "bgColor",
+        "closeable",
+        "closeIcon",
+        "closeIconPosition",
+        "zoom",
+        "lazyRender",
+        "destroyOnClose",
+        "width",
+        "height",
+        "customStyle",
+        "bodyPadding"
+      ],
+      "Events": [
+        "update:show",
+        "open",
+        "opened",
+        "close",
+        "closed",
+        "clickOverlay"
+      ],
+      "Slots": ["header", "default"]
+    },
+    "k-pull-refresh": {
+      "Props": [
+        "loading",
+        "disabled",
+        "threshold",
+        "lowerThreshold",
+        "pullingText",
+        "loosingText",
+        "loadingText",
+        "completeText",
+        "completeDuration",
+        "customStyle"
+      ],
+      "Events": ["update:loading", "refresh", "scrolltolower"],
+      "Slots": ["default", "refresher"]
+    },
+    "k-radio-group": {
+      "Props": [
+        "modelValue",
+        "disabled",
+        "direction",
+        "size",
+        "shape",
+        "iconPlacement",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change"],
+      "Slots": ["default"]
+    },
+    "k-radio": {
+      "Props": [
+        "name",
+        "label",
+        "disabled",
+        "labelDisabled",
+        "modelValue",
+        "size",
+        "shape",
+        "iconPlacement",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change"],
+      "Slots": ["default"]
+    },
+    "k-rate": {
+      "Props": [
+        "modelValue",
+        "count",
+        "allowHalf",
+        "disabled",
+        "readonly",
+        "size",
+        "activeColor",
+        "inactiveColor",
+        "icon",
+        "voidIcon",
+        "halfIcon",
+        "showScore",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change"],
+      "Slots": []
+    },
+    "k-ring-spinner": {
+      "Props": ["size", "color", "trackColor", "speed"],
+      "Events": [],
+      "Slots": []
+    },
+    "k-row": {
+      "Props": ["gutter", "justify", "align", "wrap"],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-slider": {
+      "Props": [
+        "modelValue",
+        "min",
+        "max",
+        "step",
+        "disabled",
+        "range",
+        "showValue",
+        "size",
+        "activeColor",
+        "inactiveColor",
+        "blockSize",
+        "blockColor",
+        "barHeight",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change", "changing"],
+      "Slots": []
+    },
+    "k-swiper-item": {
+      "Props": [
+        "index",
+        "image",
+        "title",
+        "desc",
+        "imageRadius",
+        "customStyle",
+        "customClass"
+      ],
+      "Events": ["click"],
+      "Slots": ["default"]
+    },
+    "k-swiper": {
+      "Props": [
+        "modelValue",
+        "mode",
+        "list",
+        "imageKey",
+        "titleKey",
+        "descKey",
+        "itemCount",
+        "autoplay",
+        "interval",
+        "duration",
+        "circular",
+        "vertical",
+        "indicatorType",
+        "indicatorColor",
+        "indicatorActiveColor",
+        "height",
+        "radius",
+        "disableTouch",
+        "previousMargin",
+        "nextMargin",
+        "displayMultipleItems",
+        "easingFunction",
+        "pauseOnHover",
+        "customStyle",
+        "customClass"
+      ],
+      "Events": ["update:modelValue", "change", "animationfinish", "click"],
+      "Slots": ["default", "indicator"]
+    },
+    "k-switch": {
+      "Props": [
+        "modelValue",
+        "disabled",
+        "loading",
+        "size",
+        "activeColor",
+        "inactiveColor",
+        "activeValue",
+        "inactiveValue",
+        "customStyle"
+      ],
+      "Events": ["update:modelValue", "change"],
+      "Slots": []
+    },
+    "k-tab-pane": {
+      "Props": [
+        "name",
+        "title",
+        "disabled",
+        "dot",
+        "badge",
+        "icon",
+        "lazy",
+        "customStyle"
+      ],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-tabs": {
+      "Props": [
+        "modelValue",
+        "valueType",
+        "type",
+        "size",
+        "animated",
+        "stretch",
+        "scrollable",
+        "lazy",
+        "destroyOnHide",
+        "swipeThreshold",
+        "duration",
+        "lineWidth",
+        "lineHeight",
+        "activeColor",
+        "inactiveColor",
+        "background",
+        "beforeChange",
+        "disabled",
+        "customStyle",
+        "customClass"
+      ],
+      "Events": ["update:modelValue", "change", "click"],
+      "Slots": ["nav-left", "nav-right", "default"]
+    },
+    "k-tag": {
+      "Props": [
+        "text",
+        "type",
+        "size",
+        "shape",
+        "variant",
+        "color",
+        "backgroundColor",
+        "borderColor",
+        "closable",
+        "disabled",
+        "icon",
+        "iconPosition",
+        "customStyle",
+        "customClass"
+      ],
+      "Events": ["click", "close"],
+      "Slots": ["default"]
+    },
+    "k-text": {
+      "Props": [
+        "type",
+        "size",
+        "weight",
+        "color",
+        "customStyle",
+        "ellipsis",
+        "lines",
+        "selectable",
+        "space",
+        "decode",
+        "text",
+        "format",
+        "formatOptions",
+        "decoration",
+        "align"
+      ],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-textarea": {
+      "Props": [
+        "modelValue",
+        "placeholder",
+        "disabled",
+        "readonly",
+        "clearable",
+        "clearTrigger",
+        "maxlength",
+        "size",
+        "height",
+        "error",
+        "errorMessage",
+        "border",
+        "round",
+        "autoHeight",
+        "showWordLimit",
+        "confirmType",
+        "confirmHold",
+        "showConfirmBar",
+        "holdKeyboard",
+        "inputAlign",
+        "customStyle",
+        "name",
+        "adjustPosition",
+        "cursorSpacing"
+      ],
+      "Events": [
+        "update:modelValue",
+        "input",
+        "change",
+        "focus",
+        "blur",
+        "clear",
+        "confirm",
+        "linechange"
+      ],
+      "Slots": []
+    },
+    "k-timeline-item": {
+      "Props": [
+        "label",
+        "title",
+        "description",
+        "time",
+        "status",
+        "color",
+        "position",
+        "icon",
+        "iconColor",
+        "showCircle",
+        "disabled"
+      ],
+      "Events": ["click"],
+      "Slots": ["default", "node"]
+    },
+    "k-timeline": {
+      "Props": [
+        "alternate",
+        "pending",
+        "pendingText",
+        "pendingIcon",
+        "maxLabelWidth"
+      ],
+      "Events": [],
+      "Slots": ["default"]
+    },
+    "k-toast": {
+      "Props": [
+        "show",
+        "global",
+        "message",
+        "type",
+        "position",
+        "duration",
+        "overlay",
+        "overlayOpacity",
+        "icon",
+        "durationAnim",
+        "zIndex",
+        "customStyle"
+      ],
+      "Events": ["update:show", "open", "opened", "close", "closed"],
+      "Slots": []
+    }
+  }
+}

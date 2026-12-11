@@ -1,165 +1,99 @@
 # k-list 列表状态容器
 
-异步列表页的 **loading / empty / error** 状态壳 + **footer 分页位**。容器透明、无边框；**行内容请用 `k-cell` 或自定义 slot**。
-
-> v2 定位见 `docs/archive/vdom/k-list架构重构与二期列表规划.md`
+组织加载、错误、空态、内容与分页底部；不负责滚动、请求或虚拟化。
 
 ## 基础用法
 
 ```vue
-<k-list :empty="orders.length == 0">
-  <k-cell
-    v-for="item in orders"
-    :key="item.id"
-    :title="item.title"
-    :label="item.time"
-    is-link
-  />
-</k-list>
+<script setup lang="ts">
+import { ref } from 'vue'
+const loading = ref(false)
+const rows = ref(['账户设置', '通用设置'])
+const loadingMore = ref(false)
+const finished = ref(false)
+const load = async () => {
+  if (loadingMore.value || finished.value) return
+  loadingMore.value = true
+  try {
+    /* 请求并追加数据 */ finished.value = true
+  } finally {
+    loadingMore.value = false
+  }
+}
+</script>
+<template>
+  <k-list
+    :loading="loading"
+    :empty="rows.length === 0"
+    :loading-more="loadingMore"
+    :finished="finished"
+    @load-more="load"
+    @load-more-retry="load"
+  >
+    <k-cell v-for="row in rows" :key="row" :title="row" />
+  </k-list>
+</template>
 ```
 
-## 容器三态
+## 使用说明
 
-优先级：`loading` > `error` > `empty` > default slot
+状态优先级 loading > error > empty > 内容。状态页不显示分页底部；默认错误按钮发 retry，自定义 error 插槽自行处理操作。default 直接承载内容，Cell 自动管理末项底线。
 
-```vue
-<k-list loading loading-text="加载中..." />
-<k-list :empty="list.length == 0" empty-text="暂无订单" />
-<k-list error error-text="加载失败" @retry="loadData" />
-```
+分页从未开始时默认 finished=true，不显示“没有更多了”；首次 finished=false/loadingMore/loadMoreError 会标记分页会话，完成后保留结束提示。hideFinishedFooter 可隐藏结束提示。footer 插槽替换全部内置加载更多。loadMoreTexts 对象中非空字段优先于独立文案属性，再回退默认文案。
 
-动态 `v-for` 列表**必须**显式绑定 `:empty="items.length == 0"`。
+触底由外部滚动容器触发同一业务加载方法，并自行防止并发。大数据列表需另行选择虚拟列表方案，List 不承诺虚拟化。
 
-## 空态与 k-empty
+## API
 
-默认 empty slot 内嵌 `k-empty`，可通过 `#empty-action` 追加操作按钮：
+### Props
 
-```vue
-<k-list :empty="list.length == 0" empty-text="暂无收藏">
-  <template #empty-action>
-    <k-button type="primary" text="去发现" size="small" />
-  </template>
-  <k-cell v-for="item in list" :key="item.id" ... />
-</k-list>
-```
+| 属性                | 类型                | 默认值                 | 说明                                                       |
+| ------------------- | ------------------- | ---------------------- | ---------------------------------------------------------- |
+| loading             | `boolean`           | `false`                | 初次/全量加载态                                            |
+| finished            | `boolean`           | `true`                 | 分页是否结束；默认 true 表示未开启分页                     |
+| error               | `boolean`           | `false`                | 错误状态                                                   |
+| empty               | `boolean`           | `false`                | 明确空态，由应用依据数据设置                               |
+| emptyText           | `string`            | `'暂无数据'`           | 空态文案                                                   |
+| emptyIcon           | `string`            | `'inbox-line'`         | 空态图标                                                   |
+| errorText           | `string`            | `'加载失败，请重试'`   | 错误提示                                                   |
+| loadingText         | `string`            | `'加载中...'`          | 加载中提示                                                 |
+| loadingMore         | `boolean`           | `false`                | 分页加载中，不替换已有内容                                 |
+| loadMoreError       | `boolean`           | `false`                | 分页失败，不替换已有内容                                   |
+| finishedText        | `string`            | `'没有更多了'`         | 分页结束提示                                               |
+| loadMoreLoadingText | `string`            | `'加载中...'`          | 分页加载文案                                               |
+| loadMoreErrorText   | `string`            | `'加载失败，点击重试'` | 分页错误文案                                               |
+| loadMoreIdleText    | `string`            | `'点击加载更多'`       | 分页空闲文案                                               |
+| loadMoreTexts       | `ListLoadMoreTexts` | 未指定                 | 标准对象，字段 loadingText/finishedText/errorText/idleText |
+| hideFinishedFooter  | `boolean`           | `false`                | 分页完成后隐藏结束提示                                     |
+| customStyle         | `string`            | `''`                   | 根节点附加样式                                             |
 
-也可完全自定义 `#empty` slot。
+类型定义与值域以 [k-list.uvue](../k-list/k-list.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-## 分页 load-more
+### Events
 
-未传 `#footer` 且 `finished=false` 时，底部自动展示 `k-load-more`：
+| 事件          | 参数（按顺序） | 说明             |
+| ------------- | -------------- | ---------------- |
+| retry         | 无             | 默认错误按钮重试 |
+| loadMore      | 无             | 点击加载更多     |
+| loadMoreRetry | 无             | 分页错误重试     |
 
-```vue
-<k-list
-  :loading="loading"
-  :empty="list.length == 0"
-  :finished="finished"
-  :loading-more="loadingMore"
-  :load-more-error="loadMoreError"
-  @load-more="loadNextPage"
-  @load-more-retry="retryLoadMore"
->
-  <k-cell v-for="item in list" :key="item.id" ... />
-</k-list>
-```
+### Slots
 
-也可使用 `loadMoreTexts` 一次性配置（字段优先于同名独立 prop）：
+| 名称         | 说明                         |
+| ------------ | ---------------------------- |
+| loading      | 替换加载状态                 |
+| error        | 替换错误状态，操作由插槽负责 |
+| empty        | 替换空状态                   |
+| empty-action | 默认 Empty 下的操作          |
+| default      | 列表内容                     |
+| footer       | 替换内置分页底部             |
 
-```vue
-<k-list
-  :load-more-texts="{
-    idleText: '上拉加载更多',
-    finishedText: '— 没有更多了 —',
-    errorText: '加载失败，点击重试',
-    loadingText: '加载中...'
-  }"
-/>
-```
+## 主题与平台
 
-列表分页与 load-more 演示见 `pages/list/list.uvue`。
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-**注意**：一期不包含 `k-pull-refresh` 与独立标准列表页；见二期规划。
+## 完整示例
 
-## 与 k-cell 分工
+[正式list演示](../../../../pages-demo/list/list.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-| 组件 | 职责 |
-| --- | --- |
-| `k-list` | 三态壳、footer load-more |
-| `k-cell` / `k-cell-group` | 通栏行、分组、inset 卡片、链接 |
-| `k-empty` | 空态插画/图标与操作区 |
-| `k-load-more` | 底部加载/完成/失败 UI |
-| 自定义 slot | 订单卡、商品卡等业务块 |
-
-## Props
-
-| 属性 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| loading | 加载中 | `boolean` | `false` |
-| finished | 是否已全部加载 | `boolean` | `true` |
-| error | 错误态 | `boolean` | `false` |
-| empty | 空态（建议显式绑定） | `boolean` | `false` |
-| emptyText | 空态文案 | `string` | `'暂无数据'` |
-| emptyIcon | 空态图标（k-icon） | `string` | `'file-list-3-line'` |
-| errorText | 错误态文案 | `string` | `'加载失败，请重试'` |
-| loadingText | 加载文案 | `string` | `'加载中...'` |
-| loadingMore | 底部加载中 | `boolean` | `false` |
-| loadMoreError | 底部加载失败 | `boolean` | `false` |
-| finishedText | 全部加载完成文案 | `string` | `'没有更多了'` |
-| loadMoreLoadingText | 底部加载中文案 | `string` | `'加载中...'` |
-| loadMoreErrorText | 底部失败文案 | `string` | `'加载失败，点击重试'` |
-| loadMoreIdleText | 底部可点击加载文案 | `string` | `'点击加载更多'` |
-| loadMoreTexts | 底部文案对象（与独立 prop 二选一，对象优先） | `ListLoadMoreTexts \| null` | `null` |
-| hideFinishedFooter | 分页完成后隐藏「没有更多了」 | `boolean` | `false` |
-| customStyle | 自定义样式 | `string` | `''` |
-
-## Slots
-
-| 名称 | 说明 |
-| --- | --- |
-| default | 列表内容（`k-cell` / `k-cell-group` / 业务组件） |
-| empty | 自定义空态（默认内嵌 `k-empty`） |
-| empty-action | 空态底部操作区（传给默认 `k-empty`） |
-| loading | 自定义 loading（默认 ring-spinner） |
-| error | 自定义错误态 |
-| footer | 自定义底部（覆盖内置 `k-load-more`） |
-
-## Events
-
-| 事件 | 说明 |
-| --- | --- |
-| retry | 默认 error 内层点击；自定义 `#error` 需自行触发 |
-| load-more | 底部触发加载更多 |
-| load-more-retry | 底部加载失败重试 |
-
-## footer 显示规则
-
-内置 `k-load-more` 在**同时满足**时展示：
-
-1. 未传 `#footer` slot  
-2. 非 loading / error / empty 三态  
-3. 满足以下**任一**：
-   - `finished == false`（分页进行中）
-   - `loadingMore == true`
-   - `loadMoreError == true`
-   - 曾进入过分页且 `finished == true` 且 `hideFinishedFooter == false`（显示「没有更多了」）
-
-静态列表：`finished` 默认 `true` 且未触发过分页 → **不展示 footer**。
-
-逻辑实现见 `list-utils.uts`，与 `docs/archive/vdom/k-list质量提升与9.8目标方案.md` 一致。
-
-## v1 → v2 迁移
-
-| v1（已移除） | v2 |
-| --- | --- |
-| `k-list-item` | `k-cell` |
-| `border` / `inset` on k-list | `k-cell-group inset` |
-| 自动 empty 计数 | `:empty="items.length == 0"` |
-
-## 注意事项
-
-- 不内置 `scroll-view`；长列表由页面组合。
-- 平铺 `k-cell` 时，`k-list` 通过 `cell-border.uts` 代理项间分割线（最后一项无底线），与 `k-cell-group` 一致；动态 `v-for` 删项已支持 unregister。
-- 嵌套 `k-cell-group` 时，分组边框由 group 自身控制。
-- 自定义 `#error` slot 时，`@retry` 不会自动绑定外层，需自行处理重试。
-- 自定义 `#loading` 推荐 `k-ring-spinner` + 固定尺寸容器，避免 MP flex 下 spinner 变形。
-- 触底检测由页面 `scroll-view` 或业务侧实现；`k-load-more` 负责底部 UI 与点击。
+包含：相关组件、基础用法、cell自定义slot、业务自定义块、完整链路、容器三态、自定义loading、自定义error、自定义empty、empty-action、分页load-more、loadMoreTexts对象、hideFinishedFooter、自定义footer、分组列表、长内容、动态删项、边界用法。

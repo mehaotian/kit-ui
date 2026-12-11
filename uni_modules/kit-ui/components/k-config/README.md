@@ -1,289 +1,113 @@
-# k-config 组件使用说明
+# k-config 主题上下文
 
-## 概述
-
-`k-config` 组件是 kit-ui 组件库的主题配置组件，通过 Vue 3 的 `provide/inject` 机制向子组件注入主题变量，实现动态主题配置和样式定制。
-
-## 功能特性
-
-- **主题注入**：通过 `provide/inject` 向子组件注入主题配置
-- **动态样式**：支持运行时动态修改主题变量
-- **CSS 变量映射**：自动将主题配置转换为 CSS 变量
-- **响应式更新**：主题配置变化时自动更新子组件样式
-- **命名规范**：自动将驼峰命名转换为 kebab-case CSS 变量
+为后代组件提供局部主题，**不创建布局节点**。默认插槽可包含多个组件；不使用 Config 时组件默认跟随宿主主题。
 
 ## 基础用法
 
-### 1. 默认主题
-
 ```vue
-<template>
-  <k-config>
-    <k-button type="success" text="成功按钮" />
-    <k-button type="primary" text="主要按钮" />
-  </k-config>
-</template>
-```
+<script setup lang="ts">
+import { ref } from 'vue'
+import type {
+  ThemeConfig,
+  ThemeMode,
+} from '@/uni_modules/kit-ui/theme/context.ts'
 
-默认情况下，`k-config` 会应用内置的主题变量（如 `--k-color-success: red`）。
-
-### 2. 自定义主题配置
-
-```vue
-<template>
-  <k-config :theme="customTheme">
-    <k-button type="success" text="成功按钮" />
-    <k-button type="primary" text="主要按钮" />
-  </k-config>
-</template>
-
-<script setup>
-const customTheme = {
-  colorSuccess: '#52c41a',
-  colorPrimary: '#1890ff',
-  colorWarning: '#faad14',
-  borderRadiusMd: '12px'
-}
-</script>
-```
-
-### 3. 动态主题切换
-
-```vue
-<template>
-  <view>
-    <button @click="switchTheme">切换主题</button>
-    <k-config :theme="dynamicTheme">
-      <k-button type="success" text="成功按钮" />
-      <k-button type="primary" text="主要按钮" />
-    </k-config>
-  </view>
-</template>
-
-<script setup>
-import { reactive } from 'vue'
-
-const dynamicTheme = reactive({
-  colorSuccess: '#4cd964',
-  colorPrimary: '#007aff'
+const mode = ref<ThemeMode>('auto')
+const theme = ref<ThemeConfig>({
+  colorPrimary: '#4338ca',
+  dark: { colorPrimary: '#a5b4fc' },
 })
-
-const switchTheme = () => {
-  dynamicTheme.colorSuccess = '#ff6b35'
-  dynamicTheme.colorPrimary = '#ff8c42'
-}
 </script>
+
+<template>
+  <k-config :mode="mode" :theme="theme">
+    <k-text type="primary" text="主题文字" />
+    <k-config mode="light">
+      <k-text text="固定亮色，继承祖先的定制令牌" />
+    </k-config>
+  </k-config>
+</template>
 ```
 
-## API 参考
+## API
 
 ### Props
 
-| 参数 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| theme | Object | `{}` | 主题配置对象 |
-| mode | String | `'light'` | 主题模式（light/dark） |
+| 属性  | 类型                          | 默认值 | 说明                             |
+| ----- | ----------------------------- | ------ | -------------------------------- |
+| mode  | `'light' \| 'dark' \| 'auto'` | 未指定 | 省略继承上层；最外层为 auto      |
+| theme | `ThemeConfig`                 | 未指定 | 继承祖先覆盖；无覆盖使用内置令牌 |
 
-### 主题配置对象
+### Events
 
-主题配置对象支持以下属性（驼峰命名，会自动转换为 kebab-case CSS 变量）：
+无组件自定义事件。
 
-#### 颜色配置
+### Slots
 
-```javascript
-{
-  colorPrimary: '#007aff',        // --k-color-primary
-  colorSuccess: '#4cd964',        // --k-color-success
-  colorWarning: '#ff9500',        // --k-color-warning
-  colorError: '#ff3b30',          // --k-color-error
-  colorInfo: '#5ac8fa',           // --k-color-info
-}
-```
+| 名称    | 说明                                 |
+| ------- | ------------------------------------ |
+| default | 需要局部主题的子内容；不创建布局节点 |
 
-#### 尺寸配置
+## 主题定制
 
-```javascript
-{
-  borderRadiusXs: '2px',          // --k-border-radius-xs
-  borderRadiusSm: '4px',          // --k-border-radius-sm
-  borderRadiusBase: '6px',        // --k-border-radius-base
-  borderRadiusMd: '8px',          // --k-border-radius-md
-  borderRadiusLg: '12px',         // --k-border-radius-lg
-  
-  spacingXs: '4px',               // --k-spacing-xs
-  spacingSm: '8px',               // --k-spacing-sm
-  spacingBase: '12px',            // --k-spacing-base
-  spacingMd: '16px',              // --k-spacing-md
-  spacingLg: '20px',              // --k-spacing-lg
-}
-```
+`theme` 的顶层是 `ThemeOverrides`，可附加 `light`、`dark` 两组同类型覆盖。令牌键由 [tokens.ts](../../theme/tokens.ts) 推导，例如 colorPrimary、bgColor、textColorPrimary、spacingMd。使用字符串值，`'0'` / `'0px'` 有效；未知键和空值忽略。
 
-#### 字体配置
+同一令牌的优先级：当前模式默认值 → 祖先主题覆盖 → 本层顶层覆盖 → 本层对应 light/dark 覆盖。每层都按最终解析的模式取值，因此嵌套固定 light 会使用祖先的 light 定制，不会带入整套 dark 默认值。本层显式 auto 独立跟随宿主；省略 mode 才继承父模式。
 
-```javascript
-{
-  fontSizeXs: '10px',             // --k-font-size-xs
-  fontSizeSm: '12px',             // --k-font-size-sm
-  fontSizeBase: '14px',           // --k-font-size-base
-  fontSizeMd: '16px',             // --k-font-size-md
-  fontSizeLg: '18px',             // --k-font-size-lg
-}
-```
+支持直接修改、删除字段、替换整个 theme 对象和动态 mode。删除字段或设置 undefined 会撤销该层覆盖，回到祖先或默认值；没有已删除值的镜像残留。局部覆盖应保持前景/背景配对的对比度，内置色值测试不代表自定义颜色通过。
 
-## 工作原理
+Config 的 class/style 没有可绑定的根元素。需要布局、背景或间距时，在有该职责的既有容器或消费组件上设置。
 
-### 1. 主题注入机制
-
-`k-config` 组件使用 Vue 3 的 `provide/inject` API：
-
-```javascript
-// k-config 组件中
-const themeConfig = reactive({
-  mode: props.mode,
-  ...props.theme
-})
-
-provide('kit-theme', themeConfig)
-```
-
-```javascript
-// k-button 组件中
-const themeConfig = inject('kit-theme', {})
-```
-
-### 2. CSS 变量生成
-
-主题配置会自动转换为 CSS 变量：
-
-```javascript
-// 驼峰命名转换为 kebab-case
-const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
-styles.push(`--k-${cssVar}: ${value}`)
-
-// 例如：
-// colorPrimary: '#007aff' → --k-color-primary: #007aff
-// borderRadiusMd: '8px' → --k-border-radius-md: 8px
-```
-
-### 3. 样式应用
-
-生成的 CSS 变量通过 `:style` 属性应用到组件根元素：
+## 新组件消费
 
 ```vue
-<!-- k-config 组件 -->
-<view :style="customStyle">
-  <slot></slot>
-</view>
+<script setup lang="ts">
+import { useKitTheme } from '@/uni_modules/kit-ui/theme/context.ts'
+const theme = useKitTheme()
+</script>
 
-<!-- k-button 组件 -->
-<view :style="buttonStyle" class="k-button">
-  <!-- 按钮内容 -->
-</view>
-```
-
-## 最佳实践
-
-### 1. 主题配置组织
-
-建议将主题配置抽取为独立的配置文件：
-
-```javascript
-// themes/index.js
-export const lightTheme = {
-  colorPrimary: '#007aff',
-  colorSuccess: '#4cd964',
-  borderRadiusBase: '6px'
-}
-
-export const darkTheme = {
-  colorPrimary: '#0a84ff',
-  colorSuccess: '#30d158',
-  borderRadiusBase: '6px'
-}
-
-export const orangeTheme = {
-  colorPrimary: '#ff6b35',
-  colorSuccess: '#4ecdc4',
-  borderRadiusBase: '12px'
-}
-```
-
-### 2. 响应式主题管理
-
-使用 `reactive` 创建响应式主题配置：
-
-```javascript
-import { reactive } from 'vue'
-import { lightTheme, darkTheme } from '@/themes'
-
-const currentTheme = reactive({ ...lightTheme })
-
-const switchToDark = () => {
-  Object.assign(currentTheme, darkTheme)
-}
-
-const switchToLight = () => {
-  Object.assign(currentTheme, lightTheme)
-}
-```
-
-### 3. 嵌套主题配置
-
-支持多层嵌套的主题配置：
-
-```vue
 <template>
-  <!-- 全局主题 -->
-  <k-config :theme="globalTheme">
-    <view class="page">
-      <!-- 局部主题覆盖 -->
-      <k-config :theme="localTheme">
-        <k-button type="primary" text="局部主题按钮" />
-      </k-config>
-      
-      <k-button type="success" text="全局主题按钮" />
-    </view>
-  </k-config>
+  <text
+    class="my-label"
+    :class="`my-label--${theme.mode.value}`"
+    :style="theme.style.value"
+  >
+    主题文字
+  </text>
 </template>
+
+<style lang="scss">
+@use '@/uni_modules/kit-ui/theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+  'my-label',
+  (
+    'color': 'text-color-primary',
+  )
+);
+</style>
 ```
 
-### 4. 主题变量命名规范
+- `mode`：继承后的 light/dark/auto 策略，供组件的显式模式 class 使用。
+- `resolvedMode`：实际 light/dark；`tokens` 是对应的完整只读实色/尺寸令牌，可用于原生属性、Canvas 等。
+- `style`：当前层累计覆盖的 CSS 变量，只在上下文中转换一次。无覆盖时为空，不在每个组件重复输出全部令牌。
+- `k-theme` mixin 只为传入属性生成默认、媒体查询和显式亮暗规则；不生成整套主题 class。普通文字的颜色应写在 text 等实际文字节点。
 
-遵循统一的命名规范：
+composable 在组件 setup 中调用，读取最近的祖先 Config；同一组件模板内写的 Config 影响其后代。无需 Config 也可直接调用，默认跟随宿主。涉及 CSS 和命令式实色的定制，通过 Config 或组件颜色 prop 保持一致。
 
-```javascript
-// ✅ 推荐：语义化命名
-{
-  colorPrimary: '#007aff',      // 主色
-  colorSuccess: '#4cd964',      // 成功色
-  borderRadiusBase: '6px',      // 基础圆角
-  spacingMd: '16px'             // 中等间距
-}
+## 宿主与生命周期
 
-// ❌ 不推荐：具体值命名
-{
-  blue: '#007aff',
-  green: '#4cd964',
-  radius6: '6px',
-  spacing16: '16px'
-}
-```
+App 的 auto 读取应用主题 appTheme；应用配置 auto 时跟随 OS。Web/小程序读取 hostTheme。局部 Config 不调用 setAppTheme、不修改导航栏或系统外观。应用级策略由使用方配置：App 的 defaultAppTheme、Web/小程序的 darkmode，以及 pages.json/theme.json；独立样板提供了对应示例。
 
-## 注意事项
+所有无上层 Config 的消费者共用一个平台主题监听，最后一个作用域销毁时通过 ID 解除；嵌套 Config 和子组件复用上层监听。反复挂载/卸载、对象替换和亮暗变化的测试见 [主题源码测试](../../../../tests/theme.test.mjs)。
 
-1. **变量命名**：主题配置对象的属性名会自动转换为 kebab-case，请使用驼峰命名
-2. **CSS 变量前缀**：所有生成的 CSS 变量都会添加 `--k-` 前缀
-3. **响应式更新**：使用 `reactive` 包装主题配置以支持响应式更新
-4. **性能考虑**：避免频繁修改主题配置，建议批量更新
-5. **兼容性**：确保目标平台支持 CSS 变量特性
+`tokens.ts` 为唯一令牌源，运行 `npm run generate:theme` 生成 SCSS、旧变量兼容层和样板 theme.json，`npm run check:theme` 检查同步。生成文件不直接编辑。旧 SCSS 变量仅供既有样式编译，新的品牌/运行时定制使用 Config；直接改旧 SCSS 变量不会同步 TS 实色。
 
-## 示例项目
+## 示例
 
-完整的示例代码可以在 `/pages/config/config.uvue` 中查看，包含：
+[主工程演示](../../../../pages-demo/config/config.uvue)；独立蒸汽样板首页的“查看主题上下文样例”可检查无 Config、嵌套、固定 light、独立 auto、对象替换、删除恢复和卸载重挂载。
 
-- 默认主题演示
-- 自定义主题配置
-- 动态主题切换
-- 多种主题预设
+## 完整示例
 
-通过运行项目并访问「主题配置演示」页面，可以直观地体验 `k-config` 组件的各种功能。
+[正式config演示](../../../../pages-demo/config/config.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
+
+包含：默认主题、自定义主题、橙色主题配置、动态主题切换。

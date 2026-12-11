@@ -1,170 +1,38 @@
-<template>
-	<view>
-		<slot></slot>
-	</view>
-</template>
-
-<script setup lang="uts">
-	import { ItemChildType } from '../k-collapse-item/item.type.uts'
-	defineOptions({
-		name: "KCollapse"
-	})
-
-	const props = defineProps({
-		// 手风琴模式下的值 v-model , Array<string>
-		modelValue: {
-			type: [String, Number, Array<string>],
-			// type: String,
-			default: ''
-		},
-		// 是否开启手风琴模式
-		accordion: {
-			type: Boolean,
-			default: false
-		}
-	})
-
-	const emit = defineEmits<{
-		(e : 'update:modelValue', value : string) : void
-		(e : 'change', value : any) : void
-	}>()
-
-	// 子组件实例
-	let childs : ItemChildType[] = []
-	let childIndex = 0
-	/**
-	 * 子组件边框调整
-	 */
-	function handleChild() {
-		if (childs.length > 0) {
-			// 先清空所有 border 属性
-			childs.forEach((item : ItemChildType) => {
-				item.initBorderNull()
-			})
-			// 在设置最后一个border为false，避免border设置冲突
-			const lastChild = childs[childs.length - 1]
-			lastChild.initBorder()
-		}
-	}
-
-	/**
-	 * 初始化子组件
-	 */
-	function registerItem(child : ItemChildType) {
-		// 是否需要打开面板
-		const accordion = props.accordion
-
-		const modelVal = props.modelValue
-		let isArr = Array.isArray(props.modelValue)
-		// 手风琴模式下 ，v-model 必须为 number(索引) 或者  string (name)
-		if (accordion) {
-			if (!isArr) {
-				// 如果name是空，则使用索引
-				if (child.name == '') {
-					if (typeof modelVal == 'number') {
-						if (modelVal == childIndex) {
-							child.isExpanded!.value = true
-							child.animateContent(true)
-						}
-					}
-				} else {
-					if (typeof modelVal == 'string') {
-						if (modelVal == child.name) {
-							child.isExpanded!.value = true
-							child.animateContent(true)
-						}
-					}
-				}
-			}
-		} else {
-			// 非手风琴下，必须为数组
-			if (isArr) {
-				let modelList = modelVal as string[]
-				modelList.forEach((item : string) => {
-					if (item == child.name) {
-						child.isExpanded!.value = true
-						child.animateContent(true)
-					}
-				})
-			}
-		}
-
-		childs.push(child)
-		handleChild()
-		childIndex++
-	}
-
-	/**
-	 * 卸载组件
-	 */
-	function unregisterItem(elId : string) {
-		const index = childs.findIndex(item => item.elId == elId)
-		childs.splice(index, 1)
-	}
-
-	/**
-	 * 手风琴切换效果
-	 */
-	function toggle(elId : string) {
-		const accordion = props.accordion
-		if (!accordion) return
-		// 为了节省性能，只需要查找已经打开的子组件，将其关闭
-		childs.forEach((child : ItemChildType) => {
-			const isShow = child.isExpanded.value
-			// 如果打开了，需要关闭 ,如果点击的就是当前item，则不做操作，使用默认行为
-			if (isShow && child.elId != elId) {
-				child.isExpanded.value = false
-				child.animateContent(false)
-			}
-		})
-	}
-
-
-	type Params = {
-		name : string
-		index : number
-	}
-
-	/**
-	 * 面板返返回数据处理 ，
-	 * 因为类型原因，需要声明 UTSJSONObject ,无法明确具体属性
-	 */
-	function childChange(elId : string, value : any, name : string) {
-		const accordion = props.accordion
-		if (accordion) {
-			const index = childs.findIndex(v => v.elId == elId)
-			emit('change', {
-				detail: {
-					name: name,
-					index: index,
-					expanded: value
-				}
-
-			})
-		} else {
-			let arr : Params[] = []
-			childs.forEach((item : ItemChildType, index : number) => {
-				if (item.isExpanded.value) {
-					arr.push({
-						name: item.name,
-						index
-					})
-				}
-			})
-
-			emit('change', {
-				detail: arr
-			})
-		}
-	}
-
-	provide('k-collapse-accordion', props.accordion)
-	provide('k-collapse-register-child', registerItem)
-	provide('k-collapse-child-toggle', toggle)
-	provide('k-collapse-unregister-child', unregisterItem)
-	provide('k-collapse-change', childChange)
+<script setup lang="ts">
+import { provide } from 'vue'
+import {
+	createCollapseState,
+	collapseChangeEvent,
+	collapseKey,
+	type CollapseValue,
+} from './model.ts'
+const props = withDefaults(
+	defineProps<{
+		modelValue?: CollapseValue
+		accordion?: boolean
+		disabled?: boolean
+	}>(),
+	{ accordion: false, disabled: false },
+)
+const emit = defineEmits<{
+	'update:modelValue': [value: CollapseValue]
+	change: [event: ReturnType<typeof collapseChangeEvent>]
+}>()
+const state = createCollapseState(
+	() => props,
+	(value, detail) => {
+		emit('update:modelValue', value)
+		emit(
+			'change',
+			collapseChangeEvent(
+				state.registry.items.value,
+				value,
+				props.accordion,
+				detail,
+			),
+		)
+	},
+)
+provide(collapseKey, state)
 </script>
-
-<style>
-
-</style>
+<template><slot /></template>

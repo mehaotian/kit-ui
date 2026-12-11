@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import KRate from '../../uni_modules/kit-ui/components/k-rate/k-rate.uvue'
+import KSlider from '../../uni_modules/kit-ui/components/k-slider/k-slider.uvue'
+import KPopup from '../../uni_modules/kit-ui/components/k-popup/k-popup.uvue'
+import KModal from '../../uni_modules/kit-ui/components/k-modal/k-modal.uvue'
+import KToast from '../../uni_modules/kit-ui/components/k-toast/k-toast.uvue'
+import KLoading from '../../uni_modules/kit-ui/components/k-loading/k-loading.uvue'
+import KLoadMore from '../../uni_modules/kit-ui/components/k-load-more/k-load-more.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import {
+	showToast,
+	showToastOptions,
+	hideToast,
+} from '../../uni_modules/kit-ui/components/k-toast/toast-api.ts'
+import { themeTokens } from '../../uni_modules/kit-ui/theme/tokens.ts'
+const dark = ref(false),
+	score = ref(2.5),
+	single = ref(35),
+	range = ref<number[]>([20, 80]),
+	collapsed = ref<number[]>([50, 50]),
+	popup = ref(false),
+	modal = ref(false),
+	allow = ref(false),
+	calls = ref(0),
+	log = ref('尚无操作'),
+	loading = ref(false)
+const palette = computed(() => themeTokens[dark.value ? 'dark' : 'light'])
+function beforeClose() {
+	calls.value++
+	return Promise.resolve(allow.value)
+}
+</script>
+<template>
+	<KConfig :mode="dark ? 'dark' : 'light'">
+		<view
+			class="feedback-demo"
+			:style="{ backgroundColor: palette.bgColorPage }"
+		>
+			<text class="feedback-title" :style="{ color: palette.textColorPrimary }"
+				>评分、滑块与反馈</text
+			>
+			<KButton :text="dark ? '切换亮色' : '切换暗色'" @click="dark = !dark" />
+			<KRate v-model="score" allow-half show-score label="服务评分" />
+			<KRate :model-value="score" allow-half readonly show-score />
+			<KSlider v-model="single" show-value label="音量" />
+			<KSlider
+				v-model="range"
+				range
+				label="价格范围"
+				@changing="log = '范围预览：' + $event.join(' / ')"
+				@change="log = '范围提交：' + $event.join(' / ')"
+			/>
+			<KSlider v-model="collapsed" range label="重叠范围" />
+			<text :style="{ color: palette.textColorSecondary }"
+				>单值 {{ single }}；范围 {{ range.join(' / ') }}；重叠
+				{{ collapsed.join(' / ') }}</text
+			>
+			<KButton text="打开底部弹层" @click="popup = true" /><KButton
+				text="打开异步对话框"
+				@click="modal = true"
+			/>
+			<KButton text="相同提示刷新计时" @click="showToast('已保存')" /><KButton
+				text="持续加载提示"
+				@click="
+					showToastOptions({ message: '处理中…', type: 'loading', duration: 0 })
+				"
+			/><KButton text="关闭提示" @click="hideToast()" />
+			<KLoading
+				v-for="type in ['spinner', 'dots', 'bands', 'wave', 'pulse']"
+				:key="type"
+				:type="type"
+				:text="type"
+				:vertical="false"
+				class="feedback-loading"
+			/>
+			<KLoadMore :loading="loading" @load="loading = true" />
+			<KButton v-if="loading" text="结束加载" @click="loading = false" />
+			<text :style="{ color: palette.textColorSecondary }"
+				>{{ log }}；关闭请求 {{ calls }}</text
+			>
+			<KPopup v-model:show="popup" round closeable
+				><text :style="{ color: palette.textColorPrimary }"
+					>默认主题底部弹层</text
+				><KButton text="关闭" @click="popup = false"
+			/></KPopup>
+			<KModal
+				v-model:show="modal"
+				title="异步关闭"
+				:before-close="beforeClose"
+				@confirm="log = '确认成功'"
+				><text :style="{ color: palette.textColorPrimary }"
+					>回调次数：{{ calls }}</text
+				><KButton
+					:text="allow ? '已允许关闭' : '允许关闭'"
+					@click="allow = !allow"
+			/></KModal>
+			<KToast global />
+		</view>
+	</KConfig>
+</template>
+<style>
+.feedback-demo {
+	padding: 20px;
+}
+.feedback-title {
+	font-size: 22px;
+	font-weight: bold;
+	margin-bottom: 16px;
+}
+.feedback-loading {
+	margin-top: 12px;
+	margin-bottom: 12px;
+}
+</style>

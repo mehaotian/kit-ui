@@ -1,207 +1,112 @@
-# Collapse 折叠面板
+# k-collapse 折叠面板
 
-可以折叠/展开的内容区域。
+Collapse 管理成组展开状态，CollapseItem 承载标题和可折叠内容；也可独立使用 Item。
 
 ## 基础用法
 
-基础的折叠面板用法。
-
 ```vue
-<template>
-  <k-collapse title="面板标题" :expanded="expanded" @change="onChange">
-    <text>这里是面板内容</text>
-  </k-collapse>
-</template>
-
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-
+const names = ref<Array<string | number>>([0])
+const active = ref<string | number>('intro')
 const expanded = ref(false)
-const onChange = (value) => {
-  expanded.value = value
-  console.log('面板状态:', value)
-}
 </script>
-```
-
-## 默认展开
-
-通过 `expanded` 属性控制面板的默认展开状态。
-
-```vue
 <template>
-  <k-collapse title="默认展开" :expanded="true">
-    <text>这个面板默认是展开状态</text>
+  <k-collapse v-model="names">
+    <k-collapse-item :name="0" title="数字标识 0"
+      ><k-text text="可同时展开多个"
+    /></k-collapse-item>
+    <k-collapse-item name="details" title="详细信息"
+      ><k-text text="详细内容"
+    /></k-collapse-item>
   </k-collapse>
+  <k-collapse v-model="active" accordion
+    ><k-collapse-item name="intro" title="介绍"
+      ><k-text text="手风琴内容" /></k-collapse-item
+  ></k-collapse>
+  <k-collapse-item
+    v-model:expanded="expanded"
+    title="独立面板"
+    icon-position="left"
+    ><k-text text="独立控制展开"
+  /></k-collapse-item>
 </template>
 ```
 
-## 禁用状态
+## 使用说明
 
-通过 `disabled` 属性禁用折叠面板。
+非手风琴 modelValue 为 name 数组，手风琴为单个 name，空字符串代表无展开项；数字 0 有效。name 未指定时使用当前注册索引，推荐唯一显式 name，重排时传 order。提供组 v-model 时展开由组值控制；无 v-model 的非手风琴组保留 Item.expanded 初始化和更新。
 
-```vue
-<template>
-  <k-collapse title="禁用面板" :disabled="true">
-    <text>这个面板被禁用了</text>
-  </k-collapse>
-</template>
-```
+不传 v-model 时使用内部状态；独立 Item 的 expanded 用作初始展开值，仍可点击切换；外部值变化会同步，也支持 v-model:expanded。disabled 只阻止用户操作，外部仍可改变展开值。展开完成后高度恢复 auto，内容可以动态增长；关闭/快速切换/卸载会取消旧测量与动画任务。
 
-## 自定义图标位置
-
-通过 `icon-position` 属性设置展开/收起图标的位置。
-
-```vue
-<template>
-  <k-collapse title="图标在左侧" icon-position="left">
-    <text>图标位置在左侧</text>
-  </k-collapse>
-  
-  <k-collapse title="图标在右侧" icon-position="right">
-    <text>图标位置在右侧（默认）</text>
-  </k-collapse>
-</template>
-```
-
-## 自定义标题
-
-通过 `title` 插槽可以自定义标题内容。
-
-```vue
-<template>
-  <k-collapse>
-    <template #title>
-      <view class="custom-title">
-        <text>🎉 自定义标题</text>
-        <view class="badge">NEW</view>
-      </view>
-    </template>
-    <text>使用自定义标题插槽</text>
-  </k-collapse>
-</template>
-```
-
-## 多个面板
-
-多个折叠面板可以组合使用。
-
-```vue
-<template>
-  <k-collapse 
-    v-for="(item, index) in list" 
-    :key="index"
-    :title="item.title"
-    :expanded="item.expanded"
-    @change="onChange(index, $event)"
-  >
-    <text>{{ item.content }}</text>
-  </k-collapse>
-</template>
-
-<script setup>
-import { ref } from 'vue'
-
-const list = ref([
-  { title: '面板1', content: '内容1', expanded: false },
-  { title: '面板2', content: '内容2', expanded: true },
-  { title: '面板3', content: '内容3', expanded: false }
-])
-
-const onChange = (index, expanded) => {
-  list.value[index].expanded = expanded
-}
-</script>
-```
-
-## 自定义动画时长
-
-通过 `animation-duration` 属性设置展开/收起动画的持续时间。
-
-```vue
-<template>
-  <k-collapse title="快速动画" :animation-duration="200">
-    <text>200ms 动画时长</text>
-  </k-collapse>
-  
-  <k-collapse title="慢速动画" :animation-duration="800">
-    <text>800ms 动画时长</text>
-  </k-collapse>
-</template>
-```
+旧文档错误地给 Collapse 容器传 title/expanded 等 Item 属性，现已纠正；组 change 保留原形状：手风琴 detail={name,index,expanded}；多选 detail=[{name,index}]。完整受控值通过 update:modelValue 获取。
 
 ## API
 
 ### Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| title | 面板标题 | `string` | `''` |
-| expanded | 是否展开面板 | `boolean` | `false` |
-| disabled | 是否禁用面板 | `boolean` | `false` |
-| icon-position | 图标位置 | `'left' \| 'right'` | `'right'` |
-| animation-duration | 动画持续时间（毫秒） | `number` | `300` |
-| custom-style | 自定义样式 | `string` | `''` |
+| 属性       | 类型            | 默认值  | 说明                                             |
+| ---------- | --------------- | ------- | ------------------------------------------------ |
+| modelValue | `CollapseValue` | 未指定  | 非手风琴为 name[]；手风琴为 name；空字符串无展开 |
+| accordion  | `boolean`       | `false` | 仅允许一个展开项                                 |
+| disabled   | `boolean`       | `false` | 禁用所有子项的用户切换                           |
+
+类型定义与值域以 [k-collapse.uvue](../k-collapse/k-collapse.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
 ### Events
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| change | 面板展开状态改变时触发 | `(expanded: boolean)` |
+| 事件              | 参数（按顺序）                                     | 说明                                              |
+| ----------------- | -------------------------------------------------- | ------------------------------------------------- |
+| update:modelValue | `value: CollapseValue`                             | v-model 值更新请求                                |
+| change            | `event: { detail: object \| Array<{name,index}> }` | 一次用户切换后派发；保留原手风琴对象/多选数组形状 |
 
 ### Slots
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 面板内容 |
-| title | 自定义标题内容 |
+| 名称    | 说明              |
+| ------- | ----------------- |
+| default | CollapseItem 子项 |
 
-## 样式变量
+## k-collapse-item API
 
-组件提供了以下 CSS 变量，可用于自定义样式：
+### Props
 
-| 变量名 | 说明 | 默认值 |
-| --- | --- | --- |
-| --k-collapse-border-color | 边框颜色 | `#e8e8e8` |
-| --k-collapse-header-bg | 头部背景色 | `#fafafa` |
-| --k-collapse-header-active-bg | 头部激活背景色 | `#f0f0f0` |
-| --k-collapse-header-disabled-bg | 头部禁用背景色 | `#f5f5f5` |
-| --k-collapse-content-bg | 内容背景色 | `#ffffff` |
-| --k-collapse-duration | 动画持续时间 | `300ms` |
+| 属性         | 类型           | 默认值                | 说明                                                   |
+| ------------ | -------------- | --------------------- | ------------------------------------------------------ |
+| title        | `string`       | `''`                  | 标题文本                                               |
+| name         | `CollapseName` | `''`                  | 组内唯一名称，空时使用当前索引                         |
+| expanded     | `boolean`      | 未指定                | 独立 Item 初始展开并响应外部变化，组内由 Collapse 控制 |
+| disabled     | `boolean`      | `false`               | 禁用用户交互                                           |
+| border       | `boolean`      | `true`                | 显示项底线；组内最后一项隐藏                           |
+| expandIcon   | `string`       | `'arrow-down-s-line'` | 展开图标；空隐藏                                       |
+| iconPosition | `string`       | `'right'`             | left / right                                           |
+| duration     | `number`       | `300`                 | 高度/图标过渡毫秒数，0 关闭，最大 2000                 |
+| order        | `number`       | 未指定                | 动态重排顺序                                           |
+| customStyle  | `string`       | `''`                  | 根节点附加样式                                         |
 
-### 使用样式变量
+类型定义与值域以 [k-collapse-item.uvue](../k-collapse-item/k-collapse-item.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-```vue
-<template>
-  <k-collapse 
-    title="自定义样式" 
-    custom-style="--k-collapse-header-bg: #e6f7ff; --k-collapse-border-color: #1890ff"
-  >
-    <text>自定义样式的面板</text>
-  </k-collapse>
-</template>
-```
+### Events
 
-## 注意事项
+| 事件            | 参数（按顺序）                                                 | 说明                                       |
+| --------------- | -------------------------------------------------------------- | ------------------------------------------ |
+| update:expanded | `value: boolean`                                               | 独立展开更新；组内可用于观察，不能覆盖组值 |
+| change          | `event: { detail: { name: CollapseName; expanded: boolean } }` | 用户切换请求，detail={name,expanded}       |
+| click           | `event: UniPointerEvent \| UniKeyEvent`                        | 启用标题被激活                             |
 
-1. **动画实现**：组件使用 `UniElement.animate()` 方法实现动画效果，确保在 uni-app x 环境下的兼容性。
+### Slots
 
-2. **内容高度**：组件会自动计算内容高度来实现平滑的展开/收起动画。
+| 名称    | 说明                                     |
+| ------- | ---------------------------------------- |
+| title   | 替换标题；仅非交互展示内容，避免嵌套操作 |
+| icon    | 替换展开图标，随展开状态旋转             |
+| default | 折叠内容                                 |
 
-3. **嵌套使用**：支持在折叠面板内嵌套其他组件，但要注意避免过深的嵌套影响性能。
+## 主题与平台
 
-4. **事件处理**：`change` 事件会在面板状态改变时触发，可用于同步外部状态。
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-5. **样式定制**：可以通过 CSS 变量或 `custom-style` 属性来定制组件样式。
+## 完整示例
 
-## 更新日志
+[正式collapse演示](../../../../pages-demo/collapse/collapse.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-### v1.0.0
-
-- 🎉 新增 Collapse 折叠面板组件
-- ✨ 支持展开/收起动画效果
-- ✨ 支持禁用状态
-- ✨ 支持自定义图标位置
-- ✨ 支持自定义标题插槽
-- ✨ 支持自定义动画时长
-- ✨ 提供完整的样式变量定制
+包含：基础用法、默认展开、禁用状态、自定义图标位置、自定义标题、手风琴模式。

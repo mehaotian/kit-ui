@@ -1,8 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-timeline 时间轴</text>
 				<text class="page-desc">垂直展示的时间流信息</text>
@@ -13,11 +26,23 @@
 				</view>
 				<view class="demo-content">
 					<k-timeline>
-						<k-timeline-item @click="onClick" title="阶段一" time="12:34"></k-timeline-item>
-						<k-timeline-item @click="onClick" title="阶段二" description="突破性测试" time="01:00"></k-timeline-item>
-						<k-timeline-item @click="onClick" title="完成" status="finish"></k-timeline-item>
+						<k-timeline-item
+							@click="onClick"
+							title="阶段一"
+							time="12:34"
+						></k-timeline-item>
+						<k-timeline-item
+							@click="onClick"
+							title="阶段二"
+							description="突破性测试"
+							time="01:00"
+						></k-timeline-item>
+						<k-timeline-item
+							@click="onClick"
+							title="完成"
+							status="finish"
+						></k-timeline-item>
 					</k-timeline>
-
 				</view>
 			</view>
 
@@ -28,8 +53,18 @@
 				<view class="demo-content">
 					<k-timeline :max-label-width="50">
 						<k-timeline-item title="阶段一" label="01:00"></k-timeline-item>
-						<k-timeline-item title="阶段二" label="02:45" description="突破性测试" time="01:00"></k-timeline-item>
-						<k-timeline-item title="阶段二" label="12:19" status="error" time="01:00"></k-timeline-item>
+						<k-timeline-item
+							title="阶段二"
+							label="02:45"
+							description="突破性测试"
+							time="01:00"
+						></k-timeline-item>
+						<k-timeline-item
+							title="阶段二"
+							label="12:19"
+							status="error"
+							time="01:00"
+						></k-timeline-item>
 					</k-timeline>
 				</view>
 			</view>
@@ -77,9 +112,21 @@
 						<k-timeline-item title="未禁用" color="primary"></k-timeline-item>
 						<k-timeline-item title="未禁用" color="warning"></k-timeline-item>
 						<k-timeline-item title="未禁用" color="success"></k-timeline-item>
-						<k-timeline-item title="已禁用" color="primary" disabled></k-timeline-item>
-						<k-timeline-item title="已禁用" color="warning" disabled></k-timeline-item>
-						<k-timeline-item title="已禁用" color="success" disabled></k-timeline-item>
+						<k-timeline-item
+							title="已禁用"
+							color="primary"
+							disabled
+						></k-timeline-item>
+						<k-timeline-item
+							title="已禁用"
+							color="warning"
+							disabled
+						></k-timeline-item>
+						<k-timeline-item
+							title="已禁用"
+							color="success"
+							disabled
+						></k-timeline-item>
 					</k-timeline>
 				</view>
 			</view>
@@ -90,9 +137,23 @@
 				</view>
 				<view class="demo-content">
 					<k-timeline>
-						<k-timeline-item title="自定义图标（不显示节点背景）" :showCircle="false" icon="lock-line" icon-color="red"></k-timeline-item>
-						<k-timeline-item title="自定义图标" :showCircle="false" icon="star-fill" icon-color="blue"></k-timeline-item>
-						<k-timeline-item title="自定义图标" icon="home-6-line" icon-color="#f9f9f9"></k-timeline-item>
+						<k-timeline-item
+							title="自定义图标（不显示节点背景）"
+							:showCircle="false"
+							icon="lock-line"
+							icon-color="red"
+						></k-timeline-item>
+						<k-timeline-item
+							title="自定义图标"
+							:showCircle="false"
+							icon="star-fill"
+							icon-color="blue"
+						></k-timeline-item>
+						<k-timeline-item
+							title="自定义图标"
+							icon="home-6-line"
+							icon-color="#f9f9f9"
+						></k-timeline-item>
 
 						<k-timeline-item title="自定义节点（插槽）">
 							<template #node>
@@ -109,10 +170,30 @@
 				</view>
 				<view class="demo-content">
 					<k-timeline alternate>
-						<k-timeline-item title="筹备" status="finish" time="2025-12-21 01:11" description="开始筹备会议"></k-timeline-item>
-						<k-timeline-item title="参会邀请" status="finish" time="2025-12-25 11:30" description="确认会议参与人员"></k-timeline-item>
-						<k-timeline-item title="议程安排" status="process" time="2025-12-26 01:00" description="开始进行议程安排，确定议程内容"></k-timeline-item>
-						<k-timeline-item title="会议实施" status="wait" time="2025-12-27 12:00" description="准备会议安排实施"></k-timeline-item>
+						<k-timeline-item
+							title="筹备"
+							status="finish"
+							time="2025-12-21 01:11"
+							description="开始筹备会议"
+						></k-timeline-item>
+						<k-timeline-item
+							title="参会邀请"
+							status="finish"
+							time="2025-12-25 11:30"
+							description="确认会议参与人员"
+						></k-timeline-item>
+						<k-timeline-item
+							title="议程安排"
+							status="process"
+							time="2025-12-26 01:00"
+							description="开始进行议程安排，确定议程内容"
+						></k-timeline-item>
+						<k-timeline-item
+							title="会议实施"
+							status="wait"
+							time="2025-12-27 12:00"
+							description="准备会议安排实施"
+						></k-timeline-item>
 					</k-timeline>
 				</view>
 			</view>
@@ -123,57 +204,87 @@
 				</view>
 				<view class="demo-content">
 					<k-timeline :max-label-width="60">
-						<k-timeline-item label="08:30" title="注册暖场">
-							<k-card radius="large" shadow>
+						<k-timeline-item label="08:30" title="注册暖场" status="finish">
+							<k-card
+								radius="large"
+								:shadow="false"
+								custom-style="margin-top:10px;background-color:var(--k-bg-color-page);"
+							>
 								<k-text>1. 线上观众进入虚拟会场（含3D展厅、展商互动区）</k-text>
 								<k-text>2. 线下签到、领取资料包</k-text>
 								<k-text>3. 播放往届精彩回顾 & 今日议程预告</k-text>
 							</k-card>
 						</k-timeline-item>
-						<k-timeline-item label="09:00" title="开幕致辞">
-							<k-card radius="large" shadow>
+						<k-timeline-item label="09:00" title="开幕致辞" status="finish">
+							<k-card
+								radius="large"
+								:shadow="false"
+								custom-style="margin-top:10px;background-color:var(--k-bg-color-page);"
+							>
 								<k-text>1. 主办方代表致欢迎辞</k-text>
 								<k-text>2. 科技部门嘉宾致辞</k-text>
 								<k-text>3. 峰会愿景发布</k-text>
 							</k-card>
 						</k-timeline-item>
 
-						<k-timeline-item label="09:20">
-							<k-card title="主题演讲《大模型时代的可持续创新》" subtitle="演讲嘉宾：xx头部AI公司首席科学家" radius="large" shadow>
+						<k-timeline-item label="09:20" status="process">
+							<k-card
+								title="主题演讲《大模型时代的可持续创新》"
+								subtitle="演讲嘉宾：xx头部AI公司首席科学家"
+								radius="large"
+								:shadow="false"
+								custom-style="background-color:var(--k-bg-color-page);"
+							>
 								<k-text>1. 大模型能耗优化新路径</k-text>
 								<k-text>2. 绿色AI基础设施实践案例</k-text>
 								<k-text>3. 开源与协作如何加速可持续技术落地</k-text>
 							</k-card>
 						</k-timeline-item>
-						<k-timeline-item label="10:40" title="茶歇 & 虚拟展区自由参观" description="线上观众可进入“绿色科技展区”与展商互动（含VR体验）"></k-timeline-item>
-						<k-timeline-item label="16:30" title="峰会结束 & 自由 networking">
-							<k-card radius="large" shadow>
-								<k-text size="12">线上：开放虚拟社交厅（含AI匹配兴趣伙伴功能）</k-text>
+						<k-timeline-item
+							label="10:40"
+							status="wait"
+							title="茶歇 & 虚拟展区自由参观"
+							description="线上观众可进入“绿色科技展区”与展商互动（含VR体验）"
+						></k-timeline-item>
+						<k-timeline-item
+							label="16:30"
+							status="wait"
+							title="峰会结束 & 自由 networking"
+						>
+							<k-card
+								radius="large"
+								:shadow="false"
+								custom-style="margin-top:10px;background-color:var(--k-bg-color-page);"
+							>
+								<k-text size="12"
+									>线上：开放虚拟社交厅（含AI匹配兴趣伙伴功能）</k-text
+								>
 								<k-text size="12">线下：合影留念、自由交流</k-text>
 							</k-card>
 						</k-timeline-item>
 					</k-timeline>
 				</view>
 			</view>
-
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup>
-	const onClick = () => {
-		console.log('点击了子项');
-	}
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const onClick = () => {
+	console.log('点击了子项')
+}
 </script>
 
 <style lang="scss" scoped>
-	.custon-node {
-		width: 20px;
-		height: 20px;
-		border-radius: 20px;
-		background-color: #fff;
-		border: 5px blue solid;
-	}
+.custon-node {
+	width: 20px;
+	height: 20px;
+	border-radius: 20px;
+	background-color: var(--k-bg-color, #ffffff);
+	border: 5px blue solid;
+}
 </style>

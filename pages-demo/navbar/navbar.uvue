@@ -1,8 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page page--custom-nav">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page page--custom-nav" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<k-navbar
 				title="导航栏"
 				fixed
@@ -12,7 +25,10 @@
 			/>
 
 			<view class="page-desc-wrap">
-				<text class="page-desc">本页已关闭系统导航栏，使用 k-navbar 固定顶栏；微信端自动避让右侧胶囊</text>
+				<text class="page-desc"
+					>本页已关闭系统导航栏，使用 k-navbar
+					固定顶栏；微信端自动避让右侧胶囊</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -30,7 +46,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">左右文字</text>
-					<text class="page-desc">leftText / rightText；可与 leftArrow 同时显示</text>
+					<text class="page-desc"
+						>leftText / rightText；可与 leftArrow 同时显示</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<view class="demo-stack-item">
@@ -64,7 +82,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">长标题省略</text>
-					<text class="page-desc">标题超出中间区域时单行省略，左右操作区宽度不变</text>
+					<text class="page-desc"
+						>标题超出中间区域时单行省略，左右操作区宽度不变</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<view class="demo-stack-item">
@@ -107,7 +127,12 @@
 						<template #right>
 							<view class="demo-navbar-actions">
 								<k-icon name="search-line" size="20" color="#374151" />
-								<k-icon name="settings-line" size="20" color="#374151" custom-style="margin-left: 16px;" />
+								<k-icon
+									name="settings-line"
+									size="20"
+									color="#374151"
+									custom-style="margin-left: 16px;"
+								/>
 							</view>
 						</template>
 					</k-navbar>
@@ -121,7 +146,12 @@
 					<text class="page-desc">leftArrow=false，适用于首页级页面</text>
 				</view>
 				<view class="demo-content demo-block">
-					<k-navbar title="首页" :fixed="false" :left-arrow="false" right-text="设置" />
+					<k-navbar
+						title="首页"
+						:fixed="false"
+						:left-arrow="false"
+						right-text="设置"
+					/>
 				</view>
 			</view>
 
@@ -185,98 +215,100 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	/** 演示用超长标题，用于验证中间区域单行省略 */
-	const demoLongTitle = '2024年度全国大学生创新创业大赛总决赛成绩公示详情说明'
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+/** 演示用超长标题，用于验证中间区域单行省略 */
+const demoLongTitle = '2024年度全国大学生创新创业大赛总决赛成绩公示详情说明'
 
-	/**
-	 * 点击顶栏右侧「说明」
-	 */
-	const handleShowTip = () => {
-		uni.showToast({
-			title: '演示页使用 navigationStyle: custom',
-			icon: 'none'
-		})
-	}
+/**
+ * 点击顶栏右侧「说明」
+ */
+const handleShowTip = () => {
+	uni.showToast({
+		title: '演示页使用 navigationStyle: custom',
+		icon: 'none',
+	})
+}
 
-	/**
-	 * 内嵌示例：自定义返回
-	 */
-	const handleDemoBack = () => {
-		uni.showToast({
-			title: '自定义返回逻辑',
-			icon: 'none'
-		})
-	}
+/**
+ * 内嵌示例：自定义返回
+ */
+const handleDemoBack = () => {
+	uni.showToast({
+		title: '自定义返回逻辑',
+		icon: 'none',
+	})
+}
 
-	/**
-	 * 内嵌示例：分享
-	 */
-	const handleDemoShare = () => {
-		uni.showToast({
-			title: '点击分享',
-			icon: 'none'
-		})
-	}
+/**
+ * 内嵌示例：分享
+ */
+const handleDemoShare = () => {
+	uni.showToast({
+		title: '点击分享',
+		icon: 'none',
+	})
+}
 </script>
 
 <style lang="scss">
-	.page--custom-nav {
-		padding-top: 0;
-	}
+.page--custom-nav {
+	padding-top: 0;
+}
 
-	.page-desc-wrap {
-		padding: 12px 16px 0;
-	}
+.page-desc-wrap {
+	padding: 12px 16px 0;
+}
 
-	.demo-block {
-		overflow: hidden;
-		border-radius: 8px;
-		border-width: 1px;
-		border-style: solid;
-		border-color: var(--k-border-color-light, #f3f4f6);
-	}
+.demo-block {
+	overflow: hidden;
+	border-radius: 8px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--k-border-color-light, #f3f4f6);
+}
 
-	.demo-column {
-		display: flex;
-		flex-direction: column;
-	}
+.demo-column {
+	display: flex;
+	flex-direction: column;
+}
 
-	.demo-stack-item {
-		margin-bottom: 12px;
-	}
+.demo-stack-item {
+	margin-bottom: 12px;
+}
 
-	.demo-stack-item:last-child {
-		margin-bottom: 0;
-	}
+.demo-stack-item:last-child {
+	margin-bottom: 0;
+}
 
-	.demo-case-label {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-		margin-bottom: 8px;
-	}
+.demo-case-label {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+	margin-bottom: 8px;
+}
 
-	.demo-navbar-title {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-	}
+.demo-navbar-title {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
 
-	.demo-navbar-title__text {
-		font-size: 16px;
-		font-weight: bold;
-		color: var(--k-text-color-primary, #111827);
-		margin-left: 6px;
-	}
+.demo-navbar-title__text {
+	font-size: 16px;
+	font-weight: bold;
+	color: var(--k-text-color-primary, #111827);
+	margin-left: 6px;
+}
 
-	.demo-navbar-actions {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-	}
+.demo-navbar-actions {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
 </style>

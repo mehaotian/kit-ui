@@ -1,731 +1,232 @@
-<script setup>
-	import {
-		inject,
-		computed
-	} from 'vue'
-	import KRingSpinner from '../k-ring-spinner/k-ring-spinner.uvue'
-
-	/**
-	 * k-button 按钮组件
-	 * 支持多种类型、尺寸和状态的按钮
-	 */
-
-	// 注入主题配置
-	const themeConfig = inject('kit-theme', {})
-
-	// 定义 props
-	const props = defineProps({
-		// 按钮类型: default, primary, success, warning, error
-		type: {
-			type: String,
-			default: 'default'
-		},
-		// 按钮尺寸: small, medium, large
-		size: {
-			type: String,
-			default: 'medium'
-		},
-		// 按钮文字
-		text: {
-			type: String,
-			default: ''
-		},
-		// 是否禁用
-		disabled: {
-			type: Boolean,
-			default: false
-		},
-		// 是否加载中
-		loading: {
-			type: Boolean,
-			default: false
-		},
-		// 是否通栏（宽度 100%）
-		block: {
-			type: Boolean,
-			default: false
-		},
-		// 是否朴素按钮
-		plain: {
-			type: Boolean,
-			default: false
-		},
-		// 是否圆角按钮
-		round: {
-			type: Boolean,
-			default: false
-		},
-		// 是否圆形按钮
-		circle: {
-			type: Boolean,
-			default: false
-		},
-		// 图标
-		icon: {
-			type: String,
-			default: ''
-		},
-		// 是否启用渐变背景
-		gradient: {
-			type: Boolean,
-			default: false
-		},
-		// 是否启用阴影效果
-		shadow: {
-			type: Boolean,
-			default: false
-		}
-	});
-
-	const emit = defineEmits(['click']);
-
-	// 计算按钮动态样式
-	const buttonStyle = computed(() => {
-		// 如果有注入的主题配置，生成对应的 CSS 变量
-		const styles : string[] = []
-		// 遍历主题配置，生成 CSS 变量
-		for (let key in themeConfig) {
-			const value = themeConfig[key]
-			if (key != 'mode' && value != null) {
-				// 将驼峰命名转换为 kebab-case
-				const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
-				styles.push(`--k-${cssVar}: ${value}`)
-			}
-		}
-		
-		return styles.join('; ')
-	})
-
-	// 计算按下状态的类名 - 返回单一最具体的类名
-	const hoverClass = computed(() => {
-		if (props.disabled || props.loading) {
-			return ''
-		}
-
-		// 根据按钮属性优先级返回最具体的按下状态类名
-		// 优先级：渐变 > 朴素 > 阴影 > 基础
-		if (props.gradient) {
-			return `k-button--gradient--${props.type}--active`
-		}
-
-		if (props.plain) {
-			return `k-button--plain--${props.type}--active`
-		}
-
-		if (props.shadow) {
-			return `k-button--shadow--${props.type}--active`
-		}
-
-		// 基础按下状态
-		return `k-button--${props.type}--active`
-	})
-
-	/**
-	 * 计算按钮内容颜色
-	 * 用于图标与加载态在不同类型下保持与文字一致的视觉
-	 */
-	const contentColor = computed(() => {
-		if (props.plain) {
-			if (props.type == 'primary') {
-				return 'var(--k-color-primary, #6366f1)'
-			}
-			if (props.type == 'success') {
-				return 'var(--k-color-success, #10b981)'
-			}
-			if (props.type == 'warning') {
-				return 'var(--k-color-warning, #f59e0b)'
-			}
-			if (props.type == 'danger') {
-				return 'var(--k-color-error, #ef4444)'
-			}
-			return '#374151'
-		}
-
-		if (props.type == 'primary' || props.type == 'success' || props.type == 'warning' || props.type == 'danger') {
-			return '#ffffff'
-		}
-		return '#374151'
-	})
-
-	/**
-	 * 文字行内样式（APP 动态切换 type 时 CSS 类色可能不刷新）
-	 */
-	const textStyle = computed((): string => {
-		const styles : string[] = []
-		styles.push(`color: ${contentColor.value}`)
-		if (!props.plain && (props.type == 'primary' || props.type == 'success' || props.type == 'warning' || props.type == 'danger')) {
-			styles.push('font-weight: 700')
-		}
-		return styles.join('; ')
-	})
-
-	/**
-	 * 计算图标尺寸
-	 * 图标尺寸与按钮尺寸保持联动
-	 */
-	const iconSize = computed(() => {
-		if (props.size == 'small') {
-			return '14'
-		}
-		if (props.size == 'large') {
-			return '18'
-		}
-		return '16'
-	})
-
-	// 点击处理函数
-	const handleClick = () => {
-		if (props.disabled || props.loading) {
-			return;
-		}
-		emit('click');
-	};
+<script setup lang="ts">
+import { computed, useSlots, getCurrentInstance, useAttrs } from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import { getIconUnicode } from '../k-icon/icons.ts'
+import KIcon from '../k-icon/k-icon.uvue'
+import KRingSpinner from '../k-ring-spinner/k-ring-spinner.uvue'
+import { buttonAppearance, type ButtonProps } from './model.ts'
+defineOptions({ inheritAttrs: false })
+const attrs = useAttrs()
+const props = withDefaults(defineProps<ButtonProps>(), {
+	type: 'default',
+	size: 'medium',
+	text: '',
+	disabled: false,
+	loading: false,
+	block: false,
+	plain: false,
+	round: false,
+	circle: false,
+	icon: '',
+	gradient: false,
+	shadow: false,
+	label: '',
+})
+const emit = defineEmits<{ click: [event: UniPointerEvent] }>()
+const theme = useKitTheme(),
+	slots = useSlots(),
+	labelId = `k-button-label-${getCurrentInstance()!.uid}`
+const blocked = computed(() => props.disabled || props.loading)
+const appearance = computed(() =>
+	buttonAppearance(
+		theme.tokens.value,
+		props.type,
+		props.plain,
+		props.gradient,
+		props.shadow,
+	),
+)
+const classes = computed(() => [
+	`k-button--${theme.mode.value}`,
+	`k-button--${props.type}`,
+	`k-button--${props.size}`,
+	{
+		'k-button--round': props.round,
+		'k-button--circle': props.circle,
+		'k-button--block': props.block && !props.circle,
+		'k-button--plain': props.plain,
+		'k-button--gradient': props.gradient,
+		'k-button--shadow': props.shadow,
+		'k-button--disabled': props.disabled,
+		'k-button--loading': props.loading,
+	},
+])
+const style = computed(() => ({ ...theme.style.value, ...appearance.value }))
+const withIcon = computed(
+	() => !props.loading && getIconUnicode(props.icon) !== null,
+)
+const iconSize = computed(() =>
+	props.size === 'small' ? 14 : props.size === 'large' ? 18 : 16,
+)
+function click(event: UniPointerEvent) {
+	if (!blocked.value) emit('click', event)
+}
 </script>
 <template>
-	<view class="kit-ui--root k-button" :class="[
-			`k-button--${type}`,
-			`k-button--${size}`,
-			{
-				'k-button--disabled': disabled,
-				'k-button--loading': loading,
-				'k-button--block': block,
-				'k-button--plain': plain,
-				'k-button--round': round,
-				'k-button--circle': circle,
-				'k-button--gradient': gradient,
-				'k-button--shadow': shadow
-			}
-		]" :style="buttonStyle" :hover-class="hoverClass" @click="handleClick">
-		<view v-if="loading" class="k-button__loading-icon">
-			<k-ring-spinner :size="iconSize" :color="contentColor" />
-		</view>
-		<view v-else-if="icon != ''" class="k-button__icon">
-			<k-icon class="k-button__icon-inner" :name="icon" :size="iconSize" :color="contentColor"></k-icon>
-		</view>
-		<text class="k-button__text" :style="textStyle">
-			<slot>{{ text }}</slot>
-		</text>
-		<!-- #ifdef WEB -->
-		<!-- 按钮覆盖到最上层，样式自定义 -->
-		<button class="k-button__btn"></button>
-		<!-- #endif -->
+	<!-- A slot needs a text host outside native button on App; the overlay retains native activation. -->
+	<view
+		v-if="slots.default"
+		class="k-button k-button-content"
+		:class="[classes, attrs.class]"
+		:style="[style, attrs.style]"
+	>
+		<KRingSpinner
+			v-if="loading"
+			:size="iconSize"
+			:color="appearance.color"
+			class="k-button-content-icon"
+		/>
+		<KIcon
+			v-else-if="withIcon"
+			:name="icon"
+			:size="iconSize"
+			:color="appearance.color"
+			class="k-button-content-icon"
+		/>
+		<text
+			:id="labelId"
+			:style="{
+				color: appearance.color,
+				fontSize:
+					size === 'small' ? '13px' : size === 'large' ? '18px' : '14px',
+				lineHeight:
+					size === 'small' ? '18px' : size === 'large' ? '24px' : '20px',
+				fontWeight: type === 'default' ? '400' : '700',
+			}"
+			><slot
+		/></text>
+		<button
+			class="k-button-overlay"
+			:disabled="blocked"
+			:aria-label="label || text || undefined"
+			:aria-labelledby="label || text ? undefined : labelId"
+			:style="{ color: appearance.color }"
+			:hover-class="blocked ? 'none' : 'k-button-overlay--pressed'"
+			@click="click"
+		/>
 	</view>
+	<view
+		v-else-if="withIcon"
+		class="k-button-host"
+		:style="attrs.style"
+		:class="[
+			attrs.class,
+			`k-button-host--${size}`,
+			{
+				'k-button-host--block': block && !circle,
+				'k-button-host--circle': circle,
+			},
+		]"
+	>
+		<button
+			class="k-button k-button--with-icon"
+			:class="classes"
+			:style="style"
+			:disabled="blocked"
+			:aria-label="label || text || undefined"
+			:hover-class="blocked ? 'none' : 'k-button--pressed'"
+			@click="click"
+		>
+			{{ text }}
+		</button>
+		<KIcon
+			class="k-button__icon"
+			:name="icon"
+			:size="iconSize"
+			:color="appearance.color"
+			:disabled="disabled"
+			:style="{
+				top: size === 'small' ? '8px' : size === 'large' ? '16px' : '12px',
+				left: circle
+					? size === 'small'
+						? '8px'
+						: size === 'large'
+							? '16px'
+							: '12px'
+					: '16px',
+			}"
+		/>
+	</view>
+	<button
+		v-else
+		class="k-button"
+		:class="[classes, attrs.class]"
+		:style="[style, attrs.style]"
+		:disabled="blocked"
+		:loading="loading"
+		:aria-label="label || text || undefined"
+		:aria-busy="loading ? 'true' : undefined"
+		:hover-class="blocked ? 'none' : 'k-button--pressed'"
+		@click="click"
+	>
+		{{ text }}
+	</button>
 </template>
 <style lang="scss">
-	@import "../../theme/index.scss";
-
-	.k-button {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: center;
-		position: relative;
-		overflow: visible;
-		box-sizing: border-box;
-		padding-top: var(--k-spacing-base, 12px);
-		padding-bottom: var(--k-spacing-base, 12px);
-		padding-left: var(--k-spacing-xl, 24px);
-		padding-right: var(--k-spacing-xl, 24px);
-		border: var(--k-border-width-base, 1px) solid transparent;
-		border-top-left-radius: var(--k-border-radius-md, 8px);
-		border-top-right-radius: var(--k-border-radius-md, 8px);
-		border-bottom-left-radius: var(--k-border-radius-md, 8px);
-		border-bottom-right-radius: var(--k-border-radius-md, 8px);
-		transition:
-			background-color var(--k-transition-duration-base, 0.3s) ease,
-			background-image var(--k-transition-duration-base, 0.3s) ease,
-			border-color var(--k-transition-duration-fast, 0.2s) ease,
-			box-shadow var(--k-transition-duration-base, 0.3s) ease,
-			transform var(--k-transition-duration-fast, 0.2s) ease;
-
-		// 默认样式 - 简洁风格
-		background-color: var(--k-bg-color, #ffffff);
-		border-color: var(--k-border-color-light, #e5e7eb);
-		/* #ifdef WEB */
-		will-change: transform, box-shadow, background-color;
-		// web 禁止选中
-		user-select: none;
-		/* #ifdef WEB */
-		cursor: pointer;
-		/* #endif */
-
-		/* #endif */
-		
-		&__btn {
-			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			line-height: 1;
-			padding: 0;
-			z-index: 10;
-			opacity: 0;
-		}
-
-		// 按下状态样式
-		// 默认按钮按下状态
-		&--default--active {
-			background-color: var(--k-bg-color-active, #f3f4f6);
-		}
-
-		// 主要按钮 - 纯色背景
-		&--primary {
-			background-color: var(--k-color-primary, #6366f1);
-			border-color: var(--k-color-primary, #6366f1);
-		}
-
-		// 主要按钮按下状态
-		&--primary--active {
-			background-color: var(--k-color-primary-active, #4f46e5);
-			border-color: var(--k-color-primary-active, #4f46e5);
-			transform: translateY(1px);
-		}
-
-		// 成功按钮 - 纯色背景
-		&--success {
-			background-color: var(--k-color-success, #10b981);
-			border-color: var(--k-color-success, #10b981);
-		}
-
-		// 成功按钮按下状态
-		&--success--active {
-			background-color: var(--k-color-success-active, #0f9f72);
-			border-color: var(--k-color-success-active, #0f9f72);
-			transform: translateY(1px);
-		}
-
-		// 警告按钮 - 纯色背景
-		&--warning {
-			background-color: var(--k-color-warning, #f59e0b);
-			border-color: var(--k-color-warning, #f59e0b);
-		}
-
-		// 警告按钮按下状态
-		&--warning--active {
-			background-color: var(--k-color-warning-active, #d97706);
-			border-color: var(--k-color-warning-active, #d97706);
-			transform: translateY(1px);
-		}
-
-		// 危险按钮 - 纯色背景
-		&--danger {
-			background-color: var(--k-color-error, #ef4444);
-			border-color: var(--k-color-error, #ef4444);
-		}
-
-		// 危险按钮按下状态
-		&--danger--active {
-			background-color: var(--k-color-error-active, #dc2626);
-			border-color: var(--k-color-error-active, #dc2626);
-			transform: translateY(1px);
-		}
-
-		// 朴素按钮 - 透明背景 + 柔和边框
-		&--plain {
-			background-color: transparent;
-			box-shadow: none;
-
-			&.k-button--primary {
-				border-color: var(--k-color-primary, #6366f1);
-			}
-
-			&.k-button--success {
-				border-color: var(--k-color-success, #10b981);
-			}
-
-			&.k-button--warning {
-				border-color: var(--k-color-warning, #f59e0b);
-			}
-
-			&.k-button--danger {
-				border-color: var(--k-color-error, #ef4444);
-			}
-		}
-
-		// 朴素按钮按下状态 - 独立类名
-		&--plain--default--active {
-			background-color: var(--k-bg-color-active, #f3f4f6);
-		}
-
-		&--plain--primary--active {
-			background-color: var(--k-color-primary-bg, rgba(99, 102, 241, 0.1));
-		}
-
-		&--plain--success--active {
-			background-color: var(--k-color-success-bg, rgba(16, 185, 129, 0.1));
-		}
-
-		&--plain--warning--active {
-			background-color: var(--k-color-warning-bg, rgba(245, 158, 11, 0.1));
-		}
-
-		&--plain--danger--active {
-			background-color: var(--k-color-danger-bg, rgba(239, 68, 68, 0.1));
-		}
-
-		// 尺寸变体
-		&--small {
-			padding-top: var(--k-spacing-sm, 8px);
-			padding-bottom: var(--k-spacing-sm, 8px);
-			padding-left: var(--k-spacing-sm, 16px);
-			padding-right: var(--k-spacing-sm, 16px);
-			border-top-left-radius: var(--k-border-radius-sm, 6px);
-			border-top-right-radius: var(--k-border-radius-sm, 6px);
-			border-bottom-left-radius: var(--k-border-radius-sm, 6px);
-			border-bottom-right-radius: var(--k-border-radius-sm, 6px);
-			/* #ifdef APP */
-			height: 30px;
-			/* #endif */
-			/* #ifndef APP */
-			min-height: 30px;
-			/* #endif */
-
-			// 圆形按钮
-			&.k-button--circle {
-				width: var(--k-component-size-sm, 32px);
-				height: var(--k-component-size-sm, 32px);
-				/* #ifndef APP */
-				min-height: var(--k-component-size-sm, 32px);
-				/* #endif */
-			}
-		}
-
-		&--medium {
-
-			// 默认尺寸，使用基础样式
-			/* #ifdef APP */
-			height: 40px;
-			/* #endif */
-			/* #ifndef APP */
-			min-height: 40px;
-			/* #endif */
-			// 圆形按钮
-			&.k-button--circle {
-				width: var(--k-component-size-md, 40px);
-				height: var(--k-component-size-md, 40px);
-				/* #ifndef APP */
-				min-height: var(--k-component-size-md, 40px);
-				/* #endif */
-			}
-		}
-
-		&--large {
-			padding-left: var(--k-spacing-xxl, 32px);
-			padding-right: var(--k-spacing-xxl, 32px);
-			padding-top: var(--k-spacing-md, 16px);
-			padding-bottom: var(--k-spacing-md, 16px);
-			border-top-left-radius: var(--k-border-radius-lg, 12px);
-			border-top-right-radius: var(--k-border-radius-lg, 12px);
-			border-bottom-left-radius: var(--k-border-radius-lg, 12px);
-			border-bottom-right-radius: var(--k-border-radius-lg, 12px);
-			/* #ifdef APP */
-			height: 50px;
-			/* #endif */
-			/* #ifndef APP */
-			min-height: 50px;
-			/* #endif */
-
-			&.k-button--circle {
-				width: var(--k-component-size-lg, 56px);
-				height: var(--k-component-size-lg, 56px);
-				/* #ifndef APP */
-				min-height: var(--k-component-size-lg, 56px);
-				/* #endif */
-			}
-		}
-
-		// 圆角按钮
-		&--round {
-			border-radius: 100px;
-		}
-
-		// 圆形按钮
-		&--circle {
-			// width: 100px;
-			// height: 100px;
-			padding: 0;
-			border-radius: 200px;
-		}
-
-		// 渐变效果 - 通过属性控制
-		&--gradient {
-			border-color: transparent;
-			&.k-button--primary {
-				background-color: var(--k-color-primary, #6366f1);
-				/* #ifdef APP */
-				background: linear-gradient(to bottom, #7f8cff, #5d6bf4);
-				/* #endif */
-				/* #ifndef APP */
-				background-image: linear-gradient(to bottom, #7f8cff, #5d6bf4);
-				background-image: var(--k-gradient-primary, linear-gradient(to bottom, #7f8cff, #5d6bf4));
-				/* #endif */
-			}
-
-			&.k-button--success {
-				background-color: var(--k-color-success, #10b981);
-				/* #ifdef APP */
-				background: linear-gradient(to bottom, #47cf95, #2bb67d);
-				/* #endif */
-				/* #ifndef APP */
-				background-image: linear-gradient(to bottom, #47cf95, #2bb67d);
-				background-image: var(--k-gradient-success, linear-gradient(to bottom, #47cf95, #2bb67d));
-				/* #endif */
-			}
-
-			&.k-button--warning {
-				background-color: var(--k-color-warning, #f59e0b);
-				/* #ifdef APP */
-				background: linear-gradient(to bottom, #f9c04f, #f2a42a);
-				/* #endif */
-				/* #ifndef APP */
-				background-image: linear-gradient(to bottom, #f9c04f, #f2a42a);
-				background-image: var(--k-gradient-warning, linear-gradient(to bottom, #f9c04f, #f2a42a));
-				/* #endif */
-			}
-
-			&.k-button--danger {
-				background-color: var(--k-color-error, #ef4444);
-				/* #ifdef APP */
-				background: linear-gradient(to bottom, #ff6f87, #f2526b);
-				/* #endif */
-				/* #ifndef APP */
-				background-image: linear-gradient(to bottom, #ff6f87, #f2526b);
-				background-image: var(--k-gradient-error, linear-gradient(to bottom, #ff6f87, #f2526b));
-				/* #endif */
-			}
-		}
-
-		// 渐变按钮按下状态 - 独立类名
-		&--gradient--default--active {
-			background-color: var(--k-bg-color-active, #f3f4f6);
-			transform: translateY(1px);
-		}
-
-		&--gradient--primary--active {
-			background-color: var(--k-color-primary-active, #4f46e5);
-			/* #ifdef APP */
-			background: linear-gradient(to bottom, #7380f9, #5562e8);
-			/* #endif */
-			/* #ifndef APP */
-			background-image: linear-gradient(to bottom, #7380f9, #5562e8);
-			background-image: var(--k-gradient-primary-active, linear-gradient(to bottom, #7380f9, #5562e8));
-			/* #endif */
-			transform: translateY(1px);
-		}
-
-		&--gradient--success--active {
-			background-color: var(--k-color-success-active, #0f9f72);
-			/* #ifdef APP */
-			background: linear-gradient(to bottom, #39c68d, #25a870);
-			/* #endif */
-			/* #ifndef APP */
-			background-image: linear-gradient(to bottom, #39c68d, #25a870);
-			background-image: var(--k-gradient-success-active, linear-gradient(to bottom, #39c68d, #25a870));
-			/* #endif */
-			transform: translateY(1px);
-		}
-
-		&--gradient--warning--active {
-			background-color: var(--k-color-warning-active, #d97706);
-			/* #ifdef APP */
-			background: linear-gradient(to bottom, #f3b03f, #e59419);
-			/* #endif */
-			/* #ifndef APP */
-			background-image: linear-gradient(to bottom, #f3b03f, #e59419);
-			background-image: var(--k-gradient-warning-active, linear-gradient(to bottom, #f3b03f, #e59419));
-			/* #endif */
-			transform: translateY(1px);
-		}
-
-		&--gradient--danger--active {
-			background-color: var(--k-color-error-active, #dc2626);
-			/* #ifdef APP */
-			background: linear-gradient(to bottom, #f8647d, #e8455f);
-			/* #endif */
-			/* #ifndef APP */
-			background-image: linear-gradient(to bottom, #f8647d, #e8455f);
-			background-image: var(--k-gradient-error-active, linear-gradient(to bottom, #f8647d, #e8455f));
-			/* #endif */
-			transform: translateY(1px);
-		}
-
-		// 阴影效果 - 通过属性控制
-		&--shadow {
-			&.k-button--default {
-				box-shadow: 0 6px 12px -6px rgba(15, 23, 42, 0.22);
-			}
-
-			&.k-button--primary {
-				box-shadow: 0 8px 14px -7px rgba(99, 102, 241, 0.42);
-			}
-
-			&.k-button--success {
-				box-shadow: 0 8px 14px -7px rgba(16, 185, 129, 0.4);
-			}
-
-			&.k-button--warning {
-				box-shadow: 0 8px 14px -7px rgba(245, 158, 11, 0.4);
-			}
-
-			&.k-button--danger {
-				box-shadow: 0 8px 14px -7px rgba(239, 68, 68, 0.4);
-			}
-		}
-
-		// 阴影按钮按下状态 - 独立类名
-		&--shadow--default--active {
-			transform: translateY(1px);
-			box-shadow: 0 3px 8px -6px rgba(15, 23, 42, 0.2);
-		}
-
-		&--shadow--primary--active {
-			transform: translateY(1px);
-			box-shadow: 0 4px 8px -6px rgba(99, 102, 241, 0.34);
-		}
-
-		&--shadow--success--active {
-			transform: translateY(1px);
-			box-shadow: 0 4px 8px -6px rgba(16, 185, 129, 0.32);
-		}
-
-		&--shadow--warning--active {
-			transform: translateY(1px);
-			box-shadow: 0 4px 8px -6px rgba(245, 158, 11, 0.32);
-		}
-
-		&--shadow--danger--active {
-			transform: translateY(1px);
-			box-shadow: 0 4px 8px -6px rgba(239, 68, 68, 0.32);
-		}
-
-		// 禁用状态
-		&--disabled {
-			opacity: 0.5;
-			pointer-events: none;
-			/* #ifdef WEB */
-			cursor: not-allowed;
-			/* #endif */
-		}
-
-		// 加载状态
-		&--loading {
-			/* #ifdef WEB */
-			cursor: wait;
-			/* #endif */
-		}
-
-		// 通栏按钮（演示页 / 表单提交等）
-		&--block {
-			width: 100%;
-			align-self: stretch;
-		}
-
-		// 内部元素
-		&__loading-icon,
-		&__icon {
-			flex-shrink: 0;
-			width: 16px;
-			height: 16px;
-			margin-right: 6px;
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			justify-content: center;
-			overflow: hidden;
-		}
-
-		&__icon-inner {
-			flex-shrink: 0;
-			width: 100%;
-			height: 100%;
-		}
-
-		&--small &__loading-icon,
-		&--small &__icon {
-			width: 14px;
-			height: 14px;
-		}
-
-		&--large &__loading-icon,
-		&--large &__icon {
-			width: 18px;
-			height: 18px;
-		}
-
-		&__text {
-			font-size: var(--k-font-size-base, 14px);
-			font-weight: 400;
-			text-align: center;
-			line-height: 1;
-			color: var(--k-text-color, #374151);
-			/* #ifdef APP */
-			// APP 端 text 在 flex 行内视觉偏上，line-height 与图标槽同高以对齐
-			line-height: 16px;
-			/* #endif */
-		}
-
-		// 不同按钮类型的文字颜色
-		&--primary &__text {
-			color: #ffffff;
-			font-weight: 700;
-		}
-
-		&--success &__text {
-			color: #ffffff;
-			font-weight: 700;
-		}
-
-		&--warning &__text {
-			color: #ffffff;
-			font-weight: 700;
-		}
-
-		&--danger &__text {
-			color: #ffffff;
-			font-weight: 700;
-		}
-
-		// 朴素按钮的文字颜色
-		&--plain.k-button--primary &__text {
-			color: var(--k-color-primary, #6366f1);
-			font-weight: 700;
-		}
-
-		&--plain.k-button--success &__text {
-			color: var(--k-color-success, #10b981);
-			font-weight: 700;
-		}
-
-		&--plain.k-button--warning &__text {
-			color: var(--k-color-warning, #f59e0b);
-			font-weight: 700;
-		}
-
-		&--plain.k-button--danger &__text {
-			color: var(--k-color-error, #ef4444);
-			font-weight: 700;
-		}
-
-		// 不同尺寸的文字大小
-		&--small &__text {
-			font-size: var(--k-font-size-sm, 12px);
-			/* #ifdef APP */
-			line-height: 14px;
-			/* #endif */
-		}
-
-		&--large &__text {
-			font-size: var(--k-font-size-lg, 18px);
-			/* #ifdef APP */
-			line-height: 18px;
-			/* #endif */
-		}
-
-		&--circle &__loading-icon,
-		&--circle &__icon {
-			margin-right: 0;
-		}
-	}
-
+@use './k-button.scss';
+.k-button-host {
+	position: relative;
+	align-self: flex-start;
+}
+.k-button-host--block {
+	width: 100%;
+	align-self: stretch;
+}
+.k-button-host--circle {
+	width: 40px;
+}
+.k-button-host--circle.k-button-host--small {
+	width: 30px;
+}
+.k-button-host--circle.k-button-host--large {
+	width: 50px;
+}
+.k-button--with-icon {
+	width: 100%;
+	padding-left: 40px;
+}
+.k-button--with-icon.k-button--circle {
+	padding: 0;
+}
+.k-button__icon {
+	position: absolute;
+	pointer-events: none;
+}
+.k-button-content {
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+}
+.k-button-content-icon {
+	margin-right: 6px;
+}
+.k-button-overlay {
+	box-shadow: none;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	opacity: 0;
+	border: 0;
+	border-radius: inherit;
+	background-color: currentColor;
+}
+.k-button-overlay--pressed {
+	opacity: 0.16;
+}
+/* #ifndef APP */
+.k-button-overlay::after {
+	display: none;
+	border: 0;
+}
+/* #endif */
+/* #ifdef WEB */
+.k-button-content:focus-within {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+/* #endif */
 </style>

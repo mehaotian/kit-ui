@@ -1,80 +1,64 @@
 # k-radio 单选框
 
-用于在多个互斥选项中选择一项。通常与 `k-radio-group` 组合使用，也支持独立布尔绑定。
+独立使用时为布尔控件，组内按 name 选择唯一值。
 
 ## 基础用法
 
 ```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+const value = ref<string | number>(0)
+</script>
 <template>
-  <k-radio-group v-model="gender">
-    <k-radio name="male" label="男" />
-    <k-radio name="female" label="女" />
+  <k-radio-group v-model="value">
+    <k-radio :name="0" label="标准配送" />
+    <k-radio name="express" label="快速配送" />
+    <k-radio name="disabled" label="暂不可选" disabled />
   </k-radio-group>
 </template>
-
-<script setup lang="uts">
-const gender = ref('')
-</script>
 ```
 
-## k-radio 属性
+## 使用说明
 
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| name | String / Number | `''` | 选项值，在 group 内用于标识 |
-| label | String | `''` | 选项文字 |
-| disabled | Boolean | `false` | 是否禁用 |
-| labelDisabled | Boolean | `false` | 是否禁止点击标签触发选中 |
-| modelValue / v-model | Boolean | `false` | 独立使用时的选中状态 |
-| size | String | `''` | 尺寸，继承 group；可选 `small` / `medium` / `large` |
-| shape | String | `''` | 形态，继承 group；可选 `dot` / `button` |
-| iconPlacement | String | `''` | 图标位置，继承 group；可选 `left` / `right` |
-| customStyle | String | `''` | 自定义内联样式 |
+name 唯一，数字与字符串严格区分。组内重复点击当前选项不重复派发更新。独立使用 modelValue 为布尔值；需要相互排斥的单选应使用 RadioGroup。
 
-## k-radio 事件
+## API
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| update:modelValue | 独立模式下选中状态变化 | `value: boolean` |
-| change | 选中变化时触发 | `name: string \| number` |
+### Props
 
-## k-radio 插槽
+| 属性          | 类型                      | 默认值  | 说明                               |
+| ------------- | ------------------------- | ------- | ---------------------------------- |
+| name          | `ChoiceValue`             | `''`    | 组内唯一标识                       |
+| label         | `string`                  | `''`    | 标签文本                           |
+| disabled      | `boolean`                 | `false` | 禁用用户交互                       |
+| labelDisabled | `boolean`                 | `false` | 点击标签不切换，选择区域仍可操作   |
+| modelValue    | `boolean`                 | `false` | 独立使用的布尔选中值               |
+| size          | `ChoiceSize \| ''`        | `''`    | 空时继承组；small / medium / large |
+| shape         | `'dot' \| 'button' \| ''` | `''`    | 空时继承组；dot / button           |
+| iconPlacement | `'left' \| 'right' \| ''` | `''`    | 空时继承组；left / right           |
+| customStyle   | `string`                  | `''`    | 根节点附加样式                     |
 
-| 插槽名 | 说明 |
-| --- | --- |
-| default | 自定义标签内容 |
+类型定义与值域以 [k-radio.uvue](../k-radio/k-radio.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-## k-radio-group 属性
+### Events
 
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| modelValue / v-model | String / Number | `''` | 当前选中值 |
-| disabled | Boolean | `false` | 是否禁用整组 |
-| direction | String | `'horizontal'` | 排列方向：`horizontal` / `vertical` |
-| size | String | `'medium'` | 组内默认尺寸 |
-| shape | String | `'dot'` | 组内默认形态：`dot` / `button` |
-| iconPlacement | String | `'left'` | 组内默认图标位置 |
-| customStyle | String | `''` | 自定义内联样式 |
+| 事件              | 参数（按顺序）      | 说明                  |
+| ----------------- | ------------------- | --------------------- |
+| update:modelValue | `value: boolean`    | v-model 值更新请求    |
+| change            | `name: ChoiceValue` | 选中本项，参数为 name |
 
-## k-radio-group 事件
+### Slots
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| update:modelValue | 选中值变化 | `value: string \| number` |
-| change | 选中值变化 | `value: string \| number` |
+| 名称    | 说明         |
+| ------- | ------------ |
+| default | 替换标签内容 |
 
-## 主题变量
+## 主题与平台
 
-组件支持通过 `k-config` 注入 `kit-theme`，常用变量：
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-| 变量 | 说明 |
-| --- | --- |
-| `--k-color-primary` | 选中态主色 |
-| `--k-text-color` | 标签文字色 |
-| `--k-border-color` | 未选中边框色 |
+## 完整示例
 
-## 注意事项
+[正式radio演示](../../../../pages-demo/radio/radio.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-- 组内每个 `k-radio` 的 `name` 应唯一。
-- `shape="button"` 时以按钮形态展示，适合分段选择场景。
-- 样式使用 flex 布局，未使用 `grid`、`gap`、`@media`。
+包含：基础用法、不同尺寸、垂直排列、按钮形态、状态用法、边界用法、主题用法、事件处理。

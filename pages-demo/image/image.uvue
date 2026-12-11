@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-image 图片组件</text>
-				<text class="page-desc">支持占位符、加载/错误状态、备用图、遮罩与预览能力</text>
+				<text class="page-desc"
+					>支持占位符、加载/错误状态、备用图、遮罩与预览能力</text
+				>
 			</view>
 
 			<!-- 基础用法：形状与尺寸 -->
@@ -16,7 +31,7 @@
 				<view class="demo-content demo-row">
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/200/200?random=1"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-0&format=png"
 							width="100px"
 							height="100px"
 						/>
@@ -24,7 +39,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/200/200?random=2"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-1&format=png"
 							width="100px"
 							height="100px"
 							shape="round"
@@ -34,7 +49,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/200/200?random=3"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-2&format=png"
 							width="100px"
 							height="100px"
 							shape="circle"
@@ -52,7 +67,7 @@
 				<view class="demo-content demo-row">
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/300/200?random=4"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-3&format=png"
 							width="100px"
 							height="100px"
 							mode="scaleToFill"
@@ -61,7 +76,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/300/200?random=5"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-4&format=png"
 							width="100px"
 							height="100px"
 							mode="aspectFit"
@@ -70,7 +85,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/300/200?random=6"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-5&format=png"
 							width="100px"
 							height="100px"
 							mode="aspectFill"
@@ -88,7 +103,7 @@
 				<view class="demo-content demo-row">
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/800/800?random=7"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-6&format=png"
 							width="100px"
 							height="100px"
 						/>
@@ -96,7 +111,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/800/800?random=71"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-6&format=png"
 							width="100px"
 							height="100px"
 							loading-type="spinner"
@@ -112,10 +127,14 @@
 				<view class="section-title">
 					<text class="title-text">错误处理</text>
 				</view>
-				<view class="demo-content demo-row">
+				<k-button
+					text="演示失败与备用图"
+					@click="errorsEnabled = !errorsEnabled"
+				/>
+				<view v-if="errorsEnabled" class="demo-content demo-row">
 					<view class="demo-item">
 						<k-image
-							src="https://invalid-url.com/image.jpg"
+							src="https://cdn.devimg.cn/not-found-kit-ui-demo.png"
 							width="100px"
 							height="100px"
 							error-text="加载失败"
@@ -124,7 +143,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://invalid-url.com/image.jpg"
+							src="https://cdn.devimg.cn/not-found-kit-ui-demo.png"
 							:fallback-src="fallbackList"
 							width="100px"
 							height="100px"
@@ -141,18 +160,11 @@
 				</view>
 				<view class="demo-content demo-row">
 					<view class="demo-item">
-						<k-image
-							width="100px"
-							height="100px"
-						/>
+						<k-image width="100px" height="100px" />
 						<text class="demo-label">默认图标</text>
 					</view>
 					<view class="demo-item">
-						<k-image
-							width="100px"
-							height="100px"
-							placeholder-text="暂无图片"
-						/>
+						<k-image width="100px" height="100px" placeholder-text="暂无图片" />
 						<text class="demo-label">自定义文案</text>
 					</view>
 					<view class="demo-item">
@@ -175,7 +187,7 @@
 				<view class="demo-content demo-row">
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/200/200?random=8"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-9&format=png"
 							width="100px"
 							height="100px"
 							show-mask
@@ -184,7 +196,7 @@
 					</view>
 					<view class="demo-item">
 						<k-image
-							src="https://picsum.photos/200/200?random=9"
+							src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-10&format=png"
 							width="100px"
 							height="100px"
 							show-mask
@@ -209,7 +221,7 @@
 				</view>
 				<view class="demo-content demo-row">
 					<k-image
-						src="https://picsum.photos/200/200?random=10"
+						src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-0&format=png"
 						width="100px"
 						height="100px"
 						lazy
@@ -224,7 +236,7 @@
 				</view>
 				<view class="demo-content demo-row">
 					<k-image
-						src="https://picsum.photos/800/600?random=11"
+						src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-12&format=png"
 						width="100px"
 						height="100px"
 						preview
@@ -240,7 +252,7 @@
 				</view>
 				<view class="demo-content demo-row">
 					<k-image
-						src="https://picsum.photos/200/200?random=12"
+						src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-0&format=png"
 						width="100px"
 						height="100px"
 						disabled
@@ -249,41 +261,46 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	// 备用图片地址列表，用于 fallbackSrc 演示
-	const fallbackList = ['https://picsum.photos/200/200?random=81']
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const errorsEnabled = ref(false)
+// 备用图片地址列表，用于 fallbackSrc 演示
+const fallbackList = [
+	'https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-image-9&format=png',
+]
 
-	// 预览成功回调
-	const handlePreviewOpen = (src : string) => {
-		console.log('预览图片:', src)
-	}
+// 预览成功回调
+const handlePreviewOpen = (src: string) => {
+	console.log('预览图片:', src)
+}
 
-	// 禁用状态下点击不应触发
-	const handleDisabledClick = () => {
-		uni.showToast({
-			title: '不应触发',
-			icon: 'none'
-		})
-	}
+// 禁用状态下点击不应触发
+const handleDisabledClick = () => {
+	uni.showToast({
+		title: '不应触发',
+		icon: 'none',
+	})
+}
 </script>
 
 <style>
-	.demo-label {
-		font-size: 12px;
-		color: #666;
-		text-align: center;
-		margin-top: 8px;
-	}
+.demo-label {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #666);
+	text-align: center;
+	margin-top: 8px;
+}
 
-	.mask-slot {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
+.mask-slot {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 </style>

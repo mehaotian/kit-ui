@@ -1,0 +1,180 @@
+@use '../../theme/tokens.generated.scss' as theme;
+
+// Public entry for native buttons (open-type/form-type) and the component itself.
+@mixin base-colors($mode: light) {
+	color: var(
+		--k-text-color-primary,
+		#{theme.k-token('text-color-primary', $mode)}
+	);
+	background-color: var(--k-bg-color, #{theme.k-token('bg-color', $mode)});
+	border-color: var(--k-border-color, #{theme.k-token('border-color', $mode)});
+}
+@mixin role-colors($role, $mode: light) {
+	color: var(
+		--k-color-on-#{$role},
+		#{theme.k-token('color-on-' + $role, $mode)}
+	);
+	background-color: var(
+		--k-color-#{$role},
+		#{theme.k-token('color-' + $role, $mode)}
+	);
+	border-color: var(
+		--k-color-#{$role},
+		#{theme.k-token('color-' + $role, $mode)}
+	);
+	&.k-button--plain {
+		color: var(--k-color-#{$role}, #{theme.k-token('color-' + $role, $mode)});
+		background-color: transparent;
+		background-image: none;
+		box-shadow: none;
+	}
+	&.k-button--gradient {
+		background-image: var(
+			--k-gradient-#{$role},
+			#{theme.k-token('gradient-' + $role, $mode)}
+		);
+	}
+	&.k-button--gradient.k-button--plain {
+		background-image: none;
+	}
+}
+.k-button {
+	@include base-colors;
+	box-shadow: none;
+	align-self: flex-start;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 20px;
+	min-height: 40px;
+	line-height: 20px;
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 400;
+	text-align: center;
+}
+@media (prefers-color-scheme: dark) {
+	.k-button {
+		@include base-colors(dark);
+	}
+}
+.k-button--light {
+	@include base-colors;
+}
+.k-button--dark {
+	@include base-colors(dark);
+}
+@each $name,
+	$role
+		in (
+			primary: primary,
+			success: success,
+			warning: warning,
+			danger: error,
+			error: error,
+			info: info
+		)
+{
+	.k-button--#{$name} {
+		@include role-colors($role);
+		font-weight: 700;
+	}
+	@media (prefers-color-scheme: dark) {
+		.k-button--#{$name} {
+			@include role-colors($role, dark);
+		}
+	}
+	.k-button--#{$name}.k-button--light {
+		@include role-colors($role);
+	}
+	.k-button--#{$name}.k-button--dark {
+		@include role-colors($role, dark);
+	}
+}
+.k-button--small {
+	min-height: 30px;
+	line-height: 18px;
+	padding: 0 14px;
+	font-size: 13px;
+}
+.k-button--large {
+	min-height: 50px;
+	line-height: 24px;
+	padding: 0 24px;
+	font-size: 18px;
+}
+.k-button--block {
+	width: 100%;
+	align-self: stretch;
+}
+.k-button--round {
+	border-radius: 100px;
+}
+.k-button--circle {
+	width: 40px;
+	height: 40px;
+	min-width: 0;
+	flex-shrink: 0;
+	align-self: center;
+	padding: 0;
+	border-radius: 100px;
+}
+.k-button--circle.k-button--small {
+	width: 30px;
+	height: 30px;
+}
+.k-button--circle.k-button--large {
+	width: 50px;
+	height: 50px;
+}
+.k-button--plain {
+	background-color: transparent;
+	background-image: none;
+	box-shadow: none;
+}
+.k-button--shadow {
+	box-shadow: var(--k-box-shadow-sm, #{theme.k-token('box-shadow-sm')});
+}
+.k-button--plain.k-button--shadow {
+	box-shadow: none;
+}
+.k-button--pressed {
+	opacity: 0.8;
+}
+.k-button--disabled,
+.k-button--loading {
+	opacity: 0.55;
+}
+/* #ifndef APP */
+.k-button::after {
+	display: none;
+	border: 0;
+}
+/* #endif */
+/* #ifdef WEB */
+.k-button {
+	cursor: pointer;
+}
+.k-button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+.k-button:disabled {
+	cursor: not-allowed;
+}
+/* #endif */
+// Preserve documented native hover-class names.
+@each $type in (default, primary, success, warning, danger, error, info) {
+	.k-button--#{$type}--active,
+	.k-button--plain--#{$type}--active,
+	.k-button--gradient--#{$type}--active,
+	.k-button--shadow--#{$type}--active {
+		opacity: 0.8;
+	}
+}

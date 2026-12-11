@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-textarea 多行输入</text>
-				<text class="page-desc">用于多行文本录入，支持自动增高、清除与字数统计</text>
+				<text class="page-desc"
+					>用于多行文本录入，支持自动增高、清除与字数统计</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -27,9 +42,21 @@
 					<text class="page-desc">small / medium / large</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-textarea v-model="sizeValue" size="small" placeholder="小尺寸文本域" />
-					<k-textarea v-model="sizeValue" size="medium" placeholder="中等尺寸文本域" />
-					<k-textarea v-model="sizeValue" size="large" placeholder="大尺寸文本域" />
+					<k-textarea
+						v-model="sizeValue"
+						size="small"
+						placeholder="小尺寸文本域"
+					/>
+					<k-textarea
+						v-model="sizeValue"
+						size="medium"
+						placeholder="中等尺寸文本域"
+					/>
+					<k-textarea
+						v-model="sizeValue"
+						size="large"
+						placeholder="大尺寸文本域"
+					/>
 				</view>
 			</view>
 
@@ -67,10 +94,16 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">清除功能</text>
-					<text class="page-desc">clearable 聚焦时显示；clear-trigger="always" 始终显示</text>
+					<text class="page-desc"
+						>clearable 聚焦时显示；clear-trigger="always" 始终显示</text
+					>
 				</view>
 				<view class="demo-content demo-column">
-					<k-textarea v-model="clearableValue" clearable placeholder="聚焦后显示清除按钮" />
+					<k-textarea
+						v-model="clearableValue"
+						clearable
+						placeholder="聚焦后显示清除按钮"
+					/>
 					<k-textarea
 						v-model="clearAlwaysValue"
 						clearable
@@ -84,7 +117,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">状态用法</text>
-					<text class="page-desc">disabled / readonly / error / borderless / round</text>
+					<text class="page-desc"
+						>disabled / readonly / error / borderless / round</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<k-textarea v-model="disabledValue" disabled placeholder="禁用状态" />
@@ -93,9 +128,17 @@
 						v-model="errorValue"
 						placeholder="至少 10 个字符"
 						:error="errorValue.length > 0 && errorValue.length < 10"
-						:error-message="errorValue.length > 0 && errorValue.length < 10 ? '内容长度不能少于 10 个字符' : ''"
+						:error-message="
+							errorValue.length > 0 && errorValue.length < 10
+								? '内容长度不能少于 10 个字符'
+								: ''
+						"
 					/>
-					<k-textarea v-model="borderlessValue" :border="false" placeholder="无边框文本域" />
+					<k-textarea
+						v-model="borderlessValue"
+						:border="false"
+						placeholder="无边框文本域"
+					/>
 					<k-textarea v-model="roundValue" round placeholder="圆角文本域" />
 				</view>
 			</view>
@@ -104,7 +147,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">边界用法</text>
-					<text class="page-desc">maxlength / show-word-limit / confirm-type</text>
+					<text class="page-desc"
+						>maxlength / show-word-limit / confirm-type</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<k-textarea
@@ -133,7 +178,11 @@
 				</view>
 				<view class="demo-content demo-column">
 					<k-config :theme="themeConfig">
-						<k-textarea v-model="themeValue" placeholder="主题色文本域" clearable />
+						<k-textarea
+							v-model="themeValue"
+							placeholder="主题色文本域"
+							clearable
+						/>
 					</k-config>
 				</view>
 			</view>
@@ -142,7 +191,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">事件处理</text>
-					<text class="page-desc">input / change / focus / blur / clear / confirm / linechange</text>
+					<text class="page-desc"
+						>input / change / focus / blur / clear / confirm / linechange</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<k-textarea
@@ -162,100 +213,102 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	const basicValue = ref<string>('')
-	const sizeValue = ref<string>('')
-	const autoHeightValue = ref<string>('')
-	const fixedHeightValue = ref<string>('')
-	const clearableValue = ref<string>('')
-	const clearAlwaysValue = ref<string>('始终可清除的内容')
-	const disabledValue = ref<string>('禁用内容')
-	const readonlyValue = ref<string>('只读内容')
-	const errorValue = ref<string>('')
-	const borderlessValue = ref<string>('')
-	const roundValue = ref<string>('')
-	const maxlengthValue = ref<string>('')
-	const confirmValue = ref<string>('')
-	const confirmLog = ref<string>('暂无')
-	const themeValue = ref<string>('')
-	const eventValue = ref<string>('')
-	const eventLog = ref<string>('暂无事件')
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const basicValue = ref<string>('')
+const sizeValue = ref<string>('')
+const autoHeightValue = ref<string>('')
+const fixedHeightValue = ref<string>('')
+const clearableValue = ref<string>('')
+const clearAlwaysValue = ref<string>('始终可清除的内容')
+const disabledValue = ref<string>('禁用内容')
+const readonlyValue = ref<string>('只读内容')
+const errorValue = ref<string>('')
+const borderlessValue = ref<string>('')
+const roundValue = ref<string>('')
+const maxlengthValue = ref<string>('')
+const confirmValue = ref<string>('')
+const confirmLog = ref<string>('暂无')
+const themeValue = ref<string>('')
+const eventValue = ref<string>('')
+const eventLog = ref<string>('暂无事件')
 
-	const themeConfig = {
-		colorPrimary: '#f0ad4e',
-		colorError: '#ef4444'
-	}
+const themeConfig = {
+	colorPrimary: '#f0ad4e',
+	colorError: '#ef4444',
+}
 
-	/**
-	 * 记录 confirm 事件
-	 */
-	const handleConfirm = (val: string) => {
-		confirmLog.value = `send: ${val}`
-	}
+/**
+ * 记录 confirm 事件
+ */
+const handleConfirm = (val: string) => {
+	confirmLog.value = `send: ${val}`
+}
 
-	/**
-	 * 记录 input 事件
-	 */
-	const handleInput = (value: string) => {
-		eventLog.value = `input: ${value.length} 字`
-	}
+/**
+ * 记录 input 事件
+ */
+const handleInput = (value: string) => {
+	eventLog.value = `input: ${value.length} 字`
+}
 
-	/**
-	 * 记录 change 事件
-	 */
-	const handleChange = (value: string) => {
-		eventLog.value = `change: ${value.length} 字`
-	}
+/**
+ * 记录 change 事件
+ */
+const handleChange = (value: string) => {
+	eventLog.value = `change: ${value.length} 字`
+}
 
-	/**
-	 * 记录 focus 事件
-	 */
-	const handleFocus = (value: string) => {
-		eventLog.value = `focus: ${value.length} 字`
-	}
+/**
+ * 记录 focus 事件
+ */
+const handleFocus = (value: string) => {
+	eventLog.value = `focus: ${value.length} 字`
+}
 
-	/**
-	 * 记录 blur 事件
-	 */
-	const handleBlur = (value: string) => {
-		eventLog.value = `blur: ${value.length} 字`
-	}
+/**
+ * 记录 blur 事件
+ */
+const handleBlur = (value: string) => {
+	eventLog.value = `blur: ${value.length} 字`
+}
 
-	/**
-	 * 记录 clear 事件
-	 */
-	const handleClear = () => {
-		eventLog.value = 'clear'
-	}
+/**
+ * 记录 clear 事件
+ */
+const handleClear = () => {
+	eventLog.value = 'clear'
+}
 
-	/**
-	 * 记录 confirm 事件
-	 */
-	const handleEventConfirm = (value: string) => {
-		eventLog.value = `confirm: ${value}`
-	}
+/**
+ * 记录 confirm 事件
+ */
+const handleEventConfirm = (value: string) => {
+	eventLog.value = `confirm: ${value}`
+}
 
-	/**
-	 * 记录 linechange 事件
-	 */
-	const handleLineChange = (detail: UTSJSONObject) => {
-		const lineCount = detail['lineCount']
-		eventLog.value = `linechange: ${lineCount} 行`
-	}
+/**
+ * 记录 linechange 事件
+ */
+const handleLineChange = (detail: Record<string, unknown>) => {
+	const lineCount = detail['lineCount']
+	eventLog.value = `linechange: ${lineCount} 行`
+}
 </script>
 
 <style lang="scss">
-	.demo-column .k-textarea-wrapper {
-		margin-bottom: 10px;
-	}
+.demo-column .k-textarea-wrapper {
+	margin-bottom: 10px;
+}
 
-	.demo-tip {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-	}
+.demo-tip {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+}
 </style>

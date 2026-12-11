@@ -6,43 +6,11 @@
 const fs = require('fs')
 const path = require('path')
 
-// 文件路径
-const UTS_FILE_PATH = path.join(__dirname, '../uni_modules/kit-ui/components/k-icon/fonts/k-icon.uts')
-
-/**
- * 解析 UTS 文件获取图标数组
- */
+// 配对报告读取唯一 JSON 源，不解析生成器的源码格式。
+const JSON_FILE_PATH = path.join(__dirname, '../uni_modules/kit-ui/components/k-icon/fonts/k-icon.json')
 function parseIconArrays() {
-  try {
-    const content = fs.readFileSync(UTS_FILE_PATH, 'utf8')
-    
-    // 提取 FILL_ICON_NAMES
-    const fillMatch = content.match(/export const FILL_ICON_NAMES: string\[\] = \[([\s\S]*?)\]/)
-    if (!fillMatch) throw new Error('无法找到 FILL_ICON_NAMES')
-    
-    // 提取 LINE_ICON_NAMES
-    const lineMatch = content.match(/export const LINE_ICON_NAMES: string\[\] = \[([\s\S]*?)\]/)
-    if (!lineMatch) throw new Error('无法找到 LINE_ICON_NAMES')
-    
-    // 解析数组内容
-    const fillIcons = parseArrayContent(fillMatch[1])
-    const lineIcons = parseArrayContent(lineMatch[1])
-    
-    return { fillIcons, lineIcons }
-  } catch (error) {
-    console.error('解析 UTS 文件失败:', error.message)
-    process.exit(1)
-  }
-}
-
-/**
- * 解析数组内容
- */
-function parseArrayContent(content) {
-  return content
-    .split(',')
-    .map(item => item.trim().replace(/'/g, ''))
-    .filter(item => item.length > 0)
+ const names = JSON.parse(fs.readFileSync(JSON_FILE_PATH, 'utf8')).glyphs.map(glyph => glyph.font_class)
+ return { fillIcons: names.filter(name => name.endsWith('-fill')), lineIcons: names.filter(name => name.endsWith('-line')) }
 }
 
 /**
@@ -174,8 +142,8 @@ function generatePairReport() {
 // 执行检查
 if (require.main === module) {
   // 检查文件是否存在
-  if (!fs.existsSync(UTS_FILE_PATH)) {
-    console.error('❌ UTS 文件不存在:', UTS_FILE_PATH)
+  if (!fs.existsSync(JSON_FILE_PATH)) {
+    console.error('❌ 图标 JSON 文件不存在:', JSON_FILE_PATH)
     console.log('请先运行生成脚本: npm run generate:icons')
     process.exit(1)
   }

@@ -1,0 +1,118 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import KText from '../../uni_modules/kit-ui/components/k-text/k-text.uvue'
+import KAvatar from '../../uni_modules/kit-ui/components/k-avatar/k-avatar.uvue'
+import KEmpty from '../../uni_modules/kit-ui/components/k-empty/k-empty.uvue'
+import KTag from '../../uni_modules/kit-ui/components/k-tag/k-tag.uvue'
+import KDivider from '../../uni_modules/kit-ui/components/k-divider/k-divider.uvue'
+import KCard from '../../uni_modules/kit-ui/components/k-card/k-card.uvue'
+import KRow from '../../uni_modules/kit-ui/components/k-row/k-row.uvue'
+import KCol from '../../uni_modules/kit-ui/components/k-col/k-col.uvue'
+import KGrid from '../../uni_modules/kit-ui/components/k-grid/k-grid.uvue'
+import KGridItem from '../../uni_modules/kit-ui/components/k-grid-item/k-grid-item.uvue'
+import KTimeline from '../../uni_modules/kit-ui/components/k-timeline/k-timeline.uvue'
+import KTimelineItem from '../../uni_modules/kit-ui/components/k-timeline-item/k-timeline-item.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import { themeTokens } from '../../uni_modules/kit-ui/theme/tokens.ts'
+import { demoImages } from '../../images.ts'
+const dark = ref(false),
+	closable = ref(true),
+	gutter = ref(12),
+	column = ref(3),
+	alternate = ref(false),
+	pending = ref(false),
+	log = ref('尚无操作')
+const palette = computed(() => themeTokens[dark.value ? 'dark' : 'light'])
+const items = ref([
+	{ id: 1, title: '已创建', status: 'finish', label: '09:00' },
+	{ id: 2, title: '处理中', status: 'process', label: '10:00' },
+	{ id: 3, title: '待完成', status: 'wait', label: '' },
+])
+function closeTag() {
+	closable.value = false
+	log.value = '标签关闭'
+}
+</script>
+<template>
+	<KConfig :mode="dark ? 'dark' : 'light'"
+		><view
+			class="display-page"
+			:style="{ backgroundColor: palette.bgColorPage }"
+			><KText text="展示、布局与时间轴" size="xxl" weight="bold" /><KButton
+				:text="dark ? '切换亮色' : '切换暗色'"
+				@click="dark = !dark" /><KButton
+				text="查看 CDN 图片示例"
+				@click="uni.navigateTo({ url: '/pages/images/images' })" /><KDivider
+				text="文字与标签" /><KText :text="0" format="price" /><KText
+				text="非法邮箱保持原文"
+				format="mask"
+				:format-options="{ type: 'email' }" /><KText
+				text="这是多行文本展示。这是多行文本展示。这是多行文本展示。这是多行文本展示。这是多行文本展示。这是多行文本展示。"
+				ellipsis
+				:lines="2" /><KTag text="已完成" type="success" /><KTag
+				v-if="closable"
+				text="可关闭标签"
+				closable
+				@click="log = '标签点击'"
+				@close="closeTag" /><KAvatar
+				:src="demoImages.avatar"
+				text="林晓"
+				shape="circle"
+				dot
+				clickable
+				label="个人资料"
+				@click="log = '头像点击'" /><KAvatar text="Kit UI" /><KCard
+				title="内容卡片"
+				subtitle="统一明暗与留白"
+				><KText text="默认内容直接渲染，不再增加内容包装。" /><template #footer
+					><KButton
+						text="卡片操作"
+						@click="log = '卡片操作'" /></template></KCard
+			><KEmpty description="暂无记录"
+				><KButton text="刷新" @click="log = '刷新'" /></KEmpty
+			><KDivider text="响应式布局" /><KButton
+				text="切换间距"
+				@click="gutter = gutter ? 0 : 12" /><KRow :gutter="gutter"
+				><KCol :span="8"><KText text="8/24" /></KCol
+				><KCol :span="16"><KText text="16/24" /></KCol
+				><KCol :span="0"><KText text="隐藏列" /></KCol></KRow
+			><KButton
+				text="切换宫格列数"
+				@click="column = column === 3 ? 4 : 3" /><KGrid
+				:column="column"
+				:gutter="gutter"
+				square
+				clickable
+				@click="log = '宫格 ' + $event"
+				><KGridItem
+					v-for="index in 8"
+					:key="index"
+					:text="'入口 ' + index"
+					icon="apps-line"
+					:badge="index === 2 ? 3 : ''" /></KGrid
+			><KDivider text="时间轴" /><KButton
+				text="切换交替布局"
+				@click="alternate = !alternate" /><KButton
+				text="切换待处理节点"
+				@click="pending = !pending" /><KButton
+				text="删除时间轴首项"
+				@click="items.shift()" /><KTimeline
+				:alternate="alternate"
+				:pending="pending"
+				><KTimelineItem
+					v-for="(item, index) in items"
+					:key="item.id"
+					:order="index"
+					:title="item.title"
+					:label="item.label"
+					:status="item.status"
+					description="记录进度变化" /></KTimeline
+			><KText :text="log" /></view
+	></KConfig>
+</template>
+<style>
+.display-page {
+	padding: 20px;
+}
+</style>

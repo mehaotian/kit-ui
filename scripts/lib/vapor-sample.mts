@@ -6,6 +6,25 @@ import { projectConfig } from './hbuilderx.mts'
 
 export const sampleRoot = path.join(root, projectConfig.vaporSample)
 export const moduleRoot = path.join(root, 'uni_modules/kit-ui')
+// Formal build inputs include uni.scss: the compiler prepends it to SCSS blocks.
+export function rootSourceFiles() {
+	return [
+		...[
+			'App.uvue',
+			'main.ts',
+			'manifest.json',
+			'pages.json',
+			'theme.json',
+			'uni.scss',
+			'index.html',
+			'package.json',
+			'package-lock.json',
+		].map((file) => path.join(root, file)),
+		...['pages', 'pages-demo', 'static']
+			.flatMap((directory) => filesUnder(path.join(root, directory)))
+			.filter((file) => !file.includes(' copy.uvue')),
+	]
+}
 export function treeHash(directory: string, files = filesUnder(directory)) {
 	const hash = createHash('sha256')
 	for (const file of [...files].sort()) {
@@ -18,24 +37,54 @@ export function treeHash(directory: string, files = filesUnder(directory)) {
 }
 
 export function sampleSourceFiles(directory = sampleRoot): string[] {
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		if (
-			entry.isSymbolicLink() ||
-			['uni_modules', 'unpackage', '.hbuilderx', 'node_modules'].includes(
-				entry.name,
+	const files = fs
+		.readdirSync(directory, { withFileTypes: true })
+		.flatMap((entry) => {
+			if (
+				entry.isSymbolicLink() ||
+				[
+					'uni_modules',
+					'unpackage',
+					'.hbuilderx',
+					'node_modules',
+					'pages-demo',
+				].includes(entry.name)
 			)
-		)
-			return []
-		const file = path.join(directory, entry.name)
-		return entry.isDirectory()
-			? sampleSourceFiles(file)
-			: /\.(uvue|ts|uts|scss|json|html)$/.test(file)
-				? [file]
-				: []
-	})
+				return []
+			const file = path.join(directory, entry.name)
+			return entry.isDirectory()
+				? sampleSourceFiles(file)
+				: /\.(uvue|ts|uts|scss|json|html|png|jpe?g|svg|ttf)$/.test(file)
+					? [file]
+					: []
+		})
+	return directory === sampleRoot
+		? [
+				...files,
+				...filesUnder(path.join(root, 'pages-demo')).filter(
+					(file) => !file.includes(' copy.uvue'),
+				),
+			]
+		: files
 }
 
 export function prepareSample() {
+	const demoDestination = path.join(sampleRoot, 'pages-demo')
+	const demoMarker = path.join(sampleRoot, '.kit-ui-demo-source')
+	if (fs.existsSync(demoDestination) && !fs.existsSync(demoMarker))
+		throw new Error('拒绝覆盖非脚本管理的示例副本')
+	fs.rmSync(demoDestination, { recursive: true, force: true })
+	fs.cpSync(path.join(root, 'pages-demo'), demoDestination, {
+		recursive: true,
+		filter: (file) => !file.includes(' copy.uvue'),
+	})
+	fs.writeFileSync(demoMarker, 'pages-demo\n')
+	fs.mkdirSync(path.join(sampleRoot, 'static'), { recursive: true })
+	fs.copyFileSync(
+		path.join(root, 'static/logo.png'),
+		path.join(sampleRoot, 'static/logo.png'),
+	)
+
 	const destination = path.join(sampleRoot, 'uni_modules/kit-ui')
 	const marker = path.join(sampleRoot, 'uni_modules/.kit-ui-source.json')
 	if (fs.existsSync(destination) && !fs.existsSync(marker))

@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import KText from '../../uni_modules/kit-ui/components/k-text/k-text.uvue'
+import ThemeCard from '../../components/theme-card.uvue'
+import { modes } from '../../fixture.ts'
+import type {
+	ThemeConfig,
+	ThemeMode,
+} from '../../uni_modules/kit-ui/theme/context.ts'
+
+const mode = ref<ThemeMode>('auto')
+const custom = ref<ThemeConfig>({})
+const mounted = ref(true)
+const replaceTheme = () => {
+	custom.value = {
+		colorPrimary: '#be185d',
+		dark: { colorPrimary: '#f9a8d4', bgColor: '#172033' },
+	}
+}
+const removeTheme = () => {
+	delete custom.value.colorPrimary
+	delete custom.value.dark
+}
+</script>
+
+<template>
+	<view class="theme-page">
+		<text class="theme-page__title">主题上下文</text>
+		<text class="theme-page__note"
+			>CSS 主色与实色应一致。Config 只影响内部组件，导航栏跟随宿主。</text
+		>
+		<view class="theme-page__controls">
+			<button
+				v-for="option in modes"
+				:key="option"
+				class="theme-page__mode"
+				@click="mode = option"
+			>
+				{{ option }}
+			</button>
+		</view>
+		<button class="theme-page__action" @click="replaceTheme">
+			替换为玫红主题
+		</button>
+		<button class="theme-page__action" @click="removeTheme">
+			删除覆盖并恢复默认
+		</button>
+		<button class="theme-page__action" @click="mounted = !mounted">
+			{{ mounted ? '卸载局部主题' : '重新挂载局部主题' }}
+		</button>
+		<ThemeCard label="无 Config 默认" />
+		<KConfig v-if="mounted" :mode="mode" :theme="custom">
+			<ThemeCard label="外层主题">
+				<KConfig>
+					<ThemeCard label="嵌套继承" />
+				</KConfig>
+				<KConfig mode="light">
+					<ThemeCard label="嵌套固定 light" />
+				</KConfig>
+				<KConfig mode="auto">
+					<ThemeCard label="嵌套独立 auto" />
+				</KConfig>
+			</ThemeCard>
+			<KText text="旧 UTS 消费桥接" type="primary" />
+		</KConfig>
+	</view>
+</template>
+
+<style lang="scss">
+@use '../../uni_modules/kit-ui/theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'theme-page',
+	(
+		'background-color': 'bg-color-page',
+	)
+);
+@include theme.k-theme(
+	'theme-page__title',
+	(
+		'color': 'text-color-primary',
+	)
+);
+@include theme.k-theme(
+	'theme-page__note',
+	(
+		'color': 'text-color-secondary',
+	)
+);
+
+.theme-page {
+	padding: 20px;
+}
+.theme-page__title {
+	font-size: 22px;
+	font-weight: bold;
+	margin-bottom: 12px;
+}
+.theme-page__note {
+	font-size: 14px;
+	margin-bottom: 16px;
+}
+.theme-page__controls {
+	flex-direction: row;
+	margin-bottom: 12px;
+}
+.theme-page__mode {
+	flex: 1;
+	font-size: 14px;
+	margin-right: 8px;
+}
+.theme-page__action {
+	font-size: 14px;
+	margin-bottom: 12px;
+}
+</style>

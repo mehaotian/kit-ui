@@ -8,15 +8,18 @@
 
 ## 当前阶段
 
-当前是 M1.1 工具链与独立样板阶段，使用用户指定的 HBuilderX-dev。根目录运行工程仍是待迁移的 UTS/VDOM 基线；examples/vapor 单独开启 vapor/TS，按平台记录编译与运行。不要把 Node 检查通过写成蒸汽编译、六端或视觉验收通过；不要为让检查变绿自动扩大迁移豁免。
+当前为 M2 全库组件迁移，使用用户指定的 HBuilderX-dev。用户 2026-12-08 调整顺序：先迁移全部既有组件及实际 TS 依赖，同步修复缺陷、职责/API、主题、节点与资源问题；全库迁移后统一多端和组件专项验收。不要每批重复六端构建或因缺少专项验收停止后续迁移。逐批记录“源码已迁移 / Web 编译检查 / 待集中验收”，不混称完成验收。
+
+M1.4 基建曾按当时源码和 Web 预览范围通过；源码继续变化后旧证据会过期，不能把旧证据改成新通过记录。M2.7 已接入根 App/main.ts/manifest 与原首页、完整演示；根工程和回归工程的验证证据分别记录。examples/vapor 是回归工程，不是正式展示 UI。当前预览只用 Web，暂不启动、重启或操作用户正在预览其他项目的 Android 真机。代码在用户 review 前不自动提交。
 
 先读 [当前计划](docs/开发计划.md) 和 [项目规范](docs/项目规范.md)，按变更阅读 [基建与验证](docs/基建与验证.md)、[平台矩阵](docs/平台支持矩阵.md)、[问题清单](docs/迁移问题清单.md)。历史文档只在 docs/archive，用作问题背景。
 
 ## 执行要求
 
 - 新通用组件采用 `.uvue` / `<script setup lang="ts">`；既有 UTS 按工作包迁移，原生插件保留必要 UTS。新 TS 实现先在独立样板验证，再按工作包接入主工程。
-- props/emits/slots 按职责裁剪；业务流程不进入基础组件。组件在 `uni_modules/kit-ui/components/`，演示在 `pages-demo/`，路由同步 pages.json。
-- 主题令牌、CSS 与命令式实色必须同源；检查 light/dark/auto 和默认无 Config 情形。
-- 使用最小必要检查。基建变更运行 `npm run check`；组件变更另按平台矩阵使用真实 HBuilderX 构建与运行，不用热更新替代全量编译。
+- 迁移以原有效能力和正式示例场景为基线，保留已有主题/TS/取消机制改进。公开 props/emits/slots、合法尺寸单位、样式入口与有效场景不能因缩减代码删除；优先单一实现兼容。修正旧缺陷和无效配置须记录依据。业务流程不进入基础组件。组件在 `uni_modules/kit-ui/components/`，演示在 `pages-demo/`，路由同步 pages.json。
+- theme/tokens.ts 为唯一令牌源，生成文件不手改。新组件通过 useKitTheme 与按需 k-theme mixin 消费，CSS 与命令式实色同源；检查 light/dark/auto、默认无 Config 和嵌套/删键。
+- uni.scss 只前置变量/模块，使用 @use，不通过 @import 或 CSS 输出破坏后续组件的 @use；正式运行问题必须检查根工程（vapor:build -- web --root），不能用样板通过替代。
+- 使用最小必要检查。基建变更运行 `npm run check`；组件迁移保留必要源码测试、严格类型和真实 Web 全量编译；多端与专项运行在全库迁移后集中执行，不用热更新替代全量编译。
 - 纯函数测试导入真实源码。持续资源有取消/释放，平台补丁写明版本、复现场景与移除条件。
 - [项目技能索引](.cursor/skills/README.md) 只负责场景流程；Cursor rules 是项目规范的精简入口。用户本次明确要求优先于仓库历史规则。

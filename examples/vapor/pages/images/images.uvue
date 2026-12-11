@@ -1,0 +1,72 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useKitTheme } from '../../uni_modules/kit-ui/theme/context.ts'
+import KImage from '../../uni_modules/kit-ui/components/k-image/k-image.uvue'
+import KText from '../../uni_modules/kit-ui/components/k-text/k-text.uvue'
+import KDivider from '../../uni_modules/kit-ui/components/k-divider/k-divider.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import { demoImages } from '../../images.ts'
+const theme = useKitTheme(),
+	fallback = ref(false)
+</script>
+<template>
+	<view
+		class="demo-page"
+		:style="{ backgroundColor: theme.tokens.value.bgColorPage }"
+		><KText text="图片" size="xxl" weight="bold" /><KDivider
+			text="照片与裁切"
+		/><KImage
+			:src="demoImages.product"
+			width="240px"
+			height="180px"
+			mode="aspectFill"
+			shape="round"
+			label="商品示例照片"
+		/><KImage
+			:src="demoImages.cover"
+			width="240px"
+			height="150px"
+			mode="aspectFit"
+			label="资讯封面"
+		/><KDivider text="圆形与预览" /><KImage
+			:src="demoImages.avatar"
+			:width="120"
+			:height="120"
+			shape="circle"
+			mode="aspectFill"
+			preview
+			label="示例头像"
+		/><KDivider text="占位与备用图" /><KImage
+			:width="240"
+			:height="140"
+			placeholder-text="暂无图片"
+		/><KButton text="查看备用图" @click="fallback = !fallback" /><KImage
+			v-if="fallback"
+			src="https://cdn.devimg.cn/not-found-kit-ui-demo.png"
+			:fallback-src="[demoImages.product]"
+			width="240px"
+			height="180px"
+			error-text="加载失败"
+		/><KDivider text="横幅遮罩" /><KImage
+			:src="demoImages.banner"
+			width="100%"
+			height="160px"
+			mode="aspectFill"
+			shape="round"
+			show-mask
+			><template #mask
+				><text class="mask-text">发现日常里的灵感</text></template
+			></KImage
+		></view
+	>
+</template>
+<style>
+.demo-page {
+	padding: 20px;
+}
+.mask-text {
+	color: #ffffff;
+	font-size: 18px;
+	padding: 20px;
+}
+</style>

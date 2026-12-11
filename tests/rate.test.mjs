@@ -5,11 +5,9 @@ import {
 	resolveRateCount,
 	snapRateValue,
 	resolveStarState,
-	resolveClickValue,
 	resolveToggleClearValue,
-	isLeftHalfHit,
 	formatRateScore,
-} from '../uni_modules/kit-ui/components/k-rate/rate-utils.uts'
+} from '../uni_modules/kit-ui/components/k-rate/rate-utils.ts'
 
 test('评分模型转换、星数和整半星边界', () => {
 	assert.equal(resolveRateCount(0), 1)
@@ -24,17 +22,19 @@ test('评分模型转换、星数和整半星边界', () => {
 	}
 })
 
-test('星态、半星命中、再次点击清零和分值展示', () => {
+test('星态、再次点击清零和分值展示', () => {
 	assert.equal(resolveStarState(3, 3, false), 'full')
 	assert.equal(resolveStarState(2.5, 3, true), 'half')
 	assert.equal(resolveStarState(2.5, 3, false), 'void')
-	assert.equal(resolveClickValue(4, true, true), 3.5)
-	assert.equal(resolveClickValue(4, true, false), 4)
 	assert.equal(resolveToggleClearValue(3, 3), 0)
 	assert.equal(resolveToggleClearValue(2, 3), 3)
-	assert.equal(isLeftHalfHit(5, 22), true)
-	assert.equal(isLeftHalfHit(12, 22), false)
-	assert.equal(isLeftHalfHit(0, 0), false)
 	assert.equal(formatRateScore(3), '3')
 	assert.equal(formatRateScore(2.5), '2.5')
+})
+
+test('评分非有限值和恶意星数有界，严格转换不吞掉非法后缀', () => {
+	assert.equal(resolveRateCount(Infinity), 5)
+	assert.equal(resolveRateCount(1000000), 100)
+	assert.equal(normalizeRateValue(NaN, 5, true), 0)
+	assert.equal(normalizeRateValue('2abc', 5, true), 0)
 })

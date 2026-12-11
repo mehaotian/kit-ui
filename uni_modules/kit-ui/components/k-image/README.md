@@ -1,257 +1,128 @@
-# k-image 图片组件
+# k-image 图片
 
-用于展示图片，支持多种形状、填充模式、加载与错误提示、备用图、遮罩及点击预览。
+统一图片裁切、占位、加载/错误、备用图和可选预览。
 
 ## 基础用法
 
-通过 `src` 设置图片地址，支持网络图片和本地路径；通过 `width`、`height` 设置尺寸。
-
 ```vue
-<k-image src="https://picsum.photos/200/200" width="200px" height="200px" />
+<script setup lang="ts">
+const photo =
+  'https://cdn.devimg.cn/photo/640/480?scene=product&seed=product-5&format=png'
+const avatar = 'https://cdn.devimg.cn/avatar/devimg/kit-ui/160.png?shape=square'
+</script>
+<template>
+  <k-image
+    :src="photo"
+    :width="160"
+    :height="120"
+    mode="aspectFit"
+    label="商品图片"
+    preview
+  />
+  <k-image
+    :src="avatar"
+    :width="64"
+    :height="64"
+    shape="circle"
+    label="用户头像"
+  />
+  <k-image :width="160" :height="120" placeholder-text="尚未选择图片" />
+  <k-image :src="photo" :width="160" :height="120" show-mask
+    ><template #mask><k-text text="查看详情" color="#ffffff" /></template
+  ></k-image>
+</template>
 ```
 
-## 图片形状
+## 使用说明
 
-支持方形、圆角和圆形，圆角大小通过 `radius` 调整（仅 `shape="round"` 时生效）。
+src 变化立即开始新一轮加载。fallbackSrc 按顺序尝试，过滤空/重复地址；只有所有地址失败才派发一次 error。旧请求的回调不会覆盖新图。
 
-```vue
-<!-- 方形（默认） -->
-<k-image src="https://picsum.photos/200/200" width="100px" height="100px" />
+preview 仅在当前图加载成功且未 disabled 时调用预览；启用 preview 时使用 preview 事件，普通模式用 click。mask 插槽需要 showMask。widthFix 缺省高度为 auto；其他模式缺省宽高为 100%，使用方应提供可确定的容器尺寸。
 
-<!-- 圆角 -->
-<k-image src="https://picsum.photos/200/200" width="100px" height="100px" shape="round" radius="12px" />
+示例使用自有 [devimg 照片](https://devimg.cn/api/photo.html)和[头像](https://devimg.cn/api/avatar.html)，固定 seed 并选 PNG。原生裁切、懒加载、图片格式、长按菜单与预览按各平台能力验收。
 
-<!-- 圆形，常用于头像 -->
-<k-image src="https://picsum.photos/200/200" width="100px" height="100px" shape="circle" />
-```
-
-## 填充模式
-
-通过 `mode` 控制图片在容器内的裁剪与缩放方式，常用值如下：
-
-| 值 | 说明 |
-| --- | --- |
-| scaleToFill | 拉伸填满容器，不保持比例 |
-| aspectFit | 保持比例，完整显示图片 |
-| aspectFill | 保持比例，短边填满容器（常用） |
-| widthFix | 宽度固定，高度自适应 |
-| heightFix | 高度固定，宽度自适应 |
+## 备用图与自定义加载
 
 ```vue
-<k-image src="https://picsum.photos/300/200" width="100px" height="100px" mode="aspectFill" />
+<template>
+  <k-image
+    src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=product-5&format=png"
+    :fallback-src="[
+      'https://cdn.devimg.cn/photo/640/400?scene=news&seed=kit-ui-news&format=png',
+    ]"
+    :width="160"
+    :height="120"
+    error-text="图片暂不可用"
+  >
+    <template #loading><k-loading type="dots" :size="20" /></template>
+  </k-image>
+</template>
 ```
 
-完整取值见下方「mode 取值说明」。
+## API
 
-## 加载提示
+### Props
 
-传入 `src` 后，图片加载过程中会自动显示加载提示，可自定义图标或动画样式。
+| 属性                 | 类型               | 默认值            | 说明                                                   |
+| -------------------- | ------------------ | ----------------- | ------------------------------------------------------ |
+| src                  | `string`           | `''`              | 主图片地址                                             |
+| mode                 | `string`           | `'scaleToFill'`   | 原生图片裁切模式，如 aspectFit / aspectFill / widthFix |
+| width                | `string \| number` | 未指定            | 数字按 px；缺省 100%                                   |
+| height               | `string \| number` | 未指定            | 数字按 px；widthFix 缺省 auto，其他缺省 100%           |
+| shape                | `string`           | `'square'`        | square / round / circle                                |
+| radius               | `string \| number` | `'8px'`           | round 时使用的圆角                                     |
+| lazy                 | `boolean`          | `false`           | 原生懒加载，按平台支持                                 |
+| fadeShow             | `boolean`          | `true`            | 原生渐显，按平台支持                                   |
+| webp                 | `boolean`          | `true`            | 原生 WebP 解码选项，按平台支持                         |
+| showMenuByLongpress  | `boolean`          | `false`           | 原生长按菜单，按平台支持                               |
+| draggable            | `boolean`          | `false`           | Web 图片拖动                                           |
+| placeholderText      | `string`           | `''`              | 无图片地址的提示                                       |
+| placeholderIcon      | `string`           | `'image-line'`    | 无图片地址的图标                                       |
+| placeholderIconSize  | `string \| number` | `32`              | 占位图标大小                                           |
+| placeholderIconColor | `string`           | `''`              | 占位图标颜色；空时使用主题                             |
+| loadingIcon          | `string`           | `'loader-4-fill'` | 加载图标                                               |
+| loadingIconSize      | `string \| number` | `24`              | 加载图标大小                                           |
+| loadingIconColor     | `string`           | `''`              | 加载图标颜色；空时使用主题                             |
+| loadingType          | `string`           | `''`              | 非空时使用统一 Loading 动画类型                        |
+| loadingSize          | `string \| number` | `24`              | Loading 动画大小                                       |
+| loadingColor         | `string`           | `''`              | Loading 动画颜色；空时使用主题                         |
+| errorText            | `string`           | `''`              | 错误提示                                               |
+| errorIcon            | `string`           | `'image-line'`    | 失败图标                                               |
+| errorIconSize        | `string \| number` | `32`              | 失败图标大小                                           |
+| errorIconColor       | `string`           | `''`              | 失败图标颜色；空时使用主题                             |
+| fallbackSrc          | `string[]`         | `[]`              | 有序备用地址数组，去除空值和重复值                     |
+| preview              | `boolean`          | `false`           | 加载成功后可预览；启用时不派发普通 click               |
+| showMask             | `boolean`          | `false`           | 显示遮罩层                                             |
+| maskOpacity          | `number`           | `0.3`             | 遮罩透明度，限制 0–1                                   |
+| maskColor            | `string`           | `'#000000'`       | 遮罩底色                                               |
+| disabled             | `boolean`          | `false`           | 禁用用户交互                                           |
+| label                | `string`           | `''`              | 图片可访问名称                                         |
+| customStyle          | `string`           | `''`              | 根节点附加样式                                         |
 
-```vue
-<!-- 默认加载图标 -->
-<k-image src="https://picsum.photos/800/800" width="100px" height="100px" />
+### Events
 
-<!-- 自定义加载动画 -->
-<k-image
-  src="https://picsum.photos/800/800"
-  width="100px"
-  height="100px"
-  loading-type="spinner"
-  loading-color="primary"
-/>
-```
+| 事件    | 参数（按顺序）              | 说明                             |
+| ------- | --------------------------- | -------------------------------- |
+| click   | 无                          | 非 preview 且启用时点击          |
+| load    | `event: UniImageLoadEvent`  | 当前请求加载成功                 |
+| error   | `event: UniImageErrorEvent` | 当前轮所有地址失败               |
+| preview | `src: string`               | 当前图片预览调用成功，参数为 src |
 
-`loading-type` 可选值：`spinner`、`dots`、`bands`、`wave`、`pulse`。
+### Slots
 
-## 加载失败
+| 名称        | 说明                  |
+| ----------- | --------------------- |
+| placeholder | 无 src 时的占位内容   |
+| loading     | 加载中内容            |
+| error       | 全部图片失败后的内容  |
+| mask        | 遮罩内容，需 showMask |
 
-加载失败时自动显示错误提示，可设置文案和图标；也可配置备用图片，主图失败后依次尝试。
+## 主题与平台
 
-```vue
-<!-- 显示错误文案 -->
-<k-image
-  src="https://invalid-url.com/image.jpg"
-  width="100px"
-  height="100px"
-  error-text="加载失败"
-/>
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-<!-- 使用备用图片 -->
-<k-image
-  src="https://invalid-url.com/image.jpg"
-  :fallback-src="['https://picsum.photos/200/200']"
-  width="100px"
-  height="100px"
-/>
-```
+## 完整示例
 
-## 占位符
+[正式image演示](../../../../pages-demo/image/image.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-未设置 `src` 时显示占位内容，可自定义文案和图标。
-
-```vue
-<k-image width="100px" height="100px" />
-<k-image width="100px" height="100px" placeholder-text="暂无图片" />
-<k-image width="100px" height="100px" placeholder-icon="image-fill" placeholder-icon-color="#6366f1" />
-```
-
-## 遮罩层
-
-在图片上方叠加半透明遮罩，适合展示状态标签或操作提示。
-
-```vue
-<k-image src="https://picsum.photos/200/200" width="100px" height="100px" show-mask />
-
-<k-image
-  src="https://picsum.photos/200/200"
-  width="100px"
-  height="100px"
-  show-mask
-  mask-color="#6366f1"
-  :mask-opacity="0.4"
->
-  <template #mask>
-    <view><!-- 遮罩上的自定义内容 --></view>
-  </template>
-</k-image>
-```
-
-## 懒加载
-
-开启后，图片进入可视区域才开始加载，适合长列表场景。
-
-```vue
-<k-image src="https://picsum.photos/200/200" width="100px" height="100px" lazy />
-```
-
-## 点击预览
-
-开启 `preview` 后，点击图片即可全屏预览。
-
-```vue
-<k-image
-  src="https://picsum.photos/800/600"
-  width="100px"
-  height="100px"
-  preview
-  @preview="onPreview"
-/>
-```
-
-## 点击事件
-
-未开启 `preview` 时，可通过 `@click` 监听点击；也可配合 `@load`、`@error` 处理加载结果。
-
-```vue
-<k-image
-  src="https://picsum.photos/200/200"
-  width="100px"
-  height="100px"
-  @click="onClick"
-  @load="onLoad"
-  @error="onError"
-/>
-```
-
-## 禁用
-
-禁用后无法点击，也无法预览。
-
-```vue
-<k-image src="https://picsum.photos/200/200" width="100px" height="100px" disabled />
-```
-
-## 自定义内容
-
-可通过插槽替换默认的占位、加载、错误和遮罩内容。
-
-| 插槽名 | 说明 |
-| --- | --- |
-| placeholder | 占位内容 |
-| loading | 加载提示内容 |
-| error | 错误提示内容 |
-| mask | 遮罩层内容，需配合 `show-mask` |
-
-```vue
-<k-image width="100px" height="100px">
-  <template #placeholder>
-    <text>自定义占位</text>
-  </template>
-</k-image>
-```
-
-## 组件属性
-
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| src | String | '' | 图片地址 |
-| mode | String | 'scaleToFill' | 填充模式 |
-| width | String | - | 宽度，如 `100px`、`100` |
-| height | String | - | 高度，如 `100px`、`100` |
-| shape | String | 'square' | 形状：`square` / `round` / `circle` |
-| radius | String | '8px' | 圆角，仅 `round` 时生效 |
-| lazy | Boolean | false | 是否懒加载 |
-| fade-show | Boolean | true | 是否淡入显示 |
-| webp | Boolean | true | 是否启用 webP |
-| show-menu-by-longpress | Boolean | false | 长按是否弹出菜单 |
-| draggable | Boolean | false | 是否可拖拽（WEB 端） |
-| placeholder-text | String | '' | 占位文案 |
-| placeholder-icon | String | 'image-line' | 占位图标 |
-| placeholder-icon-size | String | '32' | 占位图标大小 |
-| placeholder-icon-color | String | '#c8c9cc' | 占位图标颜色 |
-| loading-icon | String | 'donut-chart-line' | 加载图标 |
-| loading-icon-size | String | '24' | 加载图标大小 |
-| loading-icon-color | String | '#c8c9cc' | 加载图标颜色 |
-| loading-type | String | '' | 加载动画类型，见「加载提示」 |
-| loading-size | String | '24' | 加载动画大小 |
-| loading-color | String | '#c8c9cc' | 加载动画颜色 |
-| error-text | String | '' | 错误文案 |
-| error-icon | String | 'finder-fill' | 错误图标 |
-| error-icon-size | String | '32' | 错误图标大小 |
-| error-icon-color | String | '#c8c9cc' | 错误图标颜色 |
-| fallback-src | Array | [] | 备用图片地址列表 |
-| preview | Boolean | false | 是否点击预览 |
-| show-mask | Boolean | false | 是否显示遮罩 |
-| mask-opacity | Number | 0.3 | 遮罩透明度，0 ~ 1 |
-| mask-color | String | '#000000' | 遮罩颜色 |
-| disabled | Boolean | false | 是否禁用 |
-
-## 组件事件
-
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击图片时触发 | - |
-| load | 图片加载成功 | event |
-| error | 图片加载失败 | event |
-| preview | 预览打开成功 | 图片地址 |
-
-## mode 取值说明
-
-| 值 | 说明 |
-| --- | --- |
-| scaleToFill | 拉伸填满，不保持比例 |
-| aspectFit | 保持比例，完整显示 |
-| aspectFill | 保持比例，短边填满 |
-| widthFix | 宽度固定，高度自适应 |
-| heightFix | 高度固定，宽度自适应 |
-| top | 裁剪，显示顶部 |
-| bottom | 裁剪，显示底部 |
-| center | 裁剪，显示中间 |
-| left | 裁剪，显示左侧 |
-| right | 裁剪，显示右侧 |
-| top left | 裁剪，显示左上 |
-| top right | 裁剪，显示右上 |
-| bottom left | 裁剪，显示左下 |
-| bottom right | 裁剪，显示右下 |
-
-## 使用注意
-
-1. **图片地址**：支持网络 URL 和本地绝对路径。
-2. **备用图**：`fallback-src` 传入地址数组，按顺序依次尝试，全部失败后才显示错误态。
-3. **预览与点击**：开启 `preview` 后，点击只触发 `@preview`，不触发 `@click`；需要自定义点击逻辑时不要同时开启 `preview`。
-4. **禁用**：`disabled` 为 `true` 时，点击和预览均无效。
-5. **平台差异**：`draggable` 仅在 WEB 端生效；`show-menu-by-longpress` 主要用于小程序。
-
-## 演示页
-
-- 图片示例：演示各场景用法
+包含：基础用法、填充模式、加载状态、错误处理、占位符、遮罩层、懒加载、点击预览、禁用状态。

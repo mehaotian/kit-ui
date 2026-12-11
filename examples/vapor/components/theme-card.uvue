@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { useKitTheme } from '../uni_modules/kit-ui/theme/context.ts'
+
+defineProps<{ label: string }>()
+const theme = useKitTheme()
+</script>
+
+<template>
+	<view
+		class="theme-card"
+		:class="`theme-card--${theme.mode.value}`"
+		:style="theme.style.value"
+	>
+		<text
+			class="theme-card__title"
+			:class="`theme-card__title--${theme.mode.value}`"
+			>{{ label }}</text
+		>
+		<text
+			class="theme-card__meta"
+			:class="`theme-card__meta--${theme.mode.value}`"
+			>{{ theme.mode.value }} → {{ theme.resolvedMode.value }}</text
+		>
+		<text
+			class="theme-card__css"
+			:class="`theme-card__css--${theme.mode.value}`"
+			>CSS 主色</text
+		>
+		<text
+			class="theme-card__solid"
+			:style="{ color: theme.tokens.value.colorPrimary }"
+			>实色 {{ theme.tokens.value.colorPrimary }}</text
+		>
+		<slot />
+	</view>
+</template>
+
+<style lang="scss">
+@use '../uni_modules/kit-ui/theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'theme-card',
+	(
+		'background-color': 'bg-color',
+		'border-color': 'border-color',
+	)
+);
+@include theme.k-theme(
+	'theme-card__title',
+	(
+		'color': 'text-color-primary',
+	)
+);
+@include theme.k-theme(
+	'theme-card__meta',
+	(
+		'color': 'text-color-secondary',
+	)
+);
+@include theme.k-theme(
+	'theme-card__css',
+	(
+		'color': 'color-primary',
+	)
+);
+.theme-card {
+	padding: 16px;
+	margin-bottom: 12px;
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 12px;
+}
+.theme-card__title {
+	font-size: 16px;
+	font-weight: bold;
+	margin-bottom: 8px;
+}
+.theme-card__meta {
+	font-size: 13px;
+	margin-bottom: 8px;
+}
+.theme-card__css {
+	font-size: 14px;
+	margin-bottom: 4px;
+}
+.theme-card__solid {
+	font-size: 14px;
+}
+</style>

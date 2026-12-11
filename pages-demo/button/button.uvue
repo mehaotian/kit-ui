@@ -1,9 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
-			
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-button 按钮组件</text>
 				<text class="page-desc">常用按钮组件</text>
@@ -14,11 +26,41 @@
 					<text class="title-text">基础用法</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="default" text="默认按钮" @click="handleClick('default')"></k-button>
-					<k-button block class="k-btn" type="primary" text="主要按钮" @click="handleClick('primary')"></k-button>
-					<k-button block class="k-btn" type="success" text="成功按钮" @click="handleClick('success')"></k-button>
-					<k-button block class="k-btn" type="warning" text="警告按钮" @click="handleClick('warning')"></k-button>
-					<k-button block class="k-btn" type="danger" text="危险按钮" @click="handleClick('danger')"></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="default"
+						text="默认按钮"
+						@click="handleClick('default')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						text="主要按钮"
+						@click="handleClick('primary')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="success"
+						text="成功按钮"
+						@click="handleClick('success')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="warning"
+						text="警告按钮"
+						@click="handleClick('warning')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="danger"
+						text="危险按钮"
+						@click="handleClick('danger')"
+					></k-button>
 				</view>
 			</view>
 
@@ -27,12 +69,45 @@
 					<text class="title-text">朴素按钮</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" plain text="默认按钮" @click="handleClick('plain-primary')"></k-button>
-					<k-button block class="k-btn" type="primary" plain text="朴素主要" @click="handleClick('plain-primary')"></k-button>
-					<k-button block class="k-btn" type="success" plain text="朴素成功" @click="handleClick('plain-success')"></k-button>
-					<k-button block class="k-btn" type="warning" plain text="朴素警告" @click="handleClick('plain-warning')"></k-button>
-					<k-button block class="k-btn" type="danger" plain text="朴素危险" @click="handleClick('plain-danger')"></k-button>
-
+					<k-button
+						block
+						class="k-btn"
+						plain
+						text="默认按钮"
+						@click="handleClick('plain-primary')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						plain
+						text="朴素主要"
+						@click="handleClick('plain-primary')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="success"
+						plain
+						text="朴素成功"
+						@click="handleClick('plain-success')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="warning"
+						plain
+						text="朴素警告"
+						@click="handleClick('plain-warning')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="danger"
+						plain
+						text="朴素危险"
+						@click="handleClick('plain-danger')"
+					></k-button>
 				</view>
 			</view>
 
@@ -41,10 +116,18 @@
 					<text class="title-text">渐变按钮</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="primary" gradient>渐变主要</k-button>
-					<k-button block class="k-btn" type="success" gradient>渐变成功</k-button>
-					<k-button block class="k-btn" type="warning" gradient>渐变警告</k-button>
-					<k-button block class="k-btn" type="danger" gradient>渐变危险</k-button>
+					<k-button block class="k-btn" type="primary" gradient
+						>渐变主要</k-button
+					>
+					<k-button block class="k-btn" type="success" gradient
+						>渐变成功</k-button
+					>
+					<k-button block class="k-btn" type="warning" gradient
+						>渐变警告</k-button
+					>
+					<k-button block class="k-btn" type="danger" gradient
+						>渐变危险</k-button
+					>
 				</view>
 			</view>
 
@@ -53,9 +136,24 @@
 					<text class="title-text">图标按钮</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="primary" icon="ball-pen-fill" text="编辑按钮"></k-button>
-					<k-button block class="k-btn" type="success" plain icon="layout-3-line" text="布局按钮"></k-button>
-					<k-button block class="k-btn" type="warning" icon="mail-line">插槽图标按钮</k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						icon="ball-pen-fill"
+						text="编辑按钮"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="success"
+						plain
+						icon="layout-3-line"
+						text="布局按钮"
+					></k-button>
+					<k-button block class="k-btn" type="warning" icon="mail-line"
+						>插槽图标按钮</k-button
+					>
 				</view>
 			</view>
 
@@ -64,10 +162,29 @@
 					<text class="title-text">加载状态</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="primary" :loading="isLoading" text="点击触发加载"
-						@click="handleLoading"></k-button>
-					<k-button block class="k-btn" type="success" loading text="静态加载"></k-button>
-					<k-button block class="k-btn" type="warning" plain loading text="朴素加载"></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						:loading="isLoading"
+						text="点击触发加载"
+						@click="handleLoading"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="success"
+						loading
+						text="静态加载"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="warning"
+						plain
+						loading
+						text="朴素加载"
+					></k-button>
 				</view>
 			</view>
 
@@ -76,9 +193,27 @@
 					<text class="title-text">阴影按钮</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="default" shadow text="默认阴影"></k-button>
-					<k-button block class="k-btn" type="primary" shadow text="主要阴影"></k-button>
-					<k-button block class="k-btn" type="success" shadow text="成功阴影"></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="default"
+						shadow
+						text="默认阴影"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						shadow
+						text="主要阴影"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="success"
+						shadow
+						text="成功阴影"
+					></k-button>
 				</view>
 			</view>
 
@@ -87,10 +222,30 @@
 					<text class="title-text">按钮尺寸</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="primary" size="small" text="小按钮" @click="handleClick('small')"></k-button>
-					<k-button block class="k-btn" type="primary" size="medium" text="中按钮" @click="handleClick('medium')"></k-button>
-					<k-button block class="k-btn" type="primary" size="large" text="大按钮" @click="handleClick('large')"></k-button>
-
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						size="small"
+						text="小按钮"
+						@click="handleClick('small')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						size="medium"
+						text="中按钮"
+						@click="handleClick('medium')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						size="large"
+						text="大按钮"
+						@click="handleClick('large')"
+					></k-button>
 				</view>
 			</view>
 
@@ -99,15 +254,58 @@
 					<text class="title-text">特殊形状</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-button block class="k-btn" type="primary" round size="small" text="圆角按钮" @click="handleClick('round')"></k-button>
-					<k-button block class="k-btn" type="primary" round text="圆角按钮" @click="handleClick('round')"></k-button>
-					<k-button block class="k-btn" type="primary" round size="large" text="圆角按钮" @click="handleClick('round')"></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						round
+						size="small"
+						text="圆角按钮"
+						@click="handleClick('round')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						round
+						text="圆角按钮"
+						@click="handleClick('round')"
+					></k-button>
+					<k-button
+						block
+						class="k-btn"
+						type="primary"
+						round
+						size="large"
+						text="圆角按钮"
+						@click="handleClick('round')"
+					></k-button>
 
 					<view class="demo-row">
-
-						<k-button block class="k-btn" type="primary" circle size="small" text="+" @click="handleClick('small')"></k-button>
-						<k-button block class="k-btn" type="primary" circle text="+" @click="handleClick('circle')">字</k-button>
-						<k-button block class="k-btn" type="primary" circle size="large" text="+" @click="handleClick('small')"></k-button>
+						<k-button
+							class="k-btn"
+							type="primary"
+							circle
+							size="small"
+							text="+"
+							@click="handleClick('small')"
+						></k-button>
+						<k-button
+							class="k-btn"
+							type="primary"
+							circle
+							text="+"
+							@click="handleClick('circle')"
+							>字</k-button
+						>
+						<k-button
+							class="k-btn"
+							type="primary"
+							circle
+							size="large"
+							text="+"
+							@click="handleClick('small')"
+						></k-button>
 					</view>
 				</view>
 			</view>
@@ -118,68 +316,42 @@
 				</view>
 				<view class="demo-content demo-column">
 					<k-button block class="k-btn" disabled>禁用按钮</k-button>
-					<k-button block class="k-btn" type="primary" disabled>禁用按钮</k-button>
-					<k-button block class="k-btn" type="success" disabled gradient>禁用渐变</k-button>
+					<k-button block class="k-btn" type="primary" disabled
+						>禁用按钮</k-button
+					>
+					<k-button block class="k-btn" type="success" disabled gradient
+						>禁用渐变</k-button
+					>
 				</view>
 			</view>
-
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script>
-	export default {
-		data() {
-			return {
-				title: 'Kit-UI 按钮组件演示',
-				isLoading: false
-			}
-		},
-		onLoad() {
-
-		},
-		methods: {
-			onClick() {
-				uni.showToast({
-					title: `点击了test按钮`,
-					icon: 'none',
-					duration: 1500
-				});
-			},
-			/**
-			 * 处理常规按钮点击提示
-			 */
-			handleClick(type : string) {
-				console.log('按钮点击:', type);
-				uni.showToast({
-					title: `点击了${type}按钮`,
-					icon: 'none',
-					duration: 1500
-				});
-			},
-			/**
-			 * 处理加载态按钮示例
-			 */
-			handleLoading() {
-				this.isLoading = true;
-				setTimeout(() => {
-					this.isLoading = false;
-					uni.showToast({
-						title: '加载完成',
-						icon: 'success',
-						duration: 1500
-					});
-				}, 2000);
-			}
-		}
-	}
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import { ref } from 'vue'
+import { useDemoTasks } from '../demo-tasks.ts'
+const tasks = useDemoTasks()
+onHide(tasks.clear)
+const isLoading = ref(false)
+const title = 'Kit-UI 按钮组件演示'
+const handleClick = (type: string) =>
+	uni.showToast({ title: `点击了${type}按钮`, icon: 'none', duration: 1500 })
+const onClick = () => handleClick('test')
+async function handleLoading() {
+	isLoading.value = true
+	const active = await tasks.delay(2000)
+	isLoading.value = false
+	if (active) uni.showToast({ title: '加载完成', icon: 'success' })
+}
 </script>
 
 <style lang="scss">
-	.k-btn {
-		margin: 10px 0;
-	}
-
+.k-btn {
+	margin: 10px 0;
+}
 </style>

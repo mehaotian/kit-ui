@@ -1,145 +1,118 @@
 # k-tabs 标签页
 
-页内分区切换：Tab 导航头由 `k-tabs` 统一渲染，内容区由 `k-tab-pane` 承载。
-
-> v1 范围：`line` / `card` / `button`、`scrollable`、`lazy`、`beforeChange`、徽标与图标。不含 `label` slot、`swipeable`、吸顶（见 `docs/archive/vdom/k-tabs开发计划.md` §1.3）。
+提供选项导航、受控切换与面板挂载策略，搭配 TabPane 使用。
 
 ## 基础用法
 
 ```vue
-<k-tabs v-model="active">
-  <k-tab-pane name="a" title="标签 A">内容 A</k-tab-pane>
-  <k-tab-pane name="b" title="标签 B">内容 B</k-tab-pane>
-</k-tabs>
+<script setup lang="ts">
+import { ref } from 'vue'
+const active = ref<string | number>('overview')
+const beforeChange = async (name: string | number) => name !== 'locked'
+</script>
+<template>
+  <k-tabs v-model="active" lazy :before-change="beforeChange">
+    <k-tab-pane name="overview" title="概览"
+      ><k-text text="概览内容"
+    /></k-tab-pane>
+    <k-tab-pane name="details" title="详情" :badge="12"
+      ><k-text text="详情内容"
+    /></k-tab-pane>
+    <k-tab-pane name="locked" title="暂不可访问"
+      ><k-text text="等待授权"
+    /></k-tab-pane>
+  </k-tabs>
+</template>
 ```
 
-默认 `value-type="name"`，请为每个 pane 设置唯一 `name`。
+## 使用说明
 
-## k-tabs 属性
+valueType=name 按 name 匹配，index 按索引匹配；数字与字符串严格区分。空 name 使用当前注册索引，推荐明确唯一 name。无效值/移除当前项回退首个启用项，只请求更新 model，不伪造用户事件；全部禁用时无激活项。可重排 v-for 传唯一 key、name 和 order。
 
-| 属性 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| modelValue / v-model | string \| number | `''` | 当前激活项 |
-| valueType | string | `name` | `name` 或 `index` |
-| type | string | `line` | `line` / `card` / `button` |
-| size | string | `medium` | `small` / `medium` / `large` |
-| animated | boolean | `true` | 指示器 / 轨道过渡动画 |
-| stretch | boolean | `false` | 均分宽度（非 scrollable 时） |
-| scrollable | boolean | `false` | 横向滚动导航 |
-| lazy | boolean | `false` | 懒渲染未访问面板 |
-| destroyOnHide | boolean | `false` | 隐藏时销毁内容（配合 lazy） |
-| swipeThreshold | number | `5` | 超过数量自动 scrollable |
-| duration | number | `300` | 动画时长 ms |
-| lineWidth | string | `''` | line 指示器宽度；空则按内容区宽度自适应（约 94%） |
-| lineHeight | string | `2px` | line 指示器高度 |
-| activeColor | string | `''` | 激活色 |
-| inactiveColor | string | `''` | 未激活文字色 |
-| background | string | `''` | 导航区背景 |
-| beforeChange | function | — | `(name, index) => boolean`，`false` 拦截 |
-| disabled | boolean | `false` | 整组禁用 |
-| customStyle | string | `''` | 根节点样式 |
-| customClass | string | `''` | 根节点类名 |
+非 lazy 挂载全部面板并隐藏非当前项；lazy 只在首次访问时挂载并保留；destroyOnHide 独立决定隐藏即销毁。Pane 的 lazy 省略时继承父级，显式 false 可覆盖。
 
-## k-tabs 事件
+beforeChange(name,index) 可同步或异步返回；false、异常或拒绝阻止切换。快速选择只接受最后请求，外部值/配置改变、隐藏或卸载使旧等待失效。点击当前项仅 click。导航支持左右/Home/End 跳过禁用项；读屏和原生焦点实际支持见平台记录。
 
-| 事件 | 说明 | 参数 |
-| --- | --- | --- |
-| update:modelValue | v-model | `value` |
-| change | 切换完成 | `name, index` |
-| click | 点击 Tab 头 | `name, index` |
+## API
 
-## k-tabs 插槽
+### Props
 
-| 插槽 | 说明 |
-| --- | --- |
-| default | `k-tab-pane` |
-| nav-left | 导航左侧附加区 |
-| nav-right | 导航右侧附加区 |
+| 属性           | 类型              | 默认值     | 说明                                                           |
+| -------------- | ----------------- | ---------- | -------------------------------------------------------------- |
+| modelValue     | `TabValue`        | `''`       | v-model 当前值                                                 |
+| valueType      | `string`          | `'name'`   | name / index                                                   |
+| type           | `string`          | `'line'`   | line / card / button                                           |
+| size           | `string`          | `'medium'` | small / medium / large                                         |
+| animated       | `boolean`         | `true`     | 启用指示线过渡                                                 |
+| stretch        | `boolean`         | `false`    | 均分选项宽度；显式 scrollable=true 时使用内容宽度              |
+| swipeThreshold | `number`          | `5`        | 项数超过阈值时滚动；未超出均分，实际溢出仍可滚动；stretch 优先 |
+| scrollable     | `boolean`         | `false`    | 内容宽度布局；溢出可横向滚动                                   |
+| lazy           | `boolean`         | `false`    | 面板首次访问时才挂载                                           |
+| destroyOnHide  | `boolean`         | `false`    | 隐藏面板时销毁内容，与 lazy 独立                               |
+| duration       | `number`          | `300`      | 过渡时长，毫秒                                                 |
+| lineWidth      | `string`          | `''`       | 指示线宽度，非负 px；空时根据按钮内容计算                      |
+| lineHeight     | `string`          | `'2px'`    | 指示线高度                                                     |
+| activeColor    | `string`          | `''`       | 选中文字/指示线颜色                                            |
+| inactiveColor  | `string`          | `''`       | 未选中文字颜色                                                 |
+| background     | `string`          | `''`       | 导航背景                                                       |
+| beforeChange   | `TabBeforeChange` | 未指定     | (name, index) → boolean / void 或对应 Promise                  |
+| disabled       | `boolean`         | `false`    | 禁用用户交互                                                   |
+| customStyle    | `string`          | `''`       | 根节点附加样式                                                 |
+| customClass    | `string`          | `''`       | 根节点附加类名                                                 |
+| label          | `string`          | `'标签页'` | 标签文本                                                       |
 
-## k-tab-pane 属性
+类型定义与值域以 [k-tabs.uvue](../k-tabs/k-tabs.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-| 属性 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| name | string \| number | `''` | 唯一标识，空则用索引 |
-| title | string | `''` | Tab 头文案 |
-| disabled | boolean | `false` | 禁用 |
-| dot | boolean | `false` | 红点 |
-| badge | string \| number | `''` | 徽标 |
-| icon | string | `''` | 标题前图标（一期替代 label slot） |
-| lazy | boolean | — | 未传则继承父级 `lazy` |
-| customStyle | string | `''` | 内容区样式 |
+### Events
 
-## k-tab-pane 插槽
+| 事件              | 参数（按顺序）                  | 说明                                   |
+| ----------------- | ------------------------------- | -------------------------------------- |
+| update:modelValue | `value: TabValue`               | v-model 值更新请求                     |
+| change            | `name: TabValue, index: number` | 守卫允许后的切换请求，参数 name、index |
+| click             | `name: TabValue, index: number` | 启用项被点击，包括当前项               |
 
-| 插槽 | 说明 |
-| --- | --- |
+### Slots
+
+| 名称      | 说明         |
+| --------- | ------------ |
+| nav-left  | 导航左侧内容 |
+| nav-right | 导航右侧内容 |
+| default   | TabPane 子项 |
+
+## k-tab-pane API
+
+### Props
+
+| 属性        | 类型       | 默认值  | 说明                                       |
+| ----------- | ---------- | ------- | ------------------------------------------ |
+| name        | `TabValue` | `''`    | 唯一标识；空时使用当前注册索引             |
+| title       | `string`   | `''`    | 标题文本                                   |
+| disabled    | `boolean`  | `false` | 禁用用户交互                               |
+| dot         | `boolean`  | `false` | 显示红点                                   |
+| badge       | `TabValue` | `''`    | 徽标内容                                   |
+| icon        | `string`   | `''`    | 标题前图标                                 |
+| lazy        | `boolean`  | 未指定  | 省略继承 Tabs；显式 false 可关闭父级懒加载 |
+| order       | `number`   | 未指定  | 动态重排顺序；省略为注册顺序               |
+| customStyle | `string`   | `''`    | 根节点附加样式                             |
+
+类型定义与值域以 [k-tab-pane.uvue](../k-tab-pane/k-tab-pane.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
+
+### Events
+
+无组件自定义事件。
+
+### Slots
+
+| 名称    | 说明     |
+| ------- | -------- |
 | default | 面板内容 |
 
-> 自定义 `label` slot 一期未实现，可用 `icon` + `title` 组合。
+## 主题与平台
 
-## 视觉说明
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-- **line**：默认；非 stretch 时激活项底边；`stretch` 时底部滑动指示器
-- **card**：浅底轨道 + 激活白底卡片
-- **button**：胶囊轨道 + 激活浅主色底 + 主色字
+## 完整示例
 
-## 主题变量
+[正式tabs演示](../../../../pages-demo/tabs/tabs.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-| 变量 | 说明 |
-| --- | --- |
-| `--k-tabs-nav-height` | 导航高度 |
-| `--k-tabs-active-color` | 激活色 |
-| `--k-tabs-inactive-color` | 未激活文字色 |
-| `--k-tabs-nav-bg` | 导航背景 |
-| `--k-tabs-button-indicator-bg` | button 型轨道浅底色 |
-| `--k-tabs-content-padding` | 内容区 padding |
-
-导航区变量由 `k-tabs` 经 `nav-wrap-style` 注入子组件（子组件无法继承父级 CSS 变量）。
-
-## 组件结构
-
-```text
-k-tabs                 状态、测量调度、provide、APP setProperty
-k-tabs-nav-body        导航编排入口（转发 props / 事件）
-k-tabs-nav-wrap        导航 DOM、Tab 项、指示器；scrollable 时内嵌 scroll-view
-k-tab-pane             面板注册与 lazy 挂载
-```
-
-相关模块：
-
-| 文件 | 职责 |
-| --- | --- |
-| `tab.type.uts` / `tab.constants.uts` | 类型与 provide 键 |
-| `tab-utils.uts` | 颜色解析、pane key |
-| `tab-indicator.uts` | 指示器几何计算 |
-| `tabs-layout.uts` | `createSelectorQuery` 测量 |
-| `tabs-style.uts` | CSS 变量、指示器类名与内联样式 |
-| `tabs-nav.style.scss` | 导航项 / 指示器样式（nav-wrap 内 import） |
-
-## 跨端说明
-
-| 端 | 要点 |
-| --- | --- |
-| WEB | 指示器走 CSS `left` / `width` + `transition` |
-| APP | 指示器走 `setProperty`；`k-tabs-nav-wrap` 注册指示器 ref |
-| 微信 MP | `scroll-view` 与 Tab 项 `id` 须在 **同一组件**（`k-tabs-nav-wrap`）；`scroll-into-view` 先清空再赋值；card/button 尺寸修饰类挂在 `nav-wrap` |
-
-详见 `docs/archive/vdom/k-tabs跨端实现说明.md`。
-
-## 注意事项
-
-1. **少量 Tab（如 3～5 个）且带徽标**：优先使用 `stretch` 均分宽度；不要对少量 Tab 强行 `scrollable`。
-2. 未设 `stretch` 时，若 Tab 总宽超出容器（徽标/长标题），组件会 **自动切换为 scrollable**（带 8px 滞后，避免临界宽度抖动）。
-3. 维护时不要对内部 `forceScrollByOverflow` 加 reactive watch 触发重测，详见 `docs/archive/vdom/k-tabs跨端实现说明.md` §3.4。
-3. `value-type="name"` 时请勿混用未设 `name` 的 pane 与字符串 name 随意切换逻辑。
-4. 非法 `v-model`（无对应 pane）会在布局同步时自动回退到首项。
-5. 面板内嵌 `scroll-view` 时需注意与页面滚动协调，见演示页注释。
-6. `beforeChange` 一期仅支持同步返回 `false`，不支持 Promise。
-7. 修改 `manifest.json` / 分包后微信端须 **全量重新编译**，勿仅热更新。
-
-## 相关文档
-
-- 方案与 API：`docs/archive/vdom/k-tabs开发计划.md`
-- 跨端实现：`docs/archive/vdom/k-tabs跨端实现说明.md`
-- 三端验收：`docs/archive/vdom/k-tabs三端冒烟验收清单.md`
-- 演示页：`pages-demo/tabs/tabs.uvue`
+包含：基础用法、视觉类型、自定义颜色、尺寸、徽标、图标+标题、滚动导航、禁用、切换拦截、懒加载、导航附加区、动态增删Tab、按索引绑定。

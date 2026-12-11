@@ -1,243 +1,118 @@
-<script setup lang="uts">
-	import { computed, inject } from 'vue'
-	import { formatDate, formatPrice, maskText, parseTextSize, DateFormatOptions, PriceFormatOptions, MaskOptions } from './utils.uts'
-
-	// 注入主题配置
-	const themeConfig = inject('kit-theme', {})
-
-	// 定义 props
-	const props = defineProps({
-		// 文本类型: default, primary, success, warning, danger, info
-		type: {
-			type: String,
-			default: 'default'
-		},
-		// 文本大小: xs, sm, base, md, lg, xl, xxl 或具体数值（如 '16', '18px', '1.2em'）
-		size: {
-			type: String,
-			default: 'base'
-		},
-		// 文本粗细: light, normal, medium, bold
-		weight: {
-			type: String,
-			default: 'normal'
-		},
-		// 自定义颜色
-		color: {
-			type: String,
-			default: ''
-		},
-		// 自定义样式
-		customStyle: {
-			type: String,
-			default: ''
-		},
-		// 是否显示省略号
-		ellipsis: {
-			type: Boolean,
-			default: false
-		},
-		// 最大行数
-		lines: {
-			type: Number,
-			default: 1
-		},
-		// 是否可选择
-		selectable: {
-			type: Boolean,
-			default: false
-		},
-		// 空格处理方式
-		space: {
-			type: String,
-			default: ''
-		},
-		// 是否解码
-		decode: {
-			type: Boolean,
-			default: false
-		},
-		// 文本内容
-		text: {
-			type: String,
-			default: ''
-		},
-		// 格式化类型: date, price, mask
-		format: {
-			type: String,
-			default: ''
-		},
-		// 格式化选项
-		formatOptions: {
-			type: UTSJSONObject,
-			default: () : UTSJSONObject => ({})
-		},
-		// 装饰类型: underline, line-through, none
-		decoration: {
-			type: String,
-			default: 'none'
-		},
-		// 对齐方式: left, center, right
-		align: {
-			type: String,
-			default: 'left'
-		}
-	});
-
-	/**
-	 * 计算溢出省略时的最大行数（微信小程序 max-lines 属性）
-	 */
-	const ellipsisMaxLines = computed(() : number => {
-		if (!props.ellipsis) {
-			return 0
-		}
-		return props.lines
-	})
-
-	/**
-	 * 计算文本溢出模式（微信小程序 Skyline overflow 属性）
-	 */
-	const ellipsisOverflow = computed(() : string => {
-		if (!props.ellipsis) {
-			return 'visible'
-		}
-		return 'ellipsis'
-	})
-
-	// 计算文本尺寸
-	const textSize = computed(() : string => {
-		if (props.size != '') {
-			return parseTextSize(props.size)
-		}
-		// 如果没有指定 size，使用默认的 base 尺寸
-		return parseTextSize('base')
-	})
-
-	// 计算文本样式
-	const textStyle = computed(() => {
-		const styles : string[] = []
-
-		// 动态字体大小
-		// 如果 size 不是预设值（即包含数字或单位），则直接设置 font-size
-		if (props.size != '' && !['xs', 'sm', 'base', 'md', 'lg', 'xl', 'xxl'].includes(props.size)) {
-			styles.push(`font-size: ${textSize.value}`)
-		}
-
-		// 自定义颜色
-		if (props.color != '') {
-			styles.push(`color: ${props.color}`)
-		}
-
-		// 文本溢出省略
-		if (props.ellipsis) {
-			if (props.lines > 1) {
-				// #ifdef APP
-				styles.push('text-overflow: ellipsis')
-				styles.push(`lines: ${props.lines}`)
-				// #endif
-				// #ifndef APP
-				// 小程序 / Web 使用标准 -webkit-line-clamp 方案
-				styles.push('display: -webkit-box')
-				styles.push('-webkit-box-orient: vertical')
-				styles.push(`-webkit-line-clamp: ${props.lines}`)
-				styles.push('overflow: hidden')
-				styles.push('word-break: break-all')
-				styles.push('width: 100%')
-				// #endif
-			} else {
-				// #ifndef APP
-				styles.push('text-overflow: ellipsis')
-				styles.push('white-space: nowrap')
-				styles.push('overflow: hidden')
-				styles.push('width: 100%')
-				// #endif
-				// #ifdef APP
-				styles.push('text-overflow: ellipsis')
-				styles.push(`lines: 1`)
-				// #endif
-			}
-		}
-
-		// 自定义样式
-		if (props.customStyle != '') {
-			styles.push(props.customStyle)
-		}
-
-		// 如果有注入的主题配置，生成对应的 CSS 变量
-		// 遍历主题配置，生成 CSS 变量
-		for (let key in themeConfig) {
-			const value = themeConfig[key]
-			if (key != 'mode' && value != null) {
-				// 将驼峰命名转换为 kebab-case
-				const cssVar = key.replace(/([A-Z])/g, '-$1').toLowerCase()
-				styles.push(`--k-${cssVar}: ${value}`)
-			}
-		}
-		return styles.join('; ')
-	})
-
-	// 格式化文本
-	const formattedText = computed(() => {
-		if (props.text == '') {
-			return ''
-		}
-		const formatOptions = props.formatOptions
-		// 根据format类型进行格式化
-		switch (props.format) {
-			case 'date': {
-				// 日期格式化
-				const options : DateFormatOptions = {
-					format: (formatOptions.format ?? 'YYYY-MM-DD') as string,
-					locale: (formatOptions.locale ?? '') as string
-				}
-				return formatDate(props.text, options)
-			}
-			case 'price': {
-				// 金额格式化
-				const options : PriceFormatOptions = {
-					digits: (formatOptions.digits ?? 2) as number,
-					symbol: (formatOptions.symbol ?? '$') as string,
-					thousandsSeparator: (formatOptions.thousandsSeparator ?? true) as boolean
-				}
-				return formatPrice(props.text, options)
-			}
-			case 'mask': {
-				// 脱敏处理
-				const options : MaskOptions = {
-					type: (formatOptions.type ?? 'custom') as string,
-					startLen: (formatOptions.startLen ?? 0) as number,
-					endLen: (formatOptions.endLen ?? 0) as number,
-					maskChar: (formatOptions.maskChar ?? '*') as string,
-					// 暂时没有用到
-					pattern: (formatOptions.pattern ?? '') as string
-				}
-				return maskText(props.text, options)
-			}
-			default:
-				return props.text
-		}
-	})
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import {
+	textColor,
+	displayText,
+	textSize,
+	formatDate,
+	formatPrice,
+	maskText,
+	type TextFormatOptions,
+} from './model.ts'
+const props = withDefaults(
+	defineProps<{
+		type?: string
+		size?: string | number
+		weight?: string
+		color?: string
+		customStyle?: string
+		ellipsis?: boolean
+		lines?: number
+		selectable?: boolean
+		space?: string
+		decode?: boolean
+		text?: string | number
+		format?: string
+		formatOptions?: TextFormatOptions
+		decoration?: string
+		align?: string
+	}>(),
+	{
+		type: 'default',
+		size: 'base',
+		weight: 'normal',
+		color: '',
+		customStyle: '',
+		ellipsis: false,
+		lines: 1,
+		selectable: false,
+		space: '',
+		decode: false,
+		text: '',
+		format: '',
+		formatOptions: () => ({}),
+		decoration: 'none',
+		align: 'left',
+	},
+)
+const theme = useKitTheme()
+const lines = computed(() =>
+	Number.isFinite(props.lines) ? Math.max(1, Math.floor(props.lines)) : 1,
+)
+const formatted = computed(() =>
+	props.format === 'date'
+		? formatDate(props.text, props.formatOptions)
+		: props.format === 'price'
+			? formatPrice(props.text, props.formatOptions)
+			: props.format === 'mask'
+				? maskText(String(props.text), props.formatOptions)
+				: String(props.text),
+)
+const content = computed(() =>
+	displayText(formatted.value, props.space, props.decode),
+)
+const style = computed(() => ({
+	...theme.style.value,
+	color: props.color || textColor(theme.tokens.value, props.type),
+	fontSize: textSize(theme.tokens.value, props.size),
+	fontWeight:
+		(
+			{ light: '300', normal: '400', medium: '500', bold: '700' } as Record<
+				string,
+				string
+			>
+		)[props.weight] || props.weight,
+	textDecoration: props.decoration,
+	textAlign: props.align,
+	// #ifndef APP
+	...(props.ellipsis && lines.value > 1
+		? { '-webkit-line-clamp': lines.value }
+		: {}),
+	// #endif
+}))
 </script>
-
 <template>
-	<text class="kit-ui--root k-text" :class="[
-			`k-text--${type}`,
-			`k-text--${size}`,
-			`k-text--weight-${weight}`,
-			{
-				'k-text--ellipsis': ellipsis,
-				'k-text--ellipsis-multiline': ellipsis && lines > 1,
-				'k-text--decoration-underline': decoration === 'underline',
-				'k-text--decoration-line-through': decoration === 'line-through',
-				'k-text--align-center': align === 'center',
-				'k-text--align-right': align === 'right'
-			}
-		]" :style="textStyle" :max-lines="ellipsisMaxLines" :overflow="ellipsisOverflow" :selectable="selectable" :space="space" :decode="decode">
-		<slot>{{ formattedText }}</slot>
-	</text>
+	<text
+		class="k-text"
+		:class="{
+			'k-text--ellipsis': ellipsis,
+			'k-text--multiline': ellipsis && lines > 1,
+		}"
+		:style="[style, customStyle]"
+		:max-lines="ellipsis ? lines : -1"
+		:user-select="selectable"
+		><slot>{{ content }}</slot></text
+	>
 </template>
-
-
-<style lang="scss">
-	@import "./k-text.scss";
+<style>
+.k-text {
+	line-height: 1.5;
+}
+.k-text--ellipsis {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	min-width: 0;
+	flex-shrink: 1;
+}
+/* #ifndef APP */
+.k-text--ellipsis {
+	white-space: nowrap;
+}
+.k-text--multiline {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	white-space: normal;
+}
+/* #endif */
 </style>

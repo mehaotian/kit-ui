@@ -1,61 +1,45 @@
-<script setup lang="uts">
-	import { computed, ref, watch, onMounted, onUnmounted, nextTick, getCurrentInstance } from 'vue'
-	import type {
-		SliderDragTarget,
-		SliderRangeValue,
-		SliderTrackRect,
-		SliderRangeDragAnchor,
-		SliderWindowResizeHandler
-	} from './slider.type.uts'
-	import {
-		parseSliderSize,
-		parseRangeModelValue,
-		valueToRatio,
-		ratioToValue,
-		clientXToRatio,
-		readTouchClientX,
-		readTouchClientY,
-		isHorizontalDragGesture,
-		stopTouchEventBubble,
-		pickRangeThumbByRatio,
-		normalizeRangeModel,
-		resolveRangeDragUpdate,
-		bindSliderWindowResize,
-		unbindSliderWindowResize,
-		snapToStep,
-		clampValue,
-		resolveSliderThumbLeftCalc,
-		resolveSliderActiveBarLeftCalc,
-		resolveSliderActiveBarWidthCalc,
-		resolveSliderThumbLeftPx,
-		resolveSliderThumbOuterLeftPx,
-		resolveSliderActiveBarWidthPx,
-		type SliderSizeStyle
-	} from './slider-utils.uts'
-
-	/**
-	 * k-slider-range 范围滑块（自绘双端）
-	 * 单滑块走原生 slider；范围模式由此组件承载
-	 */
-
-	type KSliderRangeProps = {
-		modelValue ?: any
-		min ?: number
-		max ?: number
-		step ?: number
-		disabled ?: boolean
-		size ?: string
-		activeColor ?: string
-		inactiveColor ?: string
-		blockSize ?: number
-		blockColor ?: string
-		barHeight ?: number
-		/** 父组件 syncLayout 递增时触发重算（APP 避免子组件 ref） */
-		layoutSyncTick ?: number
-	}
-
-	const props = withDefaults(defineProps<KSliderRangeProps>(), {
-		modelValue: (): any[] => [0, 100],
+<script setup lang="ts">
+import {
+	computed,
+	ref,
+	watch,
+	onMounted,
+	onBeforeUnmount,
+	getCurrentInstance,
+} from 'vue'
+import {
+	parseSliderSize,
+	parseRangeModelValue,
+	normalizeRangeModel,
+	valueToRatio,
+	ratioToValue,
+	clientXToRatio,
+	pickRangeThumbByRatio,
+	type SliderRangeValue,
+	type SliderDragTarget,
+	type SliderTrackRect,
+} from './slider-utils.ts'
+import { createRangeGesture } from './gesture.ts'
+const props = withDefaults(
+	defineProps<{
+		single?: boolean
+		modelValue?: number[]
+		min?: number
+		max?: number
+		step?: number
+		disabled?: boolean
+		size?: string
+		activeColor?: string
+		inactiveColor?: string
+		blockSize?: number
+		blockColor?: string
+		barHeight?: number
+		layoutSyncTick?: number
+		label?: string
+	}>(),
+	{
+		single: false,
+		modelValue: () => [0, 100],
 		min: 0,
 		max: 100,
 		step: 1,
@@ -66,689 +50,353 @@
 		blockSize: 0,
 		blockColor: '',
 		barHeight: 0,
-		layoutSyncTick: 0
+		layoutSyncTick: 0,
+		label: '范围',
+	},
+)
+const emit = defineEmits<{
+	'update:modelValue': [value: SliderRangeValue]
+	change: [value: SliderRangeValue]
+	changing: [value: SliderRangeValue]
+}>()
+const instance = getCurrentInstance()!,
+	id = `k-range-${instance.uid}`
+const size = computed(() =>
+	parseSliderSize(props.size, props.blockSize, props.barHeight),
+)
+const normalized = computed(() => {
+	const [a, b] = parseRangeModelValue(props.modelValue, props.min, props.max)
+	return normalizeRangeModel(a, b, props.min, props.max, props.step)
+})
+// A draft is necessary only while dragging. Controlled props remain the source outside a gesture.
+const draft = ref<SliderRangeValue | null>(null)
+const pair = computed(() => draft.value || normalized.value)
+const start = computed(() => valueToRatio(pair.value[0], props.min, props.max)),
+	end = computed(() => valueToRatio(pair.value[1], props.min, props.max))
+const trackWidth = ref(0)
+const travel = computed(() =>
+	Math.max(0, trackWidth.value - size.value.blockSize),
+)
+const barStyle = computed(() => ({
+	height: `${size.value.barHeight}px`,
+	backgroundColor: props.activeColor,
+	left: `${start.value * travel.value + size.value.blockSize / 2}px`,
+	width: trackWidth.value
+		? `${(end.value - start.value) * travel.value}px`
+		: '0px',
+}))
+function thumbStyle(ratio: number) {
+	return {
+		width: `${size.value.blockSize}px`,
+		height: `${size.value.blockSize}px`,
+		left: trackWidth.value ? `${ratio * travel.value}px` : `${ratio * 100}%`,
+		backgroundColor: props.blockColor,
+		borderColor: props.inactiveColor,
+	}
+}
+const gesture = createRangeGesture(
+	() => pair.value,
+	(next) => {
+		draft.value = next
+		emit('changing', [...next])
+	},
+	(next) => {
+		emit('update:modelValue', [...next])
+		emit('change', [...next])
+	},
+)
+type Drag = {
+	x: number
+	y: number
+	initialX: number
+	initialY: number
+	rect: SliderTrackRect | null
+	token: number
+	ended: boolean
+	locked: boolean
+}
+let drag: Drag | undefined,
+	alive = true,
+	layoutVersion = 0
+function measure(done: (rect: SliderTrackRect | null) => void) {
+	uni
+		.createSelectorQuery()
+		.in(instance.proxy)
+		.select(`#${id}`)
+		.boundingClientRect((result) => {
+			if (!alive) return
+			const rect = result as NodeInfo | null
+			const measured =
+				rect &&
+				typeof rect.width === 'number' &&
+				rect.width > 0 &&
+				typeof rect.left === 'number'
+					? { width: rect.width, left: rect.left }
+					: null
+			done(measured)
+		})
+		.exec()
+}
+function syncLayout() {
+	const token = ++layoutVersion
+	measure((rect) => {
+		if (token === layoutVersion && rect) trackWidth.value = rect.width
 	})
-
-	const emit = defineEmits<{
-		'update:modelValue' : [value: SliderRangeValue]
-		change : [value: SliderRangeValue]
-		changing : [value: SliderRangeValue]
-	}>()
-
-	const trackId = ref(`k-slider-range-track-${Date.now()}`)
-	const innerRange = ref<number[]>([0, 100])
-	const draggingThumb = ref<SliderDragTarget>('')
-	const trackRect = ref<SliderTrackRect | null>(null)
-	const touchAnchorX = ref<number>(0)
-	const touchAnchorY = ref<number>(0)
-	const scrollLocked = ref<boolean>(false)
-	const dragAnchor = ref<SliderRangeDragAnchor>({
-		start: 0,
-		end: 0,
-		collapsed: false
-	})
-
-	let windowResizeHandler : SliderWindowResizeHandler | null = null
-
-	const startThumbRef = ref<UniElement | null>(null)
-	const endThumbRef = ref<UniElement | null>(null)
-	const activeBarRef = ref<UniElement | null>(null)
-	const trackBarRef = ref<UniElement | null>(null)
-
-	const instanceProxy = getCurrentInstance()?.proxy ?? null
-
-	const sizeStyle = computed((): SliderSizeStyle => {
-		return parseSliderSize(props.size, props.blockSize, props.barHeight)
-	})
-
-	/**
-	 * 同步外部 v-model 到内部范围值
-	 */
-	function syncInnerFromModel() : void {
-		const parsed = parseRangeModelValue(props.modelValue, props.min, props.max)
-		innerRange.value = normalizeRangeModel(
-			parsed[0],
-			parsed[1],
-			props.min,
-			props.max,
-			props.step
+}
+function update() {
+	if (!drag?.rect || !drag.token) return
+	const ratio = clientXToRatio(drag.x, drag.rect, size.value.blockSize)
+	gesture.update(
+		ratioToValue(ratio, props.min, props.max, props.step),
+		drag.token,
+	)
+}
+function finish() {
+	gesture.end()
+	drag = undefined
+	draft.value = null
+	clearMouse()
+}
+function cancel() {
+	gesture.cancel()
+	drag = undefined
+	draft.value = null
+	clearMouse()
+}
+function begin(x: number, y: number, target?: SliderDragTarget) {
+	if (props.disabled) return
+	cancel()
+	draft.value = [...normalized.value]
+	const state: Drag = {
+		x,
+		y,
+		initialX: x,
+		initialY: y,
+		rect: null,
+		token: 0,
+		ended: false,
+		locked: !!target,
+	}
+	drag = state
+	measure((rect) => {
+		if (drag !== state || !rect || props.disabled) {
+			if (drag === state) cancel()
+			return
+		}
+		trackWidth.value = rect.width
+		state.rect = rect
+		const ratio = clientXToRatio(state.initialX, rect, size.value.blockSize)
+		state.token = gesture.begin(
+			props.single
+				? 'end'
+				: target || pickRangeThumbByRatio(ratio, start.value, end.value),
 		)
-	}
-
-	/**
-	 * 当前起始值
-	 */
-	const startValue = computed((): number => {
-		if (innerRange.value.length > 0) {
-			return innerRange.value[0]
-		}
-		return props.min
+		update()
+		if (state.ended) finish()
 	})
-
-	/**
-	 * 当前结束值
-	 */
-	const endValue = computed((): number => {
-		if (innerRange.value.length > 1) {
-			return innerRange.value[1]
-		}
-		return props.max
-	})
-
-	/**
-	 * 起始端轨道比例
-	 */
-	const startTrackRatio = computed((): number => {
-		return valueToRatio(startValue.value, props.min, props.max)
-	})
-
-	/**
-	 * 结束端轨道比例
-	 */
-	const endTrackRatio = computed((): number => {
-		return valueToRatio(endValue.value, props.min, props.max)
-	})
-
-	/**
-	 * 激活条样式（WEB/MP）
-	 */
-	const activeBarStyle = computed((): UTSJSONObject => {
-		// #ifdef APP
-		return {}
-		// #endif
-		const blockSize = sizeStyle.value.blockSize
-		const barHeight = sizeStyle.value.barHeight
-		return {
-			left: resolveSliderActiveBarLeftCalc(startTrackRatio.value, blockSize),
-			width: resolveSliderActiveBarWidthCalc(startTrackRatio.value, endTrackRatio.value, blockSize),
-			backgroundColor: props.activeColor,
-			height: `${barHeight}px`,
-			top: '50%',
-			transform: 'translateY(-50%)'
-		}
-	})
-
-	/**
-	 * 起始 thumb 定位（WEB/MP）
-	 */
-	const startThumbStyle = computed((): UTSJSONObject => {
-		// #ifdef APP
-		return {}
-		// #endif
-		return {
-			left: resolveSliderThumbLeftCalc(startTrackRatio.value, sizeStyle.value.blockSize)
-		}
-	})
-
-	/**
-	 * 结束 thumb 定位（WEB/MP）
-	 */
-	const endThumbStyle = computed((): UTSJSONObject => {
-		// #ifdef APP
-		return {}
-		// #endif
-		return {
-			left: resolveSliderThumbLeftCalc(endTrackRatio.value, sizeStyle.value.blockSize)
-		}
-	})
-
-	/**
-	 * 测量轨道矩形（须在 #ifdef APP 块之前定义，避免 Kotlin 找不到名称）
-	 */
-	function measureTrackRect(onComplete : (rect : SliderTrackRect | null) => void) : void {
-		if (instanceProxy == null) {
-			onComplete(null)
+}
+function endDrag() {
+	if (!drag) return
+	drag.ended = true
+	if (drag.rect) finish()
+	clearMouse()
+}
+function touchStart(event: UniTouchEvent, target?: SliderDragTarget) {
+	const touch = event.touches[0]
+	if (touch) begin(touch.clientX, touch.clientY, target)
+}
+function touchMove(event: UniTouchEvent) {
+	const state = drag,
+		touch = event.touches[0]
+	if (!state || !touch || props.disabled) return
+	const dx = Math.abs(touch.clientX - state.initialX),
+		dy = Math.abs(touch.clientY - state.initialY)
+	if (!state.locked) {
+		if (dy > 6 && dy > dx) {
+			cancel()
 			return
 		}
-		uni.createSelectorQuery().in(instanceProxy).select(`#${trackId.value}`).boundingClientRect().exec((ret) => {
-			const nodes = ret as NodeInfo[]
-			if (nodes.length > 0 && nodes[0].width != null && nodes[0].left != null) {
-				onComplete({
-					left: nodes[0].left as number,
-					width: nodes[0].width as number
-				} as SliderTrackRect)
-				return
-			}
-			onComplete(null)
-		})
+		if (dx <= 6) return
+		state.locked = true
 	}
-
-	// #ifdef APP
-	/**
-	 * APP 端写入 thumb 容器尺寸（对齐 slider.tsx：blockSize + 8）
-	 */
-	function applyRangeThumbStatic(el : UniElement | null, block : number) : void {
-		if (el == null) {
-			return
+	// Alipay lacks these methods; optional calls preserve its event contract.
+	event.preventDefault?.()
+	event.stopPropagation?.()
+	state.x = touch.clientX
+	state.y = touch.clientY
+	update()
+}
+// Mouse listeners exist only for the duration of a Web drag, including releases outside the thumb.
+let clearMouse = () => {}
+function mouseStart(event: UniMouseEvent, target?: SliderDragTarget) {
+	// #ifdef WEB
+	if (props.disabled) return
+	event.preventDefault()
+	begin(event.clientX, event.clientY, target)
+	const move = (e: MouseEvent) => {
+		if (drag) {
+			drag.x = e.clientX
+			drag.y = e.clientY
+			update()
 		}
-		const outer = block + 8
-		const node = el.style!
-		node.setProperty('top', '50%')
-		node.setProperty('width', `${outer}px`)
-		node.setProperty('height', `${outer}px`)
-		node.setProperty('transform', 'translateY(-50%)')
 	}
-
-	/**
-	 * APP 端写入轨道条静态样式
-	 */
-	function applyRangeBarStatic(el : UniElement | null, barHeight : number, bgColor : string) : void {
-		if (el == null) {
-			return
-		}
-		const node = el.style!
-		node.setProperty('top', '50%')
-		node.setProperty('height', `${barHeight}px`)
-		node.setProperty('max-height', `${barHeight}px`)
-		node.setProperty('transform', 'translateY(-50%)')
-		node.setProperty('background-color', bgColor)
-	}
-
-	/**
-	 * APP 端按轨道宽度（px）更新 thumb 位置
-	 */
-	function applyRangeThumbPositionPx(
-		el : UniElement | null,
-		ratio : number,
-		blockSize : number,
-		trackWidth : number
-	) : void {
-		if (el == null) {
-			return
-		}
-		const leftPx = resolveSliderThumbOuterLeftPx(ratio, blockSize, trackWidth)
-		el.style!.setProperty('left', `${leftPx}px`)
-	}
-
-	/**
-	 * APP 端按轨道宽度（px）更新激活条
-	 */
-	function applyActiveBarPositionPx(
-		el : UniElement | null,
-		startRatio : number,
-		endRatio : number,
-		blockSize : number,
-		trackWidth : number
-	) : void {
-		if (el == null) {
-			return
-		}
-		const node = el.style!
-		const leftPx = resolveSliderThumbLeftPx(startRatio, blockSize, trackWidth)
-		const widthPx = resolveSliderActiveBarWidthPx(startRatio, endRatio, blockSize, trackWidth)
-		node.setProperty('left', `${leftPx}px`)
-		node.setProperty('width', `${widthPx}px`)
-	}
-
-	/**
-	 * APP 端写入完整视觉（须已知轨道宽度）
-	 */
-	function applyAppRangeVisual(trackWidth : number, barsOnly : boolean) : void {
-		const startRatio = valueToRatio(startValue.value, props.min, props.max)
-		const endRatio = valueToRatio(endValue.value, props.min, props.max)
-		const block = sizeStyle.value.blockSize
-		const barHeight = sizeStyle.value.barHeight
-		if (!barsOnly) {
-			applyRangeBarStatic(trackBarRef.value, barHeight, props.inactiveColor)
-			applyRangeBarStatic(activeBarRef.value, barHeight, props.activeColor)
-			applyRangeThumbStatic(startThumbRef.value, block)
-			applyRangeThumbStatic(endThumbRef.value, block)
-		}
-		applyActiveBarPositionPx(activeBarRef.value, startRatio, endRatio, block, trackWidth)
-		applyRangeThumbPositionPx(startThumbRef.value, startRatio, block, trackWidth)
-		applyRangeThumbPositionPx(endThumbRef.value, endRatio, block, trackWidth)
-	}
-
-	/**
-	 * APP 端测量轨道后同步视觉
-	 */
-	function syncAppRangeVisual(barsOnly : boolean) : void {
-		const cached = trackRect.value
-		if (cached != null && cached.width > 0) {
-			applyAppRangeVisual(cached.width, barsOnly)
-			return
-		}
-		measureTrackRect((rect : SliderTrackRect | null) => {
-			if (rect != null && rect.width > 0) {
-				trackRect.value = rect
-				applyAppRangeVisual(rect.width, barsOnly)
-			}
-		})
-	}
-
-	/**
-	 * APP 端拖动过程轻量视觉同步
-	 */
-	function syncRangeDragVisual() : void {
-		const cached = trackRect.value
-		if (cached != null && cached.width > 0) {
-			applyAppRangeVisual(cached.width, true)
-		}
+	const up = () => endDrag()
+	const blur = () => cancel()
+	window.addEventListener('mousemove', move)
+	window.addEventListener('mouseup', up)
+	window.addEventListener('blur', blur)
+	clearMouse = () => {
+		window.removeEventListener('mousemove', move)
+		window.removeEventListener('mouseup', up)
+		window.removeEventListener('blur', blur)
+		clearMouse = () => {}
 	}
 	// #endif
-
-	/**
-	 * 同步范围滑块视觉（APP 走 setProperty + px；WEB/MP 由 :style 驱动）
-	 */
-	function syncRangeVisual(dragOnly : boolean) : void {
-		// #ifdef APP
-		if (dragOnly) {
-			syncRangeDragVisual()
-			return
-		}
-		syncAppRangeVisual(false)
-		// #endif
-	}
-
-	/**
-	 * 构建当前 range 事件 payload
-	 */
-	function buildRangePayload() : SliderRangeValue {
-		return [startValue.value, endValue.value] as SliderRangeValue
-	}
-
-	/**
-	 * 派发 changing 事件
-	 */
-	function emitChanging() : void {
-		emit('changing', buildRangePayload())
-	}
-
-	/**
-	 * 派发 change 与 v-model
-	 */
-	function emitChange() : void {
-		const payload = buildRangePayload()
-		emit('update:modelValue', payload)
-		emit('change', payload)
-	}
-
-	/**
-	 * 记录本次手势起始区间（用于重合态方向判断）
-	 */
-	function beginDragGesture() : void {
-		dragAnchor.value = {
-			start: startValue.value,
-			end: endValue.value,
-			collapsed: startValue.value == endValue.value
-		}
-	}
-
-	/**
-	 * 布局变化后失效轨道缓存并刷新视觉
-	 */
-	function handleLayoutChange() : void {
-		trackRect.value = null
-		if (draggingThumb.value == '') {
-			syncRangeVisual(false)
-		}
-	}
-
-	/**
-	 * 按 thumb 类型更新范围值（重合态：向外展开 / 向内推动）
-	 */
-	function applyDragValue(target : SliderDragTarget, nextValue : number) : void {
-		const current = innerRange.value
-		const start = current.length > 0 ? current[0] : props.min
-		const end = current.length > 1 ? current[1] : props.max
-		const snapped = snapToStep(clampValue(nextValue, props.min, props.max), props.min, props.max, props.step)
-		const anchorCollapsed = dragAnchor.value.collapsed
-		const anchorStartVal = dragAnchor.value.start
-		const anchorEndVal = dragAnchor.value.end
-		const nextRange = resolveRangeDragUpdate(
-			target,
-			snapped,
-			start,
-			end,
-			anchorCollapsed,
-			anchorStartVal,
-			anchorEndVal
-		)
-		if (nextRange == null) {
-			return
-		}
-		innerRange.value = nextRange
-		// #ifdef APP
-		syncRangeVisual(true)
-		// #endif
-		emitChanging()
-	}
-
-	/**
-	 * 根据触点更新拖动中的 thumb
-	 */
-	function updateDragByClientX(clientX : number) : void {
-		if (draggingThumb.value == '') {
-			return
-		}
-		const rect = trackRect.value
-		if (rect == null) {
-			measureTrackRect((measured : SliderTrackRect | null) => {
-				trackRect.value = measured
-				if (measured != null) {
-					updateDragByClientX(clientX)
-				}
-			})
-			return
-		}
-		const ratio = clientXToRatio(clientX, rect, sizeStyle.value.blockSize)
-		const nextValue = ratioToValue(ratio, props.min, props.max, props.step)
-		applyDragValue(draggingThumb.value, nextValue)
-	}
-
-	/**
-	 * 记录触点起点并重置滚动锁定
-	 */
-	function resetTouchAnchor(event : UniTouchEvent) : void {
-		touchAnchorX.value = readTouchClientX(event)
-		touchAnchorY.value = readTouchClientY(event)
-		scrollLocked.value = false
-	}
-
-	/**
-	 * 拖动开始时锁定横向手势，避免 scroll-view 抢滚动
-	 */
-	function lockHorizontalScroll(event : UniTouchEvent) : void {
-		resetTouchAnchor(event)
-		scrollLocked.value = true
-	}
-
-	/**
-	 * 拖动结束清理手势状态
-	 */
-	function resetTouchGesture() : void {
-		scrollLocked.value = false
-		touchAnchorX.value = 0
-		touchAnchorY.value = 0
-		dragAnchor.value = {
-			start: 0,
-			end: 0,
-			collapsed: false
-		}
-	}
-
-	/**
-	 * 开始拖动 thumb
-	 */
-	function handleThumbTouchStart(target : SliderDragTarget, event : UniTouchEvent) : void {
-		if (props.disabled) {
-			return
-		}
-		lockHorizontalScroll(event)
-		draggingThumb.value = target
-		beginDragGesture()
-		measureTrackRect((rect : SliderTrackRect | null) => {
-			trackRect.value = rect
-			const clientX = readTouchClientX(event)
-			updateDragByClientX(clientX)
-		})
-	}
-
-	/**
-	 * 起始 thumb touchstart
-	 */
-	function handleStartThumbTouchStart(event : UniTouchEvent) : void {
-		handleThumbTouchStart('start', event)
-	}
-
-	/**
-	 * 结束 thumb touchstart
-	 */
-	function handleEndThumbTouchStart(event : UniTouchEvent) : void {
-		handleThumbTouchStart('end', event)
-	}
-
-	/**
-	 * 点击轨道：选择更近的 thumb 并跳转
-	 */
-	function handleTrackTouchStart(event : UniTouchEvent) : void {
-		if (props.disabled) {
-			return
-		}
-		resetTouchAnchor(event)
-		measureTrackRect((rect : SliderTrackRect | null) => {
-			trackRect.value = rect
-			if (rect == null) {
-				return
-			}
-			const clientX = readTouchClientX(event)
-			const ratio = clientXToRatio(clientX, rect, sizeStyle.value.blockSize)
-			const startRatio = valueToRatio(startValue.value, props.min, props.max)
-			const endRatio = valueToRatio(endValue.value, props.min, props.max)
-			const target = pickRangeThumbByRatio(ratio, startRatio, endRatio)
-			draggingThumb.value = target as SliderDragTarget
-			beginDragGesture()
-			updateDragByClientX(clientX)
-		})
-	}
-
-	/**
-	 * 拖动过程：横向锁定后阻止 scroll-view 纵向滚动
-	 */
-	function handleTouchMove(event : UniTouchEvent) : void {
-		if (props.disabled || draggingThumb.value == '') {
-			return
-		}
-		if (!scrollLocked.value) {
-			const horizontal = isHorizontalDragGesture(event, touchAnchorX.value, touchAnchorY.value)
-			if (horizontal) {
-				scrollLocked.value = true
-			} else {
-				const dy = Math.abs(readTouchClientY(event) - touchAnchorY.value)
-				if (dy > 10) {
-					draggingThumb.value = ''
-					trackRect.value = null
-					resetTouchGesture()
-					return
-				}
-				return
-			}
-		}
-		stopTouchEventBubble(event)
-		updateDragByClientX(readTouchClientX(event))
-	}
-
-	/**
-	 * 拖动结束
-	 */
-	function handleTouchEnd() : void {
-		if (draggingThumb.value == '') {
-			resetTouchGesture()
-			return
-		}
-		draggingThumb.value = ''
-		trackRect.value = null
-		resetTouchGesture()
-		emitChange()
-	}
-
-	onMounted(() => {
-		syncInnerFromModel()
-		nextTick(() => {
-			syncRangeVisual(false)
-		})
-		windowResizeHandler = bindSliderWindowResize(() => {
-			handleLayoutChange()
-		})
-	})
-
-	onUnmounted(() => {
-		unbindSliderWindowResize(windowResizeHandler)
-		windowResizeHandler = null
-	})
-
-	watch(
-		(): any[] => [props.modelValue, props.min, props.max, props.step],
-		() => {
-			if (draggingThumb.value == '') {
-				syncInnerFromModel()
-				syncRangeVisual(false)
-			}
-		}
+}
+function key(event: UniKeyEvent, target: SliderDragTarget) {
+	if (props.disabled) return
+	const index = target === 'start' ? 0 : 1,
+		old = normalized.value[index]
+	const change =
+		event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+			? -props.step
+			: event.key === 'ArrowRight' || event.key === 'ArrowUp'
+				? props.step
+				: 0
+	if (!change && event.key !== 'Home' && event.key !== 'End') return
+	event.preventDefault?.()
+	cancel()
+	const token = gesture.begin(target)
+	gesture.update(
+		event.key === 'Home'
+			? props.min
+			: event.key === 'End'
+				? props.max
+				: ratioToValue(
+						valueToRatio(old + change, props.min, props.max),
+						props.min,
+						props.max,
+						props.step,
+					),
+		token,
 	)
-
-	watch(
-		(): any[] => [props.activeColor, props.inactiveColor, props.blockColor, props.size, props.blockSize, props.barHeight],
-		() => {
-			syncRangeVisual(false)
-		}
-	)
-
-	watch(
-		(): number => props.layoutSyncTick,
-		() => {
-			if (props.layoutSyncTick > 0) {
-				handleLayoutChange()
-			}
-		}
-	)
-
-	/**
-	 * 手动重算轨道与 thumb 位置（APP 横竖屏 / 父级布局变化后调用）
-	 */
-	function syncLayout() : void {
-		handleLayoutChange()
-	}
-
-	defineExpose({
-		syncLayout: syncLayout
-	})
+	gesture.end()
+	draft.value = null
+}
+watch(() => [props.min, props.max, props.step, props.disabled], cancel)
+watch(
+	() => props.modelValue,
+	() => {
+		if (drag) cancel()
+	},
+	{ deep: true },
+)
+watch(() => [props.layoutSyncTick, props.blockSize, props.size], syncLayout)
+onMounted(syncLayout)
+onResize(() => {
+	cancel()
+	syncLayout()
+})
+onHide(cancel)
+onBeforeUnmount(() => {
+	alive = false
+	layoutVersion++
+	cancel()
+})
+defineExpose({ syncLayout })
 </script>
-
 <template>
 	<view
+		:id="id"
 		class="k-slider-range"
-		:class="[
-			`k-slider-range--${size}`,
-			{
-				'k-slider-range--disabled': disabled
-			}
-		]"
+		:class="{ 'k-slider-range--disabled': disabled }"
+		:style="{ height: `${size.trackHeight}px` }"
+		@touchstart="touchStart($event)"
+		@touchmove="touchMove"
+		@touchend="endDrag"
+		@touchcancel="cancel"
+		@mousedown="mouseStart($event)"
 	>
-		<view class="k-slider-range__body">
-			<view
-				:id="trackId"
-				class="k-slider-range__track"
-				:style="{ height: `${sizeStyle.trackHeight}px` }"
-				@touchstart="handleTrackTouchStart"
-				@touchmove.stop.prevent="handleTouchMove"
-				@touchend="handleTouchEnd"
-				@touchcancel="handleTouchEnd"
-			>
-				<view
-					ref="trackBarRef"
-					class="k-slider-range__bar k-slider-range__bar--inactive"
-					:style="{
-						height: `${sizeStyle.barHeight}px`,
-						top: '50%',
-						transform: 'translateY(-50%)',
-						backgroundColor: inactiveColor
-					}"
-				/>
-				<view
-					ref="activeBarRef"
-					class="k-slider-range__bar k-slider-range__bar--active"
-					:style="activeBarStyle"
-				/>
-				<!-- #ifdef APP -->
-				<view
-					ref="startThumbRef"
-					class="k-slider-range__thumb"
-					:style="startThumbStyle"
-					@touchstart.stop="handleStartThumbTouchStart"
-					@touchmove.stop.prevent="handleTouchMove"
-					@touchend.stop="handleTouchEnd"
-					@touchcancel.stop="handleTouchEnd"
-				>
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--3" />
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--2" />
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--1" />
-					<view class="k-slider-range__thumb-face" />
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--0" />
-				</view>
-				<view
-					ref="endThumbRef"
-					class="k-slider-range__thumb k-slider-range__thumb--end"
-					:style="endThumbStyle"
-					@touchstart.stop="handleEndThumbTouchStart"
-					@touchmove.stop.prevent="handleTouchMove"
-					@touchend.stop="handleTouchEnd"
-					@touchcancel.stop="handleTouchEnd"
-				>
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--3" />
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--2" />
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--1" />
-					<view class="k-slider-range__thumb-face" />
-					<view class="k-slider-range__thumb-ring k-slider-range__thumb-ring--0" />
-				</view>
-				<!-- #endif -->
-				<!-- #ifndef APP -->
-				<view
-					ref="startThumbRef"
-					class="k-slider-range__thumb k-slider-range__thumb--web"
-					:style="startThumbStyle"
-					@touchstart.stop="handleStartThumbTouchStart"
-					@touchmove.stop.prevent="handleTouchMove"
-					@touchend.stop="handleTouchEnd"
-					@touchcancel.stop="handleTouchEnd"
-				/>
-				<view
-					ref="endThumbRef"
-					class="k-slider-range__thumb k-slider-range__thumb--web k-slider-range__thumb--end"
-					:style="endThumbStyle"
-					@touchstart.stop="handleEndThumbTouchStart"
-					@touchmove.stop.prevent="handleTouchMove"
-					@touchend.stop="handleTouchEnd"
-					@touchcancel.stop="handleTouchEnd"
-				/>
-				<!-- #endif -->
-			</view>
-		</view>
+		<view
+			class="k-slider-range-bar"
+			:style="{
+				height: `${size.barHeight}px`,
+				left: `${size.blockSize / 2}px`,
+				right: `${size.blockSize / 2}px`,
+				backgroundColor: inactiveColor,
+			}"
+		/>
+		<view class="k-slider-range-bar" :style="barStyle" />
+		<button
+			v-if="!single"
+			class="k-slider-range-thumb"
+			:style="thumbStyle(start)"
+			:disabled="disabled"
+			:aria-label="`${label}起点`"
+			role="slider"
+			:aria-valuemin="min"
+			:aria-valuemax="max"
+			:aria-valuenow="pair[0]"
+			@touchstart.stop="touchStart($event, 'start')"
+			@mousedown.stop="mouseStart($event, 'start')"
+			@keydown="key($event, 'start')"
+		/>
+		<button
+			class="k-slider-range-thumb"
+			:style="thumbStyle(end)"
+			:disabled="disabled"
+			:aria-label="single ? label : `${label}终点`"
+			role="slider"
+			:aria-valuemin="min"
+			:aria-valuemax="max"
+			:aria-valuenow="pair[1]"
+			@touchstart.stop="touchStart($event, 'end')"
+			@mousedown.stop="mouseStart($event, 'end')"
+			@keydown="key($event, 'end')"
+		/>
 	</view>
 </template>
-
-<style lang="scss">
-	@import './slider-thumb.scss';
-
-	.k-slider-range {
-		width: 100%;
-		min-height: var(--k-slider-track-height, 28px);
-		overflow: visible;
-
-		&--disabled {
-			opacity: 0.55;
-		}
-
-		&__body {
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			width: 100%;
-			overflow: visible;
-		}
-
-		&__track {
-			position: relative;
-			flex: 1;
-			display: flex;
-			flex-direction: row;
-			align-items: center;
-			overflow: visible;
-		}
-
-		&__bar {
-			position: absolute;
-			left: 0;
-			top: 50%;
-			height: var(--k-slider-bar-height, 2px);
-			max-height: var(--k-slider-bar-height, 2px);
-			min-height: 0;
-			border-radius: 100px;
-			overflow: hidden;
-
-			&--inactive {
-				width: 100%;
-			}
-		}
-	}
+<style>
+.k-slider-range {
+	width: 100%;
+	position: relative;
+	justify-content: center;
+}
+.k-slider-range--disabled {
+	opacity: 0.38;
+}
+.k-slider-range-bar {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	border-radius: 100px;
+}
+.k-slider-range-thumb {
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	margin: 0;
+	padding: 0;
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 100px;
+	box-sizing: border-box;
+}
+/* #ifdef WEB */
+.k-slider-range {
+	touch-action: pan-y;
+	user-select: none;
+}
+/* #endif */
+/* #ifndef APP */
+.k-slider-range-thumb::after {
+	display: none;
+	border: 0;
+}
+.k-slider-range-thumb:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+/* #endif */
 </style>

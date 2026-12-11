@@ -1,112 +1,53 @@
-# CellGroup 单元格组
+# k-cell-group 单元格分组
 
-单元格组为 Cell 单元格提供上下文，用于将多个单元格组合在一起。
+提供分组标题、卡片边框与相邻 Cell 分割线管理。
 
 ## 基础用法
 
-`CellGroup` 为 `Cell` 提供上下文，可以控制边框显示和分组标题。
-
 ```vue
 <template>
-  <k-cell-group>
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
+  <k-cell-group title="通用设置" inset>
+    <k-cell title="版本" value="1.0.0" />
+    <k-cell title="关于我们" is-link />
   </k-cell-group>
+  <k-cell-group :border="false"><k-cell title="无外边框分组" /></k-cell-group>
 </template>
 ```
 
-## 分组标题
+## 使用说明
 
-通过 `title` 属性可以指定分组标题。
-
-```vue
-<template>
-  <k-cell-group title="分组1">
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
-  
-  <k-cell-group title="分组2">
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
-</template>
-```
-
-## 卡片风格
-
-通过 `inset` 属性，可以将单元格转换为圆角卡片风格。
-
-```vue
-<template>
-  <k-cell-group title="卡片分组" inset>
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
-</template>
-```
-
-## 边框控制
-
-通过 `border` 属性可以控制是否显示外边框。
-
-```vue
-<template>
-  <k-cell-group title="无边框分组" :border="false">
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
-</template>
-```
-
-## 自定义标题
-
-通过 `title` 插槽可以自定义分组标题。
-
-```vue
-<template>
-  <k-cell-group>
-    <template #title>
-      <text style="color: #1989fa; font-weight: bold;">自定义标题</text>
-    </template>
-    <k-cell title="单元格" value="内容" />
-    <k-cell title="单元格" value="内容" />
-  </k-cell-group>
-</template>
-```
+title 插槽优先于兼容的 group-title；两者均未提供时显示 title 文本。嵌套组各自管理 Cell，动态删除末项后分割线会更新。
 
 ## API
 
 ### Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| title | 分组标题 | _string_ | - |
-| inset | 是否展示为圆角卡片风格 | _boolean_ | `false` |
-| border | 是否显示外边框 | _boolean_ | `true` |
-| custom-class | 自定义类名 | _string_ | - |
+| 属性        | 类型      | 默认值  | 说明                                       |
+| ----------- | --------- | ------- | ------------------------------------------ |
+| title       | `string`  | `''`    | 标题文本                                   |
+| inset       | `boolean` | `false` | 两侧留白并显示卡片圆角                     |
+| border      | `boolean` | `true`  | 显示外边框，同时作为组内 Cell 底线默认策略 |
+| customStyle | `string`  | `''`    | 根节点附加样式                             |
+| customClass | `string`  | `''`    | 根节点附加类名                             |
+
+### Events
+
+无组件自定义事件。
 
 ### Slots
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 默认插槽，用于放置 Cell 组件 |
-| title | 自定义分组标题 |
+| 名称        | 说明                           |
+| ----------- | ------------------------------ |
+| title       | 自定义分组标题                 |
+| group-title | 兼容的标题插槽，优先使用 title |
+| default     | Cell 或其他行内容              |
 
-## 主题定制
+## 主题与平台
 
-### 样式变量
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-组件提供了下列 CSS 变量，可用于自定义样式，使用方法请参考 [ConfigProvider 组件](#/config)。
+## 完整示例
 
-| 名称 | 默认值 | 描述 |
-| --- | --- | --- |
-| --k-cell-group-background | _#fff_ | 单元格组背景色 |
-| --k-cell-group-title-color | _#969799_ | 单元格组标题颜色 |
-| --k-cell-group-title-padding | _16px 16px 8px_ | 单元格组标题内边距 |
-| --k-cell-group-title-font-size | _14px_ | 单元格组标题字体大小 |
-| --k-cell-group-title-line-height | _16px_ | 单元格组标题行高 |
-| --k-cell-group-inset-padding | _0 16px_ | 单元格组圆角卡片模式内边距 |
-| --k-cell-group-inset-radius | _8px_ | 单元格组圆角卡片模式圆角大小 |
-| --k-cell-group-inset-title-padding | _16px 16px 8px 32px_ | 单元格组圆角卡片模式标题内边距 |
+[正式cell演示](../../../../pages-demo/cell/cell.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
+
+包含：基础用法、底部边线、单元格大小、展示图标/箭头、自定义图标、页面跳转、分组标题、卡片风格、自定义插槽、点击事件。

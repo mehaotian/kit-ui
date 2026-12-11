@@ -1,50 +1,80 @@
 # k-pull-refresh 下拉刷新
 
-> **一期状态：暂不交付。** scroll-view 自定义 refresher 在 WEB / 小程序 / APP 的状态同步尚未稳定，组件骨架保留，二期专项修复后再启用。  
-> 一期列表请在 `pages/list/list.uvue` 演示页验收（loading / 空态 / 分页 load-more）。
+封装原生 scroll-view 刷新状态与触底通知，业务请求由应用处理。当前仍为实验能力，原生刷新一致性待集中验收。
 
-基于 `scroll-view` 的下拉刷新容器（实验性），默认自定义 `k-ring-spinner` 头。
-
-## 一期替代方案
+## 基础用法
 
 ```vue
-<k-list
-  :loading="loading"
-  :empty="empty"
-  :finished="finished"
-  :loading-more="loadingMore"
-  @load-more="onLoadMore"
->
-  <k-cell v-for="item in list" :key="item.id" ... />
-</k-list>
+<script setup lang="ts">
+import { ref } from 'vue'
+const loading = ref(false)
+const refresh = async () => {
+  try {
+    /* 请求并替换列表数据 */
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+<template>
+  <view style="height: 400px">
+    <k-pull-refresh v-model:loading="loading" @refresh="refresh">
+      <k-cell title="列表内容" />
+    </k-pull-refresh>
+  </view>
+</template>
 ```
 
-完整演示见 `pages/list/list.uvue` 分页与 load-more 区块。
+## 使用说明
 
-## 二期 API（预留，勿用于生产）
+给刷新区域提供明确高度或可用 flex 高度。原生刷新开始先更新 loading=true，再发 refresh；请求完成设置 loading=false，或通过 ref.finishRefresh() 结束。重复 finish 不重复触发完成态；外部初始 loading=true 可以显示刷新中，但不伪造 refresh 请求。
 
-| 属性 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| loading | 刷新中（支持 v-model） | `boolean` | `false` |
-| disabled | 禁用下拉 | `boolean` | `false` |
-| threshold | 下拉阈值 px | `string` | `'45'` |
-| lowerThreshold | 触底阈值 px | `string` | `'50'` |
-| pullingText | 下拉中文案 | `string` | `'下拉刷新'` |
-| loosingText | 释放文案 | `string` | `'释放刷新'` |
-| loadingText | 刷新中文案 | `string` | `'刷新中...'` |
-| completeText | 刷新完成文案 | `string` | `'刷新成功'` |
-| completeDuration | 完成文案展示时长 ms | `string` | `'600'` |
+completeText 为空或 completeDuration=0 时直接收起，否则短暂显示完成提示。页面隐藏清除完成提示计时，业务刷新状态仍由应用管理。disabled 阻止新手势，不取消应用中的请求。自定义 refresher 只提供内容，组件保留 scroll-view 的直属原生 refresher 节点。
 
-## Events
+这是源码迁移与 Web 检查阶段，历史 App/小程序 refresher-triggered 同步、完成态闪烁等问题尚未关闭；不以本轮 Web 编译代表原生刷新已验收。
 
-| 事件 | 说明 |
-| --- | --- |
-| update:loading | v-model 同步 |
-| refresh | 下拉触发刷新 |
-| scrolltolower | 滚动触底 |
+## API
 
-## 已知问题（二期修复）
+### Props
 
-- refresher-triggered 与 v-model 在三端同步不稳定
-- 完成态可能循环闪烁
-- 自定义 refresher slot 需作为 scroll-view 直接子节点
+| 属性             | 类型               | 默认值        | 说明                                  |
+| ---------------- | ------------------ | ------------- | ------------------------------------- |
+| loading          | `boolean`          | `false`       | 刷新状态，使用 v-model:loading        |
+| disabled         | `boolean`          | `false`       | 禁用用户交互                          |
+| threshold        | `string \| number` | `45`          | 触发距离 px；数字或数字字符串，最小 1 |
+| lowerThreshold   | `string \| number` | `50`          | 触底距离 px；数字或数字字符串         |
+| pullingText      | `string`           | `'下拉刷新'`  | 下拉过程提示                          |
+| loosingText      | `string`           | `'释放刷新'`  | 达到触发阈值后的文案                  |
+| loadingText      | `string`           | `'刷新中...'` | 加载中提示                            |
+| completeText     | `string`           | `'刷新成功'`  | 刷新完成提示；空字符串不显示          |
+| completeDuration | `string \| number` | `600`         | 完成提示毫秒数，0 直接收起            |
+| customStyle      | `string`           | `''`          | scroll-view 根样式                    |
+
+### Events
+
+| 事件           | 参数（按顺序）   | 说明                           |
+| -------------- | ---------------- | ------------------------------ |
+| update:loading | `value: boolean` | 刷新状态更新请求               |
+| refresh        | 无               | 原生刷新开始；应用发请求       |
+| scrolltolower  | 无               | 原生滚动触底，应用决定是否加载 |
+
+### Slots
+
+| 名称      | 说明                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
+| default   | 滚动内容                                                                                 |
+| refresher | 自定义刷新头，参数 { status, distance }；status 为 idle/pulling/loosing/loading/complete |
+
+### 实例方法
+
+| 方法            | 返回值 | 说明                             |
+| --------------- | ------ | -------------------------------- |
+| finishRefresh() | void   | 结束当前刷新并请求 loading=false |
+
+## 主题与平台
+
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
+
+## 完整示例
+
+[正式pull-refresh演示](../../../../pages-demo/pull-refresh/pull-refresh.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。

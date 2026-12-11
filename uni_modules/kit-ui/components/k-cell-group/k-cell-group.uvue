@@ -1,140 +1,85 @@
+<script setup lang="ts">
+import { computed, provide, useSlots } from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import { createCellBorders } from '../k-cell/model.ts'
+type CellGroupProps = {
+	title?: string
+	inset?: boolean
+	border?: boolean
+	customStyle?: string
+	customClass?: string
+}
+const props = withDefaults(defineProps<CellGroupProps>(), {
+	title: '',
+	inset: false,
+	border: true,
+	customStyle: '',
+	customClass: '',
+})
+const slots = useSlots()
+const theme = useKitTheme()
+const borders = createCellBorders()
+provide(
+	'k-cell-group',
+	computed(() => ({ border: props.border, inset: props.inset })),
+)
+provide('k-collapse-register-child', borders.register)
+provide('k-cell-unregister-child', borders.unregister)
+const style = computed(() => ({
+	...theme.style.value,
+	backgroundColor: theme.tokens.value.bgColor,
+	borderColor: theme.tokens.value.borderColorLight,
+}))
+</script>
 <template>
-	<view :class="groupClass" :style="groupStyle">
-		<!-- 分组标题 -->
-
-		<slot name="group-title">
-			<view v-if="props.title != ''" class="k-cell-group__title">
-				<text class="k-cell-group__title-text">{{ props.title }}</text>
-			</view>
-		</slot>
-
-		<!-- 单元格容器 -->
-		<view class="k-cell-group__wrapper">
-			<slot></slot>
-		</view>
+	<view
+		class="k-cell-group"
+		:class="[
+			customClass,
+			{ 'k-cell-group--inset': inset, 'k-cell-group--border': border },
+			`k-cell-group--${theme.mode.value}`,
+		]"
+		:style="[style, customStyle]"
+	>
+		<slot name="title"
+			><slot name="group-title"
+				><text
+					v-if="title"
+					class="k-cell-group__title"
+					:style="{ color: theme.tokens.value.textColorSecondary }"
+					>{{ title }}</text
+				></slot
+			></slot
+		>
+		<slot />
 	</view>
 </template>
-
-<script setup lang="uts">
-	import { createCellBorderRegistry, wrapCellBorderRegister } from '../k-cell/cell-border.uts'
-	import { ItemChildType } from '../k-cell/item.type.uts'
-	import { buildThemeStyle } from '../../utils/theme.uts'
-	// 组件属性类型定义
-	type KCellGroupProps = {
-		// 分组标题
-		title ?: string
-		// 是否为圆角卡片模式
-		inset ?: boolean
-		// 是否显示边框
-		border ?: boolean
-		// 自定义类名
-		customClass ?: string
-	}
-
-	defineOptions({
-		name: "KCellGroup"
-	})
-
-	// 定义 props
-	const props = withDefaults(defineProps<KCellGroupProps>(), {
-		title: '',
-		inset: false,
-		customClass: ''
-	})
-
-	// 主题注入
-	const themeConfig = inject('kit-theme', {})
-
-	// 向子组件提供配置
-	const cellGroupConfig = {
-		border: props.border,
-		inset: props.inset
-	}
-
-	provide('k-cell-group', cellGroupConfig)
-
-	const cellBorderRegistry = createCellBorderRegistry()
-
-	provide('k-collapse-register-child', wrapCellBorderRegister(cellBorderRegistry))
-	provide('k-cell-unregister-child', (child : ItemChildType) => {
-		cellBorderRegistry.unregister(child)
-	})
-
-	// 计算分组容器类名
-	const groupClass = computed(() : string[] => {
-		const classes = ['k-cell-group']
-
-		// inset 圆角卡片模式
-		if (props.inset) {
-			classes.push('k-cell-group--inset')
-		}
-
-		if (props.border != null) {
-			const border = props.border as boolean
-			if (border) {
-				classes.push('k-cell-group--border')
-			}
-		}
-
-		// 自定义类名
-		if (props.customClass != '') {
-			classes.push(props.customClass)
-		}
-		return classes
-	})
-
-	// 计算分组容器样式
-	const groupStyle = computed(() : string => {
-		return buildThemeStyle(themeConfig)
-	})
-</script>
-
 <style lang="scss">
-	.k-cell-group {
-		background-color: var(--k-cell-background-color, #ffffff);
+@use '../../theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'k-cell-group',
+	(
+		'background-color': 'bg-color',
+	)
+);
+.k-cell-group {
+	width: 100%;
+	flex-direction: column;
+}
+.k-cell-group--inset {
+	margin: 0 0 16px;
+	width: auto;
+	overflow: hidden;
+	border-radius: 12px;
+}
+.k-cell-group--border {
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--k-border-color);
+}
+.k-cell-group__title {
+	padding: 12px 16px 8px;
 
-		// 分组标题样式
-		&__title {
-			padding: 16px 16px 8px 16px;
-			display: flex;
-
-			&-text {
-				font-size: 14px;
-				color: var(--k-cell-label-color, #969799);
-				line-height: 20px;
-			}
-		}
-
-		// 单元格容器
-		&__wrapper {
-			position: relative;
-
-			// 最后一个单元格不显示边框
-			// .k-cell:last-child.k-cell--border::after {
-			// 	display: none;
-			// }
-		}
-
-		// inset 圆角卡片模式
-		&--inset {
-			margin: 0 16px;
-			border-radius: 8px;
-			overflow: hidden;
-			box-shadow: 0 0 5px 1px rgba(0, 0, 0, 0.05);
-
-			.k-cell-group__title {
-				padding-left: 0;
-				padding-right: 0;
-				margin-left: 20rpx;
-			}
-
-			&.k-cell-group--border {
-				border: 1px #ebedf0 solid;
-			}
-		}
-
-		// &--border {
-		// 	border: 1px #ebedf0 solid;
-		// }
-	}
+	font-size: 13px;
+}
 </style>

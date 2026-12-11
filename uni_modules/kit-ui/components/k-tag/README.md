@@ -1,199 +1,68 @@
-# k-tag 标签组件
+# k-tag 标签
 
-用于标记和选择的标签组件，支持多种样式、尺寸和交互功能。
+展示短文本与语义状态，支持图标和由应用处理的关闭操作。
 
 ## 基础用法
 
 ```vue
-<template>
-  <k-tag text="默认标签" />
-  <k-tag text="主要标签" type="primary" />
-  <k-tag text="成功标签" type="success" />
-</template>
-```
-
-## 组件属性
-
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| text | String | '' | 标签文本内容 |
-| type | String | 'default' | 标签类型，可选值：default/primary/success/warning/error/info |
-| size | String | 'medium' | 标签大小，可选值：small/medium/large 或具体数值（如 '16', '18px'） |
-| shape | String | 'square' | 标签形状，可选值：square/round/circle |
-| variant | String | 'filled' | 标签变体，可选值：filled/outlined/text/gradient |
-| color | String | '' | 自定义文字颜色 |
-| backgroundColor | String | '' | 自定义背景颜色 |
-| borderColor | String | '' | 自定义边框颜色 |
-| closable | Boolean | false | 是否可关闭 |
-| disabled | Boolean | false | 是否禁用 |
-| icon | String | '' | 图标名称 |
-| iconPosition | String | 'left' | 图标位置，可选值：left/right |
-| customStyle | String | '' | 自定义样式 |
-| customClass | String | '' | 自定义类名 |
-
-## 组件事件
-
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击标签时触发 | event: Event |
-| close | 点击关闭按钮时触发 | event: Event |
-
-## 插槽
-
-| 插槽名 | 说明 |
-| --- | --- |
-| default | 自定义标签内容 |
-
-## 使用示例
-
-### 不同类型
-
-```vue
-<template>
-  <k-tag text="默认" type="default" />
-  <k-tag text="主要" type="primary" />
-  <k-tag text="成功" type="success" />
-  <k-tag text="警告" type="warning" />
-  <k-tag text="错误" type="error" />
-  <k-tag text="信息" type="info" />
-</template>
-```
-
-### 不同尺寸
-
-```vue
-<template>
-  <k-tag text="小标签" size="small" />
-  <k-tag text="中标签" size="medium" />
-  <k-tag text="大标签" size="large" />
-  <!-- 自定义尺寸 -->
-  <k-tag text="16px" size="16" />
-  <k-tag text="20px" size="20" />
-</template>
-```
-
-### 不同形状
-
-```vue
-<template>
-  <k-tag text="方形" shape="square" />
-  <k-tag text="圆角" shape="round" />
-  <k-tag text="99" shape="circle" />
-</template>
-```
-
-### 不同变体
-
-```vue
-<template>
-  <k-tag text="填充" variant="filled" type="primary" />
-  <k-tag text="描边" variant="outlined" type="primary" />
-  <k-tag text="文本" variant="text" type="primary" />
-  <k-tag text="渐变" variant="gradient" type="primary" />
-</template>
-```
-
-### 渐变背景
-
-```vue
-<template>
-  <k-tag text="默认渐变" type="default" variant="gradient" />
-  <k-tag text="主要渐变" type="primary" variant="gradient" />
-  <k-tag text="成功渐变" type="success" variant="gradient" />
-  <k-tag text="警告渐变" type="warning" variant="gradient" />
-  <k-tag text="错误渐变" type="error" variant="gradient" />
-  <k-tag text="信息渐变" type="info" variant="gradient" />
-</template>
-```
-
-### 带图标
-
-```vue
-<template>
-  <k-tag text="左图标" icon="star" icon-position="left" />
-  <k-tag text="右图标" icon="arrow-right" icon-position="right" />
-</template>
-```
-
-### 可关闭
-
-```vue
-<template>
-  <k-tag 
-    text="可关闭标签" 
-    closable 
-    @close="handleClose"
-  />
-</template>
-
-<script setup>
-const handleClose = (event) => {
-  console.log('标签被关闭', event)
-}
+<script setup lang="ts">
+import { ref } from 'vue'
+const visible = ref(true)
 </script>
-```
-
-### 自定义颜色
-
-```vue
 <template>
-  <k-tag text="自定义文字" color="#FF6B6B" />
-  <k-tag text="自定义背景" background-color="#FFE66D" color="#333" />
-  <k-tag text="自定义边框" variant="outlined" border-color="#4ECDC4" color="#4ECDC4" />
+  <k-tag text="默认" />
+  <k-tag text="已完成" type="success" />
+  <k-tag text="处理中" type="primary" variant="outlined" icon="time-line" />
+  <k-tag v-if="visible" text="可移除" closable @close="visible = false" />
 </template>
 ```
 
-### 插槽用法
+## 使用说明
 
-```vue
-<template>
-  <k-tag type="primary">
-    <text>自定义内容</text>
-  </k-tag>
-</template>
-```
+default 插槽优先于 text。close 只通知应用，不自动销毁组件，也不冒泡成标签 click。disabled 阻止两种事件。click 是指针通知，选择/提交交互使用 Button、Radio 等对应组件。自定义背景时同时提供合适的前景对比度。
 
-### 主题注入
+filled 使用柔和浅底，outlined/text 使用同一柔和语义前景；由当前主题的语义色、正文色和表面色计算，不另建固定调色板。solid/gradient 保留强调用途。关闭按钮为同色透明点击区，居中显示 ×，不另套边框；支持键盘激活并阻止向标签冒泡。
 
-通过 `k-config` 组件可以注入自定义主题：
+## API
 
-```vue
-<template>
-  <k-config :theme="customTheme">
-    <k-tag text="主题标签" type="primary" />
-  </k-config>
-</template>
+### Props
 
-<script setup>
-const customTheme = {
-  colorPrimary: '#FF8C00',
-  colorSuccess: '#32CD32',
-  colorWarning: '#FFD700',
-  colorError: '#FF6347',
-  colorInfo: '#1E90FF'
-}
-</script>
-```
+| 属性            | 类型      | 默认值      | 说明                                                            |
+| --------------- | --------- | ----------- | --------------------------------------------------------------- |
+| text            | `string`  | `''`        | 显示文案                                                        |
+| type            | `string`  | `'default'` | default / primary / success / warning / error / danger / info   |
+| size            | `string`  | `'medium'`  | small / medium / large（高 24/32/40px）或合法长度字号，如 18rpx |
+| shape           | `string`  | `'square'`  | square / round / circle                                         |
+| variant         | `string`  | `'filled'`  | filled（原浅色底）/ solid（实色底）/ outlined / text / gradient |
+| color           | `string`  | `''`        | 自定义前景色；空时使用主题                                      |
+| backgroundColor | `string`  | `''`        | 背景色；空时使用主题                                            |
+| borderColor     | `string`  | `''`        | 边框色；空时使用主题                                            |
+| closable        | `boolean` | `false`     | 显示关闭按钮                                                    |
+| disabled        | `boolean` | `false`     | 禁用用户交互                                                    |
+| icon            | `string`  | `''`        | 图标名称                                                        |
+| iconPosition    | `string`  | `'left'`    | left / right                                                    |
+| customStyle     | `string`  | `''`        | 根节点附加样式                                                  |
+| customClass     | `string`  | `''`        | 根节点附加类名                                                  |
 
-#### 支持的主题变量
+### Events
 
-| 变量名 | 说明 | 默认值 |
-| --- | --- | --- |
-| colorPrimary | 主要颜色 | #007AFF |
-| colorSuccess | 成功颜色 | #34C759 |
-| colorWarning | 警告颜色 | #FF9500 |
-| colorError | 错误颜色 | #FF3B30 |
-| colorInfo | 信息颜色 | #5AC8FA |
+| 事件  | 参数（按顺序）           | 说明                         |
+| ----- | ------------------------ | ---------------------------- |
+| click | `event: UniPointerEvent` | 启用状态点击标签内容         |
+| close | `event: UniPointerEvent` | 点击关闭按钮；由父级移除标签 |
 
-## 注意事项
+### Slots
 
-1. 组件基于 uni-app x 开发，支持跨平台使用
-2. 使用 UTS 语言编写，类型安全且性能优异
-3. 支持 easycom 规范，无需手动导入即可使用
-4. 自定义尺寸支持数值和带单位的字符串（如 '16', '18px'）
-5. 圆形标签（circle）建议使用较短的文本或数字
-6. 禁用状态下点击和关闭事件不会触发
-7. 支持通过 `k-config` 组件进行主题注入，实现统一的视觉风格
-8. 所有颜色属性都支持 CSS 颜色值格式
-9. 组件内部使用 CSS 变量实现主题切换，确保良好的性能表现
-10. 建议在列表场景中合理使用，避免过多标签影响页面性能
+| 名称    | 说明      |
+| ------- | --------- |
+| default | 替换 text |
+
+## 主题与平台
+
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
+
+## 完整示例
+
+[正式tag演示](../../../../pages-demo/tag/tag.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
+
+包含：基础用法、不同尺寸、自定义尺寸、不同形状、不同变体、渐变背景、带图标、可关闭、自定义颜色、禁用状态、插槽用法、主题注入、点击事件。

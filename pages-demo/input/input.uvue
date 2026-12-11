@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-input 输入框</text>
-				<text class="page-desc">用于接收用户输入内容，支持清除、密码切换与错误态</text>
+				<text class="page-desc"
+					>用于接收用户输入内容，支持清除、密码切换与错误态</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -16,7 +31,9 @@
 				</view>
 				<view class="demo-content demo-column">
 					<k-input v-model="basicValue" placeholder="请输入内容" />
-					<text class="demo-tip">当前值：{{ basicValue == '' ? '空' : basicValue }}</text>
+					<text class="demo-tip"
+						>当前值：{{ basicValue == '' ? '空' : basicValue }}</text
+					>
 				</view>
 			</view>
 
@@ -27,9 +44,21 @@
 					<text class="page-desc">small / medium / large</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-input v-model="sizeValue" size="small" placeholder="小尺寸输入框" />
-					<k-input v-model="sizeValue" size="medium" placeholder="中等尺寸输入框" />
-					<k-input v-model="sizeValue" size="large" placeholder="大尺寸输入框" />
+					<k-input
+						v-model="sizeValue"
+						size="small"
+						placeholder="小尺寸输入框"
+					/>
+					<k-input
+						v-model="sizeValue"
+						size="medium"
+						placeholder="中等尺寸输入框"
+					/>
+					<k-input
+						v-model="sizeValue"
+						size="large"
+						placeholder="大尺寸输入框"
+					/>
 				</view>
 			</view>
 
@@ -41,10 +70,19 @@
 				</view>
 				<view class="demo-content demo-column">
 					<k-input v-model="textValue" type="text" placeholder="文本输入" />
-					<k-input v-model="passwordValue" type="password" placeholder="密码输入" show-password />
+					<k-input
+						v-model="passwordValue"
+						type="password"
+						placeholder="密码输入"
+						show-password
+					/>
 					<k-input v-model="numberValue" type="number" placeholder="数字输入" />
 					<k-input v-model="telValue" type="tel" placeholder="电话号码" />
-					<k-input v-model="digitValue" type="digit" placeholder="带小数点数字" />
+					<k-input
+						v-model="digitValue"
+						type="digit"
+						placeholder="带小数点数字"
+					/>
 				</view>
 			</view>
 
@@ -52,11 +90,22 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">清除功能</text>
-					<text class="page-desc">clearable 聚焦时显示；clear-trigger="always" 始终显示</text>
+					<text class="page-desc"
+						>clearable 聚焦时显示；clear-trigger="always" 始终显示</text
+					>
 				</view>
 				<view class="demo-content demo-column">
-					<k-input v-model="clearableValue" placeholder="聚焦后显示清除按钮" clearable />
-					<k-input v-model="clearAlwaysValue" placeholder="始终显示清除按钮" clearable clear-trigger="always" />
+					<k-input
+						v-model="clearableValue"
+						placeholder="聚焦后显示清除按钮"
+						clearable
+					/>
+					<k-input
+						v-model="clearAlwaysValue"
+						placeholder="始终显示清除按钮"
+						clearable
+						clear-trigger="always"
+					/>
 				</view>
 			</view>
 
@@ -67,8 +116,16 @@
 					<text class="page-desc">prefix-icon / suffix-icon / 插槽自定义</text>
 				</view>
 				<view class="demo-content demo-column">
-					<k-input v-model="prefixValue" placeholder="带前缀图标" prefix-icon="search-line" />
-					<k-input v-model="suffixValue" placeholder="带后缀图标" suffix-icon="mail-line" />
+					<k-input
+						v-model="prefixValue"
+						placeholder="带前缀图标"
+						prefix-icon="search-line"
+					/>
+					<k-input
+						v-model="suffixValue"
+						placeholder="带后缀图标"
+						suffix-icon="mail-line"
+					/>
 					<k-input v-model="slotValue" placeholder="域名">
 						<template #prefix>
 							<text class="slot-text">https://</text>
@@ -84,7 +141,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">状态用法</text>
-					<text class="page-desc">disabled / readonly / error / borderless / round</text>
+					<text class="page-desc"
+						>disabled / readonly / error / borderless / round</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<k-input v-model="disabledValue" placeholder="禁用状态" disabled />
@@ -93,10 +152,23 @@
 						v-model="errorValue"
 						placeholder="至少 6 个字符"
 						:error="errorValue.length > 0 && errorValue.length < 6"
-						:error-message="errorValue.length > 0 && errorValue.length < 6 ? '内容长度不能少于 6 个字符' : ''"
+						:error-message="
+							errorValue.length > 0 && errorValue.length < 6
+								? '内容长度不能少于 6 个字符'
+								: ''
+						"
 					/>
-					<k-input v-model="borderlessValue" placeholder="无边框输入框" :border="false" />
-					<k-input v-model="roundValue" placeholder="圆角输入框" round clearable />
+					<k-input
+						v-model="borderlessValue"
+						placeholder="无边框输入框"
+						:border="false"
+					/>
+					<k-input
+						v-model="roundValue"
+						placeholder="圆角输入框"
+						round
+						clearable
+					/>
 				</view>
 			</view>
 
@@ -104,7 +176,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">边界用法</text>
-					<text class="page-desc">maxlength / show-word-limit / confirm-type</text>
+					<text class="page-desc"
+						>maxlength / show-word-limit / confirm-type</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<k-input
@@ -128,7 +202,9 @@
 			<view class="section">
 				<view class="section-title">
 					<text class="title-text">事件处理</text>
-					<text class="page-desc">input / change / focus / blur / clear / confirm</text>
+					<text class="page-desc"
+						>input / change / focus / blur / clear / confirm</text
+					>
 				</view>
 				<view class="demo-content demo-column">
 					<k-input
@@ -146,90 +222,92 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	const basicValue = ref<string>('')
-	const sizeValue = ref<string>('')
-	const textValue = ref<string>('')
-	const passwordValue = ref<string>('')
-	const numberValue = ref<string>('')
-	const telValue = ref<string>('')
-	const digitValue = ref<string>('')
-	const clearableValue = ref<string>('')
-	const clearAlwaysValue = ref<string>('始终可清除')
-	const prefixValue = ref<string>('')
-	const suffixValue = ref<string>('')
-	const slotValue = ref<string>('')
-	const disabledValue = ref<string>('禁用内容')
-	const readonlyValue = ref<string>('只读内容')
-	const errorValue = ref<string>('')
-	const borderlessValue = ref<string>('')
-	const roundValue = ref<string>('')
-	const maxlengthValue = ref<string>('')
-	const searchValue = ref<string>('')
-	const eventValue = ref<string>('')
-	const eventLog = ref<string>('暂无事件')
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const basicValue = ref<string>('')
+const sizeValue = ref<string>('')
+const textValue = ref<string>('')
+const passwordValue = ref<string>('')
+const numberValue = ref<string>('')
+const telValue = ref<string>('')
+const digitValue = ref<string>('')
+const clearableValue = ref<string>('')
+const clearAlwaysValue = ref<string>('始终可清除')
+const prefixValue = ref<string>('')
+const suffixValue = ref<string>('')
+const slotValue = ref<string>('')
+const disabledValue = ref<string>('禁用内容')
+const readonlyValue = ref<string>('只读内容')
+const errorValue = ref<string>('')
+const borderlessValue = ref<string>('')
+const roundValue = ref<string>('')
+const maxlengthValue = ref<string>('')
+const searchValue = ref<string>('')
+const eventValue = ref<string>('')
+const eventLog = ref<string>('暂无事件')
 
-	/**
-	 * 记录 input 事件
-	 */
-	const handleInput = (value: string) => {
-		eventLog.value = `input: ${value}`
-	}
+/**
+ * 记录 input 事件
+ */
+const handleInput = (value: string) => {
+	eventLog.value = `input: ${value}`
+}
 
-	/**
-	 * 记录 change 事件
-	 */
-	const handleChange = (value: string) => {
-		eventLog.value = `change: ${value}`
-	}
+/**
+ * 记录 change 事件
+ */
+const handleChange = (value: string) => {
+	eventLog.value = `change: ${value}`
+}
 
-	/**
-	 * 记录 focus 事件
-	 */
-	const handleFocus = (value: string) => {
-		eventLog.value = `focus: ${value}`
-	}
+/**
+ * 记录 focus 事件
+ */
+const handleFocus = (value: string) => {
+	eventLog.value = `focus: ${value}`
+}
 
-	/**
-	 * 记录 blur 事件
-	 */
-	const handleBlur = (value: string) => {
-		eventLog.value = `blur: ${value}`
-	}
+/**
+ * 记录 blur 事件
+ */
+const handleBlur = (value: string) => {
+	eventLog.value = `blur: ${value}`
+}
 
-	/**
-	 * 记录 clear 事件
-	 */
-	const handleClear = () => {
-		eventLog.value = 'clear'
-	}
+/**
+ * 记录 clear 事件
+ */
+const handleClear = () => {
+	eventLog.value = 'clear'
+}
 
-	/**
-	 * 记录 confirm 事件
-	 */
-	const handleConfirm = (value: string) => {
-		eventLog.value = `confirm: ${value}`
-	}
+/**
+ * 记录 confirm 事件
+ */
+const handleConfirm = (value: string) => {
+	eventLog.value = `confirm: ${value}`
+}
 </script>
 
 <style lang="scss">
-	.demo-column .k-input-wrapper {
-		margin-bottom: 10px;
-	}
+.demo-column .k-input-wrapper {
+	margin-bottom: 10px;
+}
 
-	.demo-tip,
-	.slot-text {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-	}
+.demo-tip,
+.slot-text {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+}
 
-	.slot-text {
-		font-size: var(--k-font-size-sm, 12px);
-		color: var(--k-text-color-secondary, #6b7280);
-	}
+.slot-text {
+	font-size: var(--k-font-size-sm, 12px);
+	color: var(--k-text-color-secondary, #6b7280);
+}
 </style>

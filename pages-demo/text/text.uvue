@@ -1,11 +1,26 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-text 文本组件</text>
-				<text class="page-desc">功能丰富的文本组件，支持多种类型、尺寸和状态的文本显示，并提供文本溢出处理、格式化和装饰等功能</text>
+				<text class="page-desc"
+					>功能丰富的文本组件，支持多种类型、尺寸和状态的文本显示，并提供文本溢出处理、格式化和装饰等功能</text
+				>
 			</view>
 			<view class="section">
 				<view class="section-title">
@@ -41,16 +56,16 @@
 					</view>
 					<view class="demo-content">
 						<view class="demo-item">
-								<k-text type="primary">主要文本</k-text>
-							</view>
-							<view class="demo-item">
-								<k-text type="success">成功文本</k-text>
-							</view>
-							<view class="demo-item">
-								<k-text type="warning">警告文本</k-text>
-							</view>
+							<k-text type="primary">主要文本</k-text>
+						</view>
+						<view class="demo-item">
+							<k-text type="success">成功文本</k-text>
+						</view>
+						<view class="demo-item">
+							<k-text type="warning">警告文本</k-text>
 						</view>
 					</view>
+				</view>
 			</k-config>
 
 			<view class="section">
@@ -131,13 +146,19 @@
 				</view>
 				<view class="demo-content">
 					<view class="demo-item">
-						<k-text ellipsis>这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号。</k-text>
+						<k-text ellipsis
+							>这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号。</k-text
+						>
 					</view>
 					<view class="demo-item">
-						<k-text :lines="2" ellipsis>这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号。</k-text>
+						<k-text :lines="2" ellipsis
+							>这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号，这是一段很长的文本，超出部分将显示省略号。</k-text
+						>
 					</view>
 					<view class="demo-item">
-						<k-text ellipsis :lines="3">这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号。</k-text>
+						<k-text ellipsis :lines="3"
+							>这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号，这是一段很长的文本，将在第二行结束时显示省略号。</k-text
+						>
 					</view>
 				</view>
 			</view>
@@ -151,14 +172,25 @@
 						<k-text format="date" text="2023-05-20"></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="date" text="2023-05-20" :formatOptions="dateFormatOptions"></k-text>
-
+						<k-text
+							format="date"
+							text="2023-05-20"
+							:formatOptions="dateFormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="date" text="2023-05-20" :formatOptions="date1FormatOptions"></k-text>
+						<k-text
+							format="date"
+							text="2023-05-20"
+							:formatOptions="date1FormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="date" text="2023-05-20 12:30:45" :formatOptions="date2FormatOptions"></k-text>
+						<k-text
+							format="date"
+							text="2023-05-20 12:30:45"
+							:formatOptions="date2FormatOptions"
+						></k-text>
 					</view>
 				</view>
 			</view>
@@ -172,10 +204,18 @@
 						<k-text format="price" text="1234.56"></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="price" text="1234.56" :formatOptions="priceFormatOptions"></k-text>
+						<k-text
+							format="price"
+							text="1234.56"
+							:formatOptions="priceFormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="price" text="1234.56" :formatOptions="price2FormatOptions"></k-text>
+						<k-text
+							format="price"
+							text="1234.56"
+							:formatOptions="price2FormatOptions"
+						></k-text>
 					</view>
 				</view>
 			</view>
@@ -186,20 +226,39 @@
 				</view>
 				<view class="demo-content">
 					<view class="demo-item">
-						<k-text format="mask" text="13812345678" :formatOptions="mask1FormatOptions"></k-text>
+						<k-text
+							format="mask"
+							text="13812345678"
+							:formatOptions="mask1FormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="mask" text="example@email.com" :formatOptions="mask2FormatOptions"></k-text>
+						<k-text
+							format="mask"
+							text="example@email.com"
+							:formatOptions="mask2FormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="mask" text="张三" :formatOptions="mask3FormatOptions"></k-text>
+						<k-text
+							format="mask"
+							text="张三"
+							:formatOptions="mask3FormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="mask" text="123456789012345678" :formatOptions="mask4FormatOptions"></k-text>
+						<k-text
+							format="mask"
+							text="123456789012345678"
+							:formatOptions="mask4FormatOptions"
+						></k-text>
 					</view>
 					<view class="demo-item">
-						<k-text format="mask" text="自定义脱敏文本" :formatOptions="mask5FormatOptions"></k-text>
-
+						<k-text
+							format="mask"
+							text="自定义脱敏文本"
+							:formatOptions="mask5FormatOptions"
+						></k-text>
 					</view>
 				</view>
 			</view>
@@ -244,69 +303,74 @@
 						<k-text color="#8a2be2">自定义颜色文本</k-text>
 					</view>
 					<view class="demo-item">
-						<k-text customStyle="letter-spacing: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">自定义样式文本</k-text>
+						<k-text
+							customStyle="letter-spacing: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);"
+							>自定义样式文本</k-text
+						>
 					</view>
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	// 橙色主题配置
-	const orangeTheme = {
-		colorSuccess: '#ff6b35',
-		colorPrimary: '#ff8c42',
-		colorWarning: '#ffa726',
-	}
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+// 橙色主题配置
+const orangeTheme = {
+	colorSuccess: '#ff6b35',
+	colorPrimary: '#ff8c42',
+	colorWarning: '#ffa726',
+}
 
-	const dateFormatOptions = reactive({
-		format: 'YYYY年MM月DD日',
-	})
-	const date1FormatOptions = reactive({
-		format: 'YYYY年MM月DD日 HH时mm分ss秒',
-	})
-	const date2FormatOptions = reactive({
-		format: 'YYYY-MM-DD HH:mm:ss',
-	})
+const dateFormatOptions = reactive({
+	format: 'YYYY年MM月DD日',
+})
+const date1FormatOptions = reactive({
+	format: 'YYYY年MM月DD日 HH时mm分ss秒',
+})
+const date2FormatOptions = reactive({
+	format: 'YYYY-MM-DD HH:mm:ss',
+})
 
-	const priceFormatOptions = reactive({
-		symbol: '#',
-		digits: 1,
-		thousandsSeparator: true,
-	})
-	const price2FormatOptions = reactive({
-		symbol: '¥',
-		digits: 0,
-		thousandsSeparator: false,
-	})
-	const mask1FormatOptions = reactive({
-		type: 'phone',
-	})
-	const mask2FormatOptions = reactive({
-		type: 'email',
-	})
-	const mask3FormatOptions = reactive({
-		type: 'name',
-	})
-	const mask4FormatOptions = reactive({
-		type: 'idcard',
-	})
-	const mask5FormatOptions = reactive({
-		type: 'custom',
-		startLen: 2,
-		endLen: 2,
-		maskChar: '#',
-	})
+const priceFormatOptions = reactive({
+	symbol: '#',
+	digits: 1,
+	thousandsSeparator: true,
+})
+const price2FormatOptions = reactive({
+	symbol: '¥',
+	digits: 0,
+	thousandsSeparator: false,
+})
+const mask1FormatOptions = reactive({
+	type: 'phone',
+})
+const mask2FormatOptions = reactive({
+	type: 'email',
+})
+const mask3FormatOptions = reactive({
+	type: 'name',
+})
+const mask4FormatOptions = reactive({
+	type: 'idcard',
+})
+const mask5FormatOptions = reactive({
+	type: 'custom',
+	startLen: 2,
+	endLen: 2,
+	maskChar: '#',
+})
 </script>
 
 <style lang="scss" scoped>
-	.demo-item {
-		margin-top: 10px;
-		padding: 10px;
-		background-color: #f5f5f5;
-		border-radius: 5px;
-	}
+.demo-item {
+	margin-top: 10px;
+	padding: 10px;
+	background-color: var(--k-bg-color-page, #f5f5f5);
+	border-radius: 5px;
+}
 </style>

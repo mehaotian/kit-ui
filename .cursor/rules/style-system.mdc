@@ -8,7 +8,7 @@ alwaysApply: false
 
 以 [项目规范](../../docs/项目规范.md) 和 [平台矩阵](../../docs/平台支持矩阵.md) 为准。
 
-- 语义令牌k-前缀；CSS/SCSS/TS实色同源，覆盖light/dark/auto和默认无Config。
+- theme/tokens.ts 为唯一令牌源，generate:theme 生成 SCSS；新组件使用 useKitTheme 和按需 k-theme mixin，CSS/TS实色同源，覆盖light/dark/auto、默认无Config和嵌套/删除恢复。
 - 简单BEM class、隔离2.0；状态直接绑定目标节点，开放必要external-class。
 - 允许目标版本支持的主题prefers-color-scheme媒体查询；尺寸媒体查询、gap/grid等单独查能力，不用旧一刀切禁令。
 - 静态视觉优先CSS；仅导入实际需要的样式，不在每组件输出整套主题。

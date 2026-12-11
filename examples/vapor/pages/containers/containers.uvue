@@ -1,0 +1,136 @@
+<script setup lang="ts">
+import { themeTokens } from '../../uni_modules/kit-ui/theme/tokens.ts'
+import { ref, onBeforeUnmount } from 'vue'
+import { onHide } from '@dcloudio/uni-app'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import KText from '../../uni_modules/kit-ui/components/k-text/k-text.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import KCollapse from '../../uni_modules/kit-ui/components/k-collapse/k-collapse.uvue'
+import KCollapseItem from '../../uni_modules/kit-ui/components/k-collapse-item/k-collapse-item.uvue'
+import KPullRefresh from '../../uni_modules/kit-ui/components/k-pull-refresh/k-pull-refresh.uvue'
+import KList from '../../uni_modules/kit-ui/components/k-list/k-list.uvue'
+import KCell from '../../uni_modules/kit-ui/components/k-cell/k-cell.uvue'
+const expanded = ref<Array<string | number>>([0]),
+	refreshing = ref(false),
+	refreshed = ref(0)
+function refresh() {
+	clearTimeout(refreshTimer)
+	refreshTimer = setTimeout(() => {
+		refreshing.value = false
+		refreshed.value++
+		refreshTimer = undefined
+	}, 300)
+}
+function startRefresh() {
+	refreshing.value = true
+	refresh()
+}
+const dark = ref(false),
+	status = ref('content'),
+	rows = ref([1, 2, 3]),
+	loading = ref(false),
+	finished = ref(false),
+	error = ref(false),
+	hideFinished = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined,
+	refreshTimer: ReturnType<typeof setTimeout> | undefined
+function cancel() {
+	clearTimeout(timer)
+	clearTimeout(refreshTimer)
+	loading.value = false
+	refreshing.value = false
+}
+function load() {
+	if (loading.value || finished.value) return
+	error.value = false
+	loading.value = true
+	timer = setTimeout(() => {
+		rows.value.push(rows.value.length + 1)
+		loading.value = false
+		finished.value = rows.value.length >= 6
+		timer = undefined
+	}, 600)
+}
+function reset() {
+	cancel()
+	rows.value = [1, 2, 3]
+	finished.value = false
+	error.value = false
+	status.value = 'content'
+}
+onHide(cancel)
+onBeforeUnmount(cancel)
+</script>
+<template>
+	<KConfig :mode="dark ? 'dark' : 'light'"
+		><view
+			class="list-demo"
+			:style="{
+				backgroundColor: themeTokens[dark ? 'dark' : 'light'].bgColorPage,
+			}"
+			><KText text="列表状态与分页" size="xl" weight="bold" /><KButton
+				text="切换亮暗"
+				@click="dark = !dark" /><view class="list-controls"
+				><KButton
+					v-for="value in ['content', 'loading', 'error', 'empty']"
+					:key="value"
+					:text="value"
+					size="small"
+					@click="status = value" /></view
+			><KButton text="重置分页" @click="reset" /><KButton
+				text="模拟分页错误"
+				@click="error = true" /><KButton
+				text="切换结束提示"
+				@click="hideFinished = !hideFinished" />
+			<KCollapse v-model="expanded"
+				><KCollapseItem :name="0" title="折叠项 0"
+					><KText text="外部 v-model、数值 0 与动态高度" /><KButton
+						text="增加列表项"
+						@click="rows.push(rows.length + 1)" /></KCollapseItem
+				><KCollapseItem name="next" title="第二项"
+					><KText text="多项展开互相独立" /></KCollapseItem
+			></KCollapse>
+			<KText :text="`刷新完成 ${refreshed}`" /><KButton
+				text="模拟刷新"
+				@click="startRefresh" /><view class="refresh-area"
+				><KPullRefresh v-model:loading="refreshing" @refresh="refresh"
+					><KCell
+						v-for="index in 12"
+						:key="index"
+						:title="`刷新列表 ${index}`" /></KPullRefresh
+			></view>
+			<KList
+				:loading="status === 'loading'"
+				:error="status === 'error'"
+				:empty="status === 'empty'"
+				:finished="finished"
+				:loading-more="loading"
+				:load-more-error="error"
+				:hide-finished-footer="hideFinished"
+				@retry="status = 'content'"
+				@load-more="load"
+				@load-more-retry="load"
+				><KCell
+					v-for="row in rows"
+					:key="row"
+					:title="`列表项 ${row}`"
+					value="内容" /><template #empty-action
+					><KButton text="重新加载" @click="reset" /></template
+			></KList>
+			<KText text="列表不接管滚动；触底时由应用调用同一加载方法。" /></view
+	></KConfig>
+</template>
+<style>
+.refresh-area {
+	height: 240px;
+	margin: 12px 0;
+}
+.list-demo {
+	padding: 20px;
+}
+.list-controls {
+	flex-direction: row;
+	flex-wrap: wrap;
+	margin: 12px 0;
+}
+</style>

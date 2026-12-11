@@ -1,234 +1,103 @@
-# Grid 宫格
+# k-grid 宫格
 
-宫格可以在水平方向上把页面分隔成等宽度的区块，用于展示内容或进行页面导航。
+按列数自动换行的图标入口与内容宫格，搭配 GridItem 使用。
 
 ## 基础用法
 
-通过 `icon` 和 `text` 属性设置宫格内容。
-
 ```vue
 <template>
-  <k-grid>
-    <k-grid-item icon="home-line" text="首页" />
-    <k-grid-item icon="search-line" text="搜索" />
-    <k-grid-item icon="user-line" text="用户" />
-    <k-grid-item icon="settings-line" text="设置" />
+  <k-grid :column="3" :gutter="12" square clickable>
+    <k-grid-item name="home" icon="home-line" text="首页" />
+    <k-grid-item name="message" icon="message-line" text="消息" :badge="5" />
+    <k-grid-item name="settings" icon="settings-line" text="设置" dot />
   </k-grid>
 </template>
 ```
 
-## 自定义列数
+## 使用说明
 
-默认一行展示四个格子，可以通过 `column` 属性自定义列数。
+使用 flex 与测量后的 cell 宽度，无 CSS grid/gap 依赖。Grid 只测量一次容器，根据 column/gutter 分配宽度；外部非窗口布局变化后调用 syncLayout。
 
-```vue
-<template>
-  <k-grid :column="3">
-    <k-grid-item icon="image-line" text="图片" />
-    <k-grid-item icon="video-line" text="视频" />
-    <k-grid-item icon="music-line" text="音乐" />
-  </k-grid>
-</template>
-```
-
-## 正方形格子
-
-设置 `square` 属性后，格子的高度会和宽度保持一致。
-
-```vue
-<template>
-  <k-grid square>
-    <k-grid-item icon="star-line" text="收藏" />
-    <k-grid-item icon="heart-line" text="喜欢" />
-  </k-grid>
-</template>
-```
-
-## 格子间距
-
-通过 `gutter` 属性设置格子之间的距离。
-
-```vue
-<template>
-  <k-grid :gutter="10">
-    <k-grid-item icon="mail-line" text="邮件" />
-    <k-grid-item icon="phone-line" text="电话" />
-  </k-grid>
-</template>
-```
-
-## 内容横排
-
-将 `direction` 属性设置为 `horizontal`，可以让宫格的内容呈横向排列。
-
-```vue
-<template>
-  <k-grid direction="horizontal" :column="2">
-    <k-grid-item icon="shopping-cart-line" text="购物车" />
-    <k-grid-item icon="wallet-line" text="钱包" />
-  </k-grid>
-</template>
-```
-
-## 调换图标和文本位置
-
-设置 `reverse` 属性后，图标和文本的位置会调换。
-
-```vue
-<template>
-  <k-grid reverse>
-    <k-grid-item icon="camera-line" text="相机" />
-    <k-grid-item icon="gallery-line" text="相册" />
-  </k-grid>
-</template>
-```
-
-## 页面导航
-
-通过 `to` 或 `url` 属性设置跳转链接，配合 `clickable` 属性使用。
-
-```vue
-<template>
-  <k-grid clickable>
-    <k-grid-item icon="home-line" text="首页" to="/pages/index/index" />
-    <k-grid-item icon="user-line" text="个人中心" url="/pages/user/user" />
-  </k-grid>
-</template>
-```
-
-## 徽标提示
-
-设置 `dot` 或 `badge` 属性后，会在图标右上角展示徽标。
-
-```vue
-<template>
-  <k-grid>
-    <k-grid-item icon="message-line" text="消息" dot />
-    <k-grid-item icon="notification-line" text="通知" badge="99+" />
-  </k-grid>
-</template>
-```
-
-## 自定义内容
-
-通过插槽可以自定义格子展示的内容。
-
-```vue
-<template>
-  <k-grid :border="false">
-    <k-grid-item>
-      <k-image src="/static/logo.png" width="40" height="40" />
-    </k-grid-item>
-    <k-grid-item>
-      <view class="custom-content">
-        <text>自定义</text>
-      </view>
-    </k-grid-item>
-  </k-grid>
-</template>
-```
-
-## 点击事件
-
-监听格子的点击事件。
-
-```vue
-<template>
-  <k-grid clickable @click="onGridClick">
-    <k-grid-item icon="add-line" text="添加" name="add" @click="onItemClick" />
-    <k-grid-item icon="minus-line" text="减少" name="minus" @click="onItemClick" />
-  </k-grid>
-</template>
-
-<script setup>
-const onGridClick = (index, event) => {
-  console.log('Grid clicked:', index, event)
-}
-
-const onItemClick = (name, event) => {
-  console.log('Grid item clicked:', name, event)
-}
-</script>
-```
+可重排集合传唯一 key 与 order，索引随增删更新。clickable 控制交互反馈，url/to 配置路由；未开启 clickable 仍保留原 click 通知。disabled 阻止事件和导航。Item 先发 click(name,event)，父 Grid 发 click(index,event)。url 优先于 to；replace=true 且 linkType=navigateTo 时使用 redirectTo。
 
 ## API
 
-### Grid Props
+### Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| column | 列数 | number | 4 |
-| border | 是否显示边框 | boolean | true |
-| gutter | 格子之间的间距，单位为px | number | 0 |
-| square | 是否将格子固定为正方形 | boolean | false |
-| center | 是否将格子内容居中显示 | boolean | true |
-| clickable | 是否开启格子点击反馈 | boolean | false |
-| direction | 格子内容排列的方向 | string | 'vertical' |
-| reverse | 是否调换图标和文本的位置 | boolean | false |
-| icon-size | 图标大小，单位为px | number | 28 |
-| custom-class | 自定义样式类名 | string | '' |
+| 属性        | 类型               | 默认值       | 说明                                  |
+| ----------- | ------------------ | ------------ | ------------------------------------- |
+| column      | `number`           | `4`          | 列数，限制为 1–24 的整数              |
+| border      | `boolean`          | `true`       | 显示边框                              |
+| borderColor | `string`           | `''`         | 边框色，空时使用主题                  |
+| gutter      | `number`           | `0`          | 项间距，有限非负 px                   |
+| square      | `boolean`          | `false`      | 使用测量后的宽度生成方形项            |
+| clickable   | `boolean`          | `false`      | 启用点击/键盘激活                     |
+| direction   | `string`           | `'vertical'` | vertical / horizontal，图标和文字排列 |
+| center      | `boolean`          | `true`       | 内容居中                              |
+| iconSize    | `string \| number` | `28`         | 默认图标大小                          |
+| bgColor     | `string`           | `''`         | 项背景色，空时使用主题                |
+| reverse     | `boolean`          | `false`      | 反转图文顺序                          |
+| customClass | `string`           | `''`         | 根节点附加类名                        |
+| customStyle | `string`           | `''`         | 根节点附加样式                        |
 
-### GridItem Props
+### Events
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| text | 文字 | string | '' |
-| icon | 图标名称 | string | '' |
-| icon-prefix | 图标类名前缀 | string | 'k-icon' |
-| icon-color | 图标颜色 | string | '' |
-| dot | 是否显示图标右上角小红点 | boolean | false |
-| badge | 图标右上角徽标的内容 | string \| number | '' |
-| name | 标识符，可以在点击事件的回调参数中获取到 | string | '' |
-| url | 点击后跳转的链接地址 | string | '' |
-| to | 点击后跳转的目标路由对象 | string | '' |
-| link-type | 链接跳转类型 | string | 'navigateTo' |
-| custom-class | 自定义样式类名 | string | '' |
+| 事件  | 参数（按顺序）                                         | 说明                                 |
+| ----- | ------------------------------------------------------ | ------------------------------------ |
+| click | `index: number, event: UniPointerEvent \| UniKeyEvent` | 启用项激活，参数为当前 index、原事件 |
 
-### Grid Events
+### Slots
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击格子时触发 | index: 格子的索引, event: 点击事件对象 |
+| 名称    | 说明          |
+| ------- | ------------- |
+| default | GridItem 子项 |
 
-### GridItem Events
+### 实例方法
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击格子时触发 | name: 格子的标识符, event: 点击事件对象 |
+| 方法         | 返回值 | 说明                   |
+| ------------ | ------ | ---------------------- |
+| syncLayout() | void   | 容器大小变化后重新测量 |
 
-### Grid Slots
+## k-grid-item API
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 默认插槽，用于放置 GridItem |
+### Props
 
-### GridItem Slots
+| 属性        | 类型               | 默认值         | 说明                                           |
+| ----------- | ------------------ | -------------- | ---------------------------------------------- |
+| text        | `string`           | `''`           | 显示文案                                       |
+| icon        | `string`           | `''`           | 图标名称                                       |
+| iconColor   | `string`           | `''`           | 图标色；空时使用主题                           |
+| dot         | `boolean`          | `false`        | 显示红点                                       |
+| badge       | `string \| number` | `''`           | 徽标内容                                       |
+| url         | `string`           | `''`           | 点击导航地址                                   |
+| linkType    | `string`           | `'navigateTo'` | navigateTo / redirectTo / reLaunch / switchTab |
+| name        | `string \| number` | `''`           | 点击事件携带的业务标识                         |
+| to          | `string`           | `''`           | 兼容的站内路由地址；url 非空时优先 url         |
+| replace     | `boolean`          | `false`        | navigateTo 改为 redirectTo，其余 linkType 保持 |
+| order       | `number`           | 未指定         | 重排顺序，未指定为注册顺序                     |
+| disabled    | `boolean`          | `false`        | 禁用用户交互                                   |
+| customStyle | `string`           | `''`           | 根节点附加样式                                 |
 
-| 名称 | 说明 |
-| --- | --- |
-| default | 自定义宫格的所有内容 |
-| icon | 自定义图标 |
-| text | 自定义文字 |
+### Events
 
-## 主题定制
+| 事件  | 参数（按顺序）                                                  | 说明                                |
+| ----- | --------------------------------------------------------------- | ----------------------------------- |
+| click | `name: string \| number, event: UniPointerEvent \| UniKeyEvent` | 参数为 name、原事件；启用状态才派发 |
 
-### 样式变量
+### Slots
 
-组件提供了下列 CSS 变量，可用于自定义样式。
+| 名称    | 说明                                         |
+| ------- | -------------------------------------------- |
+| default | 追加在默认图文后；icon/text 分别替换对应内容 |
+| icon    | 替换图标                                     |
+| text    | 替换文案                                     |
 
-| 名称 | 默认值 | 描述 |
-| --- | --- | --- |
-| --k-grid-background-color | #fff | 宫格背景色 |
-| --k-grid-border-color | #ebedf0 | 宫格边框颜色 |
-| --k-grid-item-padding | 16px | 宫格内边距 |
-| --k-grid-item-text-color | #323233 | 宫格文字颜色 |
-| --k-grid-item-text-font-size | 12px | 宫格文字字号 |
-| --k-grid-item-icon-size | 28px | 宫格图标大小 |
-| --k-grid-item-active-color | #f2f3f5 | 宫格点击时的背景色 |
+## 主题与平台
 
-## 注意事项
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-1. Grid 组件使用 `provide/inject` 机制向子组件传递配置，请确保 GridItem 组件在 Grid 组件内部使用。
-2. 当设置 `square` 属性时，格子的高度会根据宽度自动计算，请注意内容的布局。
-3. 使用 `gutter` 属性时，会在格子之间添加间距，可能会影响整体布局。
-4. 图标名称需要与项目中使用的图标库保持一致。
+## 完整示例
+
+[正式grid演示](../../../../pages-demo/grid/grid.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
+
+包含：基础用法、不显示边框、自定义列数、正方形格子、格子间距、内容横排、调换图标和文本位置、页面导航、徽标提示、自定义样式、自定义内容、点击事件。

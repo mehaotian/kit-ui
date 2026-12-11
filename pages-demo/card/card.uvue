@@ -1,12 +1,27 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<!-- 页面头部 -->
 			<view class="page-header">
 				<text class="page-title">k-card 卡片组件</text>
-				<text class="page-desc">卡片组件用于承载信息，支持标题、内容、操作区域等功能</text>
+				<text class="page-desc"
+					>卡片组件用于承载信息，支持标题、内容、操作区域等功能</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
@@ -107,7 +122,9 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">可点击</k-text>
-					<k-text size="12" color="#999">设置 clickable 属性使卡片可点击</k-text>
+					<k-text size="12" color="#999"
+						>设置 clickable 属性使卡片可点击</k-text
+					>
 				</view>
 
 				<view class="demo-content">
@@ -159,14 +176,18 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">底部操作</k-text>
-					<k-text size="12" color="#999">使用 footer 插槽添加底部操作按钮</k-text>
+					<k-text size="12" color="#999"
+						>使用 footer 插槽添加底部操作按钮</k-text
+					>
 				</view>
 				<view class="demo-content">
 					<k-card title="操作卡片" subtitle="带有底部操作按钮">
 						<k-text>这个卡片在底部有操作按钮，可以进行相关操作。</k-text>
 						<template #footer>
-							<view  style="display: flex;flex-direction: row;">
-								<k-button type="default" size="small" class="footer-btn">取消</k-button>
+							<view style="display: flex; flex-direction: row">
+								<k-button type="default" size="small" class="footer-btn"
+									>取消</k-button
+								>
 								<k-button type="primary" size="small">确认</k-button>
 							</view>
 						</template>
@@ -183,7 +204,14 @@
 				<view class="demo-content">
 					<k-card title="产品信息" shadow>
 						<view class="product-info">
-							<k-image src="https://picsum.photos/200/200?random=2" class="product-image" width="80px" height="80px"></k-image>
+							<k-image
+								src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-card-0&format=png"
+								class="product-image"
+								mode="aspectFill"
+								radius="10px"
+								width="72px"
+								height="88px"
+							></k-image>
 							<view class="product-details">
 								<k-text size="16px" weight="bold">Kit-UI 组件库</k-text>
 								<k-text>基于 uni-app x 的高质量组件库</k-text>
@@ -196,127 +224,156 @@
 						</view>
 
 						<template #footer>
-							<view style="display: flex;flex-direction: row;">
-								<k-button type="default" size="small" class="footer-btn">收藏</k-button>
+							<view style="display: flex; flex-direction: row">
+								<k-button type="default" size="small" class="footer-btn"
+									>收藏</k-button
+								>
 								<k-button type="primary" size="small">立即使用</k-button>
 							</view>
 						</template>
 					</k-card>
 				</view>
 			</view>
-			
+
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">常用布局</k-text>
 					<k-text size="12" color="#999">比较常用的布局方式</k-text>
 				</view>
 				<view class="demo-content">
-					<k-card title="产品信息" shadow custom-style="padding:0;">
+					<k-card title="产品信息" custom-style="padding:0;overflow:hidden;">
 						<template #header>
 							<k-cell title="Kit-UI" right-text="10小时前">
 								<template #icon>
-									<image style="width: 25px;height: 25px;border-radius: 5px;" src="https://picsum.photos/200/200?random=1" mode="widthFix"></image>
+									<image
+										style="
+											width: 32px;
+											height: 32px;
+											border-radius: 10px;
+											flex-shrink: 0;
+										"
+										src="https://cdn.devimg.cn/photo/640/480?scene=news&seed=kit-ui-card-1&format=png"
+										mode="aspectFill"
+									></image>
 								</template>
 							</k-cell>
 						</template>
-						<k-image src="https://picsum.photos/200/200?random=3" height="200px"></k-image>
-						<view class="bottom-mask">
-							<k-text color="#fff" size="12px">kit-ui 是一个基于 uni-app x 框架的跨端 UI 组件库，旨在为开发者提供高质量、易用性强的移动端组件解决方案。组件库支持 H5、小程序、App 等多个平台，具备统一的设计语言和开发规范。</k-text>
+						<k-image
+							src="https://cdn.devimg.cn/photo/640/480?scene=news&seed=kit-ui-card-2&format=png"
+							height="184px"
+							mode="aspectFill"
+						></k-image>
+						<view class="editorial-body"
+							><text class="editorial-kicker">设计 · 开发 · 日常</text
+							><text class="editorial-title">把灵感，变成触手可及的界面</text>
+							<k-text color="text-secondary" size="13px"
+								>kit-ui 是一个基于 uni-app x 框架的跨端 UI
+								组件库，旨在为开发者提供高质量、易用性强的移动端组件解决方案。组件库支持
+								H5、小程序、App
+								等多个平台，具备统一的设计语言和开发规范。</k-text
+							>
 						</view>
-					
 					</k-card>
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup>
-	import { ref } from 'vue'
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import { ref } from 'vue'
 
-	/**
-	 * 卡片点击处理
-	 */
-	const handleCardClick = () => {
-		uni.showToast({
-			title: '卡片被点击了！',
-			icon: 'none'
-		})
-	}
+/**
+ * 卡片点击处理
+ */
+const handleCardClick = () => {
+	uni.showToast({
+		title: '卡片被点击了！',
+		icon: 'none',
+	})
+}
 </script>
 
 <style lang="scss">
-	.demo-content {
-		padding: 0;
-		background-color: transparent;
-		overflow: visible;
-	}
+.demo-content {
+	padding: 0;
+	background-color: transparent;
+	overflow: visible;
+}
 
-	.demo-card {
-		margin: 5px 0;
-	}
+.demo-card {
+	margin: 0 0 12px;
+}
 
-	// 自定义头部样式
-	.custom-header {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: space-between;
-	}
+// 自定义头部样式
+.custom-header {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
 
-	.header-left {
-		display: flex;
-		flex-direction: column;
-	}
+.header-left {
+	display: flex;
+	flex-direction: column;
+}
 
-	.header-right {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-	}
+.header-right {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
 
-	// 底部按钮样式
-	.footer-btn {
-		margin-right: 8px;
-	}
+// 底部按钮样式
+.footer-btn {
+	margin-right: 8px;
+}
 
-	// 产品信息样式
-	.product-info {
-		display: flex;
-		flex-direction: row;
-		align-items: flex-start;
-	}
+// 产品信息样式
+.product-info {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+}
 
-	.product-image {
-		border-radius: 8px;
-		margin-right: 12px;
-	}
+.product-image {
+	border-radius: 8px;
+	margin-right: 12px;
+}
 
-	.product-details {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-	}
+.product-details {
+	min-width: 0;
+	row-gap: 6px;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
 
+.product-tags {
+	column-gap: 6px;
+	row-gap: 6px;
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+}
 
-	.product-tags {
-		display: flex;
-		flex-direction: row;
-		flex-wrap: wrap;
-	}
-
-	.product-tags .k-tag {
-		margin-top: 5px;
-		margin-right: 4px;
-	}
-	
-	.bottom-mask {
-		position: absolute;
-		bottom: 0;
-		width: 100%;
-		background-color: rgba(0, 0, 0, 0.6);
-		padding: 8px;
-	}
+.editorial-body {
+	padding: 18px;
+	row-gap: 8px;
+}
+.editorial-kicker {
+	font-size: 11px;
+	line-height: 18px;
+	color: var(--k-color-primary);
+}
+.editorial-title {
+	font-size: 18px;
+	line-height: 27px;
+	font-weight: 600;
+	color: var(--k-text-color-primary);
+}
 </style>

@@ -1,22 +1,42 @@
 <template>
 	<!-- #ifdef APP -->
 	<scroll-view style="flex: 1">
-	<!-- #endif -->
-		<view class="page">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<!-- 页面头部 -->
 			<view class="page-header">
 				<text class="page-title">k-avatar 头像组件</text>
-				<text class="page-desc">用于展示用户头像，支持图片、文字、图标等多种形式</text>
+				<text class="page-desc"
+					>用于展示用户头像，支持图片、文字、图标等多种形式</text
+				>
 			</view>
 
 			<!-- 基础用法 -->
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">基础用法</k-text>
-					<k-text class="demo-desc" size="12" color="#999">显示标准的图片，文字和图标头像</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>显示标准的图片，文字和图标头像</k-text
+					>
 				</view>
 				<view class="demo-content demo-row">
-					<k-avatar shape="circle" src="https://picsum.photos/200/200?random=1" />
+					<k-avatar
+						shape="circle"
+						src="https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square"
+					/>
 					<k-avatar text="张三" />
 					<k-avatar icon="user-line" />
 				</view>
@@ -26,9 +46,11 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">头像尺寸</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过size来控制头像尺寸</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过size来控制头像尺寸</k-text
+					>
 				</view>
-				<view class="demo-content demo-row">
+				<view class="demo-content demo-row avatar-sizes">
 					<view class="size-item">
 						<k-avatar size="small" text="小" />
 						<text class="text-label">小号</text>
@@ -43,7 +65,10 @@
 					</view>
 					<view class="size-item">
 						<k-avatar :size="80" text="自" />
-						<text class="text-label">自定义</text>
+						<text class="text-label">80px</text></view
+					><view class="size-item"
+						><k-avatar size="80rpx" text="单位" />
+						<text class="text-label">80rpx</text>
 					</view>
 				</view>
 			</view>
@@ -52,19 +77,34 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">头像形状</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过shape来控制头像形状</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过shape来控制头像形状</k-text
+					>
 				</view>
 				<view class="demo-content demo-row">
 					<view class="size-item">
-						<k-avatar customStyle="border:1px #409eff solid" src="https://picsum.photos/200/200?random=11" shape="circle" />
+						<k-avatar
+							customStyle="border:1px #409eff solid"
+							src="https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square"
+							shape="circle"
+						/>
 						<text class="text-label">圆形</text>
 					</view>
 					<view class="size-item">
-						<k-avatar  customStyle="border:1px #409eff solid" shape="square"  src="https://picsum.photos/200/200?random=12"/>
+						<k-avatar
+							customStyle="border:1px #409eff solid"
+							shape="square"
+							src="https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square"
+						/>
 						<text class="text-label">方形</text>
 					</view>
 					<view class="size-item">
-						<k-avatar  customStyle="border:1px #409eff solid" shape="rounded"  src="https://picsum.photos/200/200?random=13" radius="12px" />
+						<k-avatar
+							customStyle="border:1px #409eff solid"
+							shape="rounded"
+							src="https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square"
+							radius="12px"
+						/>
 						<text class="text-label">圆角</text>
 					</view>
 				</view>
@@ -74,12 +114,22 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">带徽标的头像</k-text>
-					<k-text class="demo-desc" size="12" color="#999">添加dot属性，控制头像显示徽标</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>添加dot属性，控制头像显示徽标</k-text
+					>
 				</view>
 				<view class="demo-content demo-row demo-row--badge">
-					<k-avatar src="https://picsum.photos/200/200?random=1" :dot="true" />
+					<k-avatar
+						src="https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square"
+						:dot="true"
+					/>
 					<k-avatar text="张" badge="5" bg-color="#409eff" text-color="#fff" />
-					<k-avatar icon="user-line" badge="99+" bg-color="#67c23a" icon-color="#fff" />
+					<k-avatar
+						icon="user-line"
+						badge="99+"
+						bg-color="#67c23a"
+						icon-color="#fff"
+					/>
 				</view>
 			</view>
 
@@ -87,12 +137,30 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">可点击头像</k-text>
-					<k-text class="demo-desc" size="12" color="#999">添加clickable属性，使头像可点击</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>添加clickable属性，使头像可点击</k-text
+					>
 				</view>
 				<view class="demo-content demo-row">
-					<k-avatar src="https://picsum.photos/200/200?random=1" :clickable="true" @click="handleAvatarClick('图片头像')" />
-					<k-avatar text="张三" :clickable="true" bg-color="#409eff" text-color="#fff" @click="handleAvatarClick('文字头像')" />
-					<k-avatar icon="user-line" :clickable="true" bg-color="#67c23a" icon-color="#fff" @click="handleAvatarClick('图标头像')" />
+					<k-avatar
+						src="https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square"
+						:clickable="true"
+						@click="handleAvatarClick('图片头像')"
+					/>
+					<k-avatar
+						text="张三"
+						:clickable="true"
+						bg-color="#409eff"
+						text-color="#fff"
+						@click="handleAvatarClick('文字头像')"
+					/>
+					<k-avatar
+						icon="user-line"
+						:clickable="true"
+						bg-color="#67c23a"
+						icon-color="#fff"
+						@click="handleAvatarClick('图标头像')"
+					/>
 				</view>
 				<text class="click-tip">点击提示：{{ clickMessage }}</text>
 			</view>
@@ -101,14 +169,33 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">头像组</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过样式实现头像组</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过样式实现头像组</k-text
+					>
 				</view>
 				<view class="demo-content avatar-group">
-					<view v-for="(user, index) in userList" :key="index" class="avatar-group-item">
-						<k-avatar :src="user.avatar" :text="user.name" :bg-color="user.bgColor" text-color="#fff" size="small" shape="circle" />
+					<view
+						v-for="(user, index) in userList"
+						:key="index"
+						class="avatar-group-item"
+					>
+						<k-avatar
+							:src="user.avatar"
+							:text="user.name"
+							:bg-color="user.bgColor"
+							text-color="#fff"
+							size="small"
+							shape="circle"
+						/>
 					</view>
 					<view class="avatar-group-item">
-						<k-avatar text="+12" bg-color="#ddd" text-color="#666" size="small" shape="circle" />
+						<k-avatar
+							text="+12"
+							bg-color="#ddd"
+							text-color="#666"
+							size="small"
+							shape="circle"
+						/>
 					</view>
 				</view>
 			</view>
@@ -117,7 +204,9 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">自定义内容</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过插槽实现自定义内容</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过插槽实现自定义内容</k-text
+					>
 				</view>
 				<view class="demo-content demo-row">
 					<k-avatar bg-color="#f0f0f0">
@@ -132,105 +221,119 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	import { ref } from 'vue'
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import { ref } from 'vue'
 
-	/**
-	 * Avatar 头像组件演示页面
-	 */
+/**
+ * Avatar 头像组件演示页面
+ */
 
-	// 点击提示消息
-	const clickMessage = ref('暂无点击')
+// 点击提示消息
+const clickMessage = ref('暂无点击')
 
-	// 用户数据类型定义
-	type UserItem = {
-		avatar : string
-		name : string
-		bgColor : string
-	}
+// 用户数据类型定义
+type UserItem = {
+	avatar: string
+	name: string
+	bgColor: string
+}
 
-	// 用户列表数据
-	const userList = ref<UserItem[]>([
-		{
-			avatar: 'https://picsum.photos/200/200?random=1',
-			name: '张三',
-			bgColor: '#409eff'
-		},
-		{
-			avatar: '',
-			name: '李四',
-			bgColor: '#67c23a'
-		},
-		{
-			avatar: 'https://picsum.photos/200/200?random=1',
-			name: '王五',
-			bgColor: '#e6a23c'
-		},
-		{
-			avatar: '',
-			name: '赵六',
-			bgColor: '#f56c6c'
-		}
-	])
+// 用户列表数据
+const userList = ref<UserItem[]>([
+	{
+		avatar:
+			'https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square',
+		name: '张三',
+		bgColor: '#409eff',
+	},
+	{
+		avatar: '',
+		name: '李四',
+		bgColor: '#67c23a',
+	},
+	{
+		avatar:
+			'https://cdn.devimg.cn/avatar/devimg/kit-ui-avatar-0/160.png?shape=square',
+		name: '王五',
+		bgColor: '#e6a23c',
+	},
+	{
+		avatar: '',
+		name: '赵六',
+		bgColor: '#f56c6c',
+	},
+])
 
-	/**
-	 * 处理头像点击事件
-	 * @param type 头像类型
-	 */
-	const handleAvatarClick = (type : string) => {
-		clickMessage.value = `点击了${type}`
-		uni.showToast({
-			title: `点击了${type}`,
-			icon: 'none'
-		})
-	}
+/**
+ * 处理头像点击事件
+ * @param type 头像类型
+ */
+const handleAvatarClick = (type: string) => {
+	clickMessage.value = `点击了${type}`
+	uni.showToast({
+		title: `点击了${type}`,
+		icon: 'none',
+	})
+}
 </script>
 
 <style lang="scss" scoped>
-	.size-item {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-	}
+.size-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
 
-	.text-label {
-		font-size: 12px;
-		color: #666;
-		margin-top: 5px;
-	}
+.text-label {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #666);
+	margin-top: 5px;
+}
 
-	.click-tip {
-		font-size: 14px;
-		color: #409eff;
-		margin-left: 15px;
-	}
+.click-tip {
+	font-size: 14px;
+	color: #409eff;
+	margin-left: 15px;
+}
 
-	.avatar-group {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-	}
+.avatar-group {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
 
-	.avatar-group-item {
-		margin-right: -12px;
-		border-radius: 100px;
-		border-width: 2px;
-		border-style: solid;
-		border-color: #ffffff;
-		overflow: hidden;
-		box-sizing: border-box;
-		flex-shrink: 0;
-	}
+.avatar-group-item {
+	margin-right: -12px;
+	border-radius: 100px;
+	border-width: 2px;
+	border-style: solid;
+	border-color: var(--k-bg-color, #ffffff);
+	overflow: hidden;
+	box-sizing: border-box;
+	flex-shrink: 0;
+}
 
-	.demo-row--badge {
-		overflow: visible;
-		align-items: flex-start;
-		padding-top: 4px;
-		padding-right: 4px;
-	}
+.demo-row--badge {
+	overflow: visible;
+	align-items: flex-start;
+	padding-top: 4px;
+	padding-right: 4px;
+}
+</style>
+
+<style>
+.avatar-sizes {
+	align-items: flex-end;
+}
+.size-item {
+	align-items: center;
+	flex-shrink: 0;
+}
 </style>

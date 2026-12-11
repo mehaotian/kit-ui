@@ -1,0 +1,208 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import KIcon from '../../uni_modules/kit-ui/components/k-icon/k-icon.uvue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import { searchIcons } from '../../uni_modules/kit-ui/components/k-icon/icons.ts'
+import type {
+	ThemeMode,
+	ThemeConfig,
+} from '../../uni_modules/kit-ui/theme/context.ts'
+import type { ButtonType } from '../../uni_modules/kit-ui/components/k-button/model.ts'
+const modes: ThemeMode[] = ['auto', 'light', 'dark']
+const types: ButtonType[] = [
+	'default',
+	'primary',
+	'success',
+	'warning',
+	'danger',
+	'info',
+]
+const mode = ref<ThemeMode>('auto')
+const custom = ref<ThemeConfig>({})
+const clicks = ref(0)
+const loading = ref(false)
+const showSpin = ref(true)
+const count = () => {
+	clicks.value++
+}
+const themeChange = () => {
+	custom.value = Object.keys(custom.value).length
+		? {}
+		: {
+				colorPrimary: '#be185d',
+				colorOnPrimary: '#ffffff',
+				dark: { colorPrimary: '#f9a8d4', colorOnPrimary: '#0f172a' },
+			}
+}
+</script>
+<template>
+	<view class="actions-page">
+		<text class="actions-title">图标与按钮</text>
+		<view class="actions-controls">
+			<button
+				v-for="option in modes"
+				:key="option"
+				class="actions-control"
+				@click="mode = option"
+			>
+				{{ option }}
+			</button>
+		</view>
+		<button class="actions-control" @click="themeChange">
+			替换 / 恢复局部主题
+		</button>
+		<button class="actions-control" @click="loading = !loading">
+			切换加载状态
+		</button>
+		<button class="actions-control" @click="showSpin = !showSpin">
+			卸载 / 挂载动画
+		</button>
+		<text class="actions-note"
+			>有效点击：{{ clicks }}；搜索 CHECK：{{
+				searchIcons(' CHECK ').length
+			}}
+			项</text
+		>
+		<KConfig :mode="mode" :theme="custom">
+			<view class="actions-row">
+				<KIcon name="check-line" color="primary" :size="28" label="完成图标" />
+				<KIcon name="settings-fill" color="text-secondary" :size="28" />
+				<KIcon
+					v-if="showSpin"
+					name="loader-4-fill"
+					color="primary"
+					spin
+					:size="28"
+				/>
+				<KIcon name="/static/icon-sample.png" :size="28" label="本地图片" />
+			</view>
+			<KButton
+				v-for="kind in types"
+				:key="kind"
+				class="actions-item"
+				:type="kind"
+				:text="kind"
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="图标按钮"
+				icon="check-line"
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="动态加载"
+				:loading="loading"
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="success"
+				text="朴素按钮"
+				plain
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="禁用按钮"
+				disabled
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="始终加载"
+				loading
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="渐变按钮"
+				gradient
+				shadow
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="小按钮"
+				size="small"
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				text="通栏大按钮"
+				size="large"
+				block
+				round
+				@click="count"
+			/>
+			<KButton
+				class="actions-item"
+				type="primary"
+				icon="check-line"
+				circle
+				label="确认"
+				@click="count"
+			/>
+			<KButton class="actions-item" type="primary" @click="count"
+				>文本插槽按钮</KButton
+			>
+		</KConfig>
+	</view>
+</template>
+<style lang="scss">
+@use '../../uni_modules/kit-ui/theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'actions-page',
+	(
+		'background-color': 'bg-color-page',
+	)
+);
+@include theme.k-theme(
+	'actions-title',
+	(
+		'color': 'text-color-primary',
+	)
+);
+@include theme.k-theme(
+	'actions-note',
+	(
+		'color': 'text-color-secondary',
+	)
+);
+.actions-page {
+	padding: 20px;
+}
+.actions-title {
+	font-size: 22px;
+	font-weight: bold;
+	margin-bottom: 16px;
+}
+.actions-note {
+	font-size: 14px;
+	margin-bottom: 16px;
+}
+.actions-controls {
+	flex-direction: row;
+}
+.actions-control {
+	font-size: 14px;
+	margin-bottom: 12px;
+}
+.actions-row {
+	flex-direction: row;
+	justify-content: space-between;
+	margin-bottom: 20px;
+}
+.actions-item {
+	margin-bottom: 12px;
+}
+</style>

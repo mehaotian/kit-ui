@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue'
+import { themeTokens } from '../../uni_modules/kit-ui/theme/tokens.ts'
+import KForm from '../../uni_modules/kit-ui/components/k-form/k-form.uvue'
+import KFormItem from '../../uni_modules/kit-ui/components/k-form-item/k-form-item.uvue'
+import KInput from '../../uni_modules/kit-ui/components/k-input/k-input.uvue'
+import KTextarea from '../../uni_modules/kit-ui/components/k-textarea/k-textarea.uvue'
+import KCheckboxGroup from '../../uni_modules/kit-ui/components/k-checkbox-group/k-checkbox-group.uvue'
+import KCheckbox from '../../uni_modules/kit-ui/components/k-checkbox/k-checkbox.uvue'
+import KRadioGroup from '../../uni_modules/kit-ui/components/k-radio-group/k-radio-group.uvue'
+import KRadio from '../../uni_modules/kit-ui/components/k-radio/k-radio.uvue'
+import KSwitch from '../../uni_modules/kit-ui/components/k-switch/k-switch.uvue'
+import KButton from '../../uni_modules/kit-ui/components/k-button/k-button.uvue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import type {
+	KFormExpose,
+	FormRules,
+} from '../../uni_modules/kit-ui/components/k-form/form.type.ts'
+import type { ChoiceValue } from '../../uni_modules/kit-ui/components/k-checkbox-group/model.ts'
+const form = ref<KFormExpose | null>(null)
+const model = reactive({
+	name: '',
+	role: 0 as ChoiceValue,
+	hobbies: [] as ChoiceValue[],
+	notify: false,
+	bio: '',
+})
+const rules: FormRules = {
+	name: [
+		{ required: true, trigger: ['blur', 'change'], message: '请输入姓名' },
+	],
+	role: [{ required: true }],
+	hobbies: [{ required: true, type: 'array', message: '请选择爱好' }],
+	notify: [{ required: true, type: 'boolean' }],
+	bio: [{ minLength: 5, trigger: 'blur', message: '介绍至少 5 个字符' }],
+}
+const disabled = ref(false),
+	dark = ref(false),
+	log = ref('尚未提交')
+const palette = computed(() => themeTokens[dark.value ? 'dark' : 'light'])
+async function submit() {
+	log.value = (await form.value?.submit()) ? '提交成功' : '请检查字段错误'
+}
+</script>
+<template>
+	<KConfig :mode="dark ? 'dark' : 'light'">
+		<view class="form-demo" :style="{ backgroundColor: palette.bgColorPage }">
+			<text class="form-demo-title" :style="{ color: palette.textColorPrimary }"
+				>表单与输入选择</text
+			>
+			<KButton :text="dark ? '切换亮色' : '切换暗色'" @click="dark = !dark" />
+			<KButton
+				:text="disabled ? '启用表单' : '禁用表单'"
+				@click="disabled = !disabled"
+			/>
+			<KForm
+				ref="form"
+				:model="model"
+				:rules="rules"
+				:disabled="disabled"
+				label-position="top"
+			>
+				<KFormItem label="姓名" prop="name" required
+					><KInput
+						v-model="model.name"
+						label="姓名"
+						placeholder="请输入姓名"
+						clearable
+				/></KFormItem>
+				<KFormItem label="身份（0 是有效值）" prop="role"
+					><KRadioGroup v-model="model.role"
+						><KRadio :name="0" label="访客" /><KRadio
+							name="member"
+							label="会员" /><KRadio
+							name="disabled"
+							label="禁用选项"
+							disabled /></KRadioGroup
+				></KFormItem>
+				<KFormItem label="爱好（最多两项）" prop="hobbies"
+					><KCheckboxGroup v-model="model.hobbies" :max="2"
+						><KCheckbox name="read" label="阅读" /><KCheckbox
+							name="sport"
+							label="运动" /><KCheckbox
+							name="music"
+							label="音乐" /></KCheckboxGroup
+				></KFormItem>
+				<KFormItem label="接收通知（false 也是有效值）" prop="notify"
+					><KSwitch v-model="model.notify" label="接收通知"
+				/></KFormItem>
+				<KFormItem label="介绍" prop="bio" content-align="top"
+					><KTextarea
+						v-model="model.bio"
+						label="介绍"
+						placeholder="输入个人介绍"
+						:maxlength="80"
+						show-word-limit
+						clearable
+				/></KFormItem>
+			</KForm>
+			<KButton text="校验提交" @click="submit" />
+			<KButton text="清除校验" @click="form?.clearValidate()" />
+			<text :style="{ color: palette.textColorSecondary }">{{ log }}</text>
+		</view>
+	</KConfig>
+</template>
+<style>
+.form-demo {
+	padding: 20px;
+}
+.form-demo-title {
+	font-size: 22px;
+	font-weight: bold;
+	margin-bottom: 16px;
+}
+</style>

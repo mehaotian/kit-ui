@@ -1,0 +1,136 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useKitTheme } from '../../theme/context.ts'
+import { resolveIconColor } from '../k-icon/model.ts'
+import { loadingSize } from './model.ts'
+const props = withDefaults(
+	defineProps<{
+		type?: string
+		size?: string | number
+		color?: string
+		trackColor?: string
+		speed?: number
+	}>(),
+	{ type: 'spinner', size: 'md', color: 'primary', trackColor: '', speed: 800 },
+)
+const theme = useKitTheme(),
+	paused = ref(false)
+onHide(() => {
+	paused.value = true
+})
+onShow(() => {
+	paused.value = false
+})
+const type = computed(() =>
+	['spinner', 'dots', 'bands', 'wave', 'pulse'].includes(props.type)
+		? props.type
+		: 'spinner',
+)
+const color = computed(() => resolveIconColor(props.color, theme.tokens.value))
+const count = computed(() =>
+	type.value === 'dots'
+		? 3
+		: type.value === 'wave' || type.value === 'bands'
+			? 5
+			: 0,
+)
+const style = computed(() => ({
+	width: loadingSize(props.size),
+	height: loadingSize(props.size),
+	borderColor:
+		type.value === 'spinner'
+			? props.trackColor || theme.tokens.value.borderColor
+			: 'transparent',
+	borderLeftColor: type.value === 'spinner' ? color.value : 'transparent',
+	backgroundColor: type.value === 'pulse' ? color.value : 'transparent',
+	animationDuration:
+		type.value === 'spinner'
+			? `${Number.isFinite(props.speed) && props.speed > 0 ? props.speed : 800}ms`
+			: undefined,
+	animationPlayState: paused.value || props.speed <= 0 ? 'paused' : 'running',
+}))
+</script>
+<template>
+	<view
+		class="k-loading-motion"
+		:class="`k-loading-motion--${type}`"
+		:style="style"
+	>
+		<view
+			v-for="index in count"
+			:key="index"
+			class="k-loading-piece"
+			:class="`k-loading-piece--${type}`"
+			:style="{
+				backgroundColor: color,
+				animationDelay: `${(index - 1) * 0.12}s`,
+				animationPlayState: paused ? 'paused' : 'running',
+			}"
+		/>
+	</view>
+</template>
+<style>
+.k-loading-motion {
+	flex-direction: row;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	box-sizing: border-box;
+}
+.k-loading-motion--spinner {
+	border-width: 2px;
+	border-style: solid;
+	border-radius: 100px;
+	animation: k-loading-spin 0.8s linear infinite;
+}
+.k-loading-motion--pulse {
+	border-radius: 100px;
+	animation: k-loading-pulse 1.2s ease-in-out infinite;
+}
+.k-loading-piece--dots {
+	width: 22%;
+	height: 22%;
+	border-radius: 100px;
+	animation: k-loading-pulse 1s ease-in-out infinite;
+}
+.k-loading-piece--bands,
+.k-loading-piece--wave {
+	width: 12%;
+	height: 70%;
+	border-radius: 100px;
+	animation: k-loading-wave 1s ease-in-out infinite;
+}
+.k-loading-piece--bands {
+	animation-duration: 1.4s;
+}
+@keyframes k-loading-spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes k-loading-pulse {
+	0%,
+	100% {
+		opacity: 0.35;
+		transform: scale(0.65);
+	}
+	50% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+@keyframes k-loading-wave {
+	0%,
+	100% {
+		opacity: 0.4;
+		transform: scaleY(0.45);
+	}
+	50% {
+		opacity: 1;
+		transform: scaleY(1);
+	}
+}
+</style>

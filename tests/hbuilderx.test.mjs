@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildErrors } from '../scripts/lib/hbuilderx.mts'
+import { buildErrors, runningPlatforms } from '../scripts/lib/hbuilderx.mts'
+
+test('构建前识别 GUI 运行会话，状态不明时拒绝清除输出', () => {
+	assert.deepEqual(
+		runningPlatforms(
+			'19:00:00.000 {"success":true,"running":[{"platform":"app-android"}]}',
+		),
+		['app-android'],
+	)
+	assert.deepEqual(runningPlatforms('{"success":true,"running":[]}'), [])
+	assert.throws(() => runningPlatforms('状态查询失败'))
+	assert.throws(() => runningPlatforms('{"success":false,"running":[]}'))
+})
 
 test('CLI 返回 0 的参数错误不能冒充构建成功', () => {
 	assert.ok(
@@ -13,8 +25,36 @@ test('CLI 返回 0 的参数错误不能冒充构建成功', () => {
 	)
 	assert.ok(buildErrors('web', 0, '编译成功。', ['index.html']).length)
 	assert.deepEqual(
-		buildErrors('web', 0, '编译成功。导出Web成功', ['index.html']),
+		buildErrors(
+			'web',
+			0,
+			'蒸汽模式 默认 script lang：ts 编译成功。导出Web成功',
+			['index.html', 'assets/app.js'],
+		),
 		[],
+	)
+})
+
+test('纯 TS Web 最终导出不依赖 UTS 中间成功日志，仍拒绝缺失 JS/入口和错误日志', () => {
+	const log =
+		'编译器版本：5.42（uni-app x）蒸汽模式 当前 uvue/vue 文件默认 script lang：ts 导出Web成功'
+	const files = ['index.html', 'assets/app.js', 'assets/app.css']
+	assert.deepEqual(buildErrors('web', 0, log, files), [])
+	assert.ok(buildErrors('web', 0, log, ['index.html']).length)
+	assert.ok(buildErrors('web', 0, log, ['assets/app.js']).length)
+	assert.ok(buildErrors('web', 0, log + ' Build failed', files).length)
+	assert.ok(buildErrors('web', 1, log, files).length)
+})
+
+test('Web 导出成功也不能将旧 VDOM 或非 TS 编译冒充蒸汽结果', () => {
+	const files = ['index.html', 'assets/app.js']
+	assert.ok(
+		buildErrors('web', 0, 'VDOM模式 默认 script lang：ts 导出Web成功', files)
+			.length,
+	)
+	assert.ok(
+		buildErrors('web', 0, '蒸汽模式 默认 script lang：uts 导出Web成功', files)
+			.length,
 	)
 })
 

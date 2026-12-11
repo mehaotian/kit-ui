@@ -1,168 +1,49 @@
-# k-loading 加载组件
+# k-loading 加载指示
 
-用于页面和区块的加载中状态，支持多种加载样式和自定义配置。
+统一加载动画与可选提示文字，可水平或竖向组合。
 
 ## 基础用法
 
 ```vue
 <template>
   <k-loading />
+  <k-loading type="dots" color="success" :size="24" />
+  <k-loading text="正在加载" :vertical="false" />
 </template>
 ```
 
-## 加载样式
+## 使用说明
 
-支持四种加载样式：
-
-- `spinner`：旋转圆圈（默认）
-- `dots`：点状加载
-- `bars`：条状加载
-- `pulse`：脉冲加载
-
-```vue
-<template>
-  <k-loading type="spinner" />
-  <k-loading type="dots" />
-  <k-loading type="bars" />
-  <k-loading type="pulse" />
-</template>
-```
-
-## 尺寸设置
-
-### 预定义尺寸
-
-```vue
-<template>
-  <k-loading size="xs" />
-  <k-loading size="sm" />
-  <k-loading size="md" />
-  <k-loading size="lg" />
-  <k-loading size="xl" />
-</template>
-```
-
-### 自定义尺寸
-
-```vue
-<template>
-  <k-loading size="24" />
-  <k-loading size="32px" />
-  <k-loading size="2em" />
-</template>
-```
-
-## 颜色主题
-
-### 预定义颜色
-
-```vue
-<template>
-  <k-loading color="primary" />
-  <k-loading color="success" />
-  <k-loading color="warning" />
-  <k-loading color="danger" />
-  <k-loading color="info" />
-</template>
-```
-
-### 自定义颜色
-
-```vue
-<template>
-  <k-loading color="#FF6B6B" />
-  <k-loading color="rgb(255, 107, 107)" />
-</template>
-```
-
-## 加载文本
-
-```vue
-<template>
-  <k-loading text="加载中..." />
-  <k-loading type="dots" text="请稍候" />
-</template>
-```
-
-## 布局方向
-
-```vue
-<template>
-  <!-- 垂直布局（默认） -->
-  <k-loading text="加载中..." :vertical="true" />
-  
-  <!-- 水平布局 -->
-  <k-loading text="加载中..." :vertical="false" />
-</template>
-```
-
-## 遮罩模式
-
-```vue
-<template>
-  <k-loading 
-    :overlay="true"
-    text="加载中..."
-    :close-on-click-overlay="true"
-    @close="handleClose"
-  />
-</template>
-
-<script setup>
-const handleClose = () => {
-  console.log('遮罩被关闭')
-}
-</script>
-```
-
-## 自定义样式
-
-```vue
-<template>
-  <k-loading 
-    custom-style="margin: 20px; padding: 10px;"
-  />
-</template>
-```
+只有图形时直接渲染动画；有文案时增加组合布局。动画在页面隐藏时暂停，组件不创建持续 JS 计时器。复杂业务加载状态由应用或 List 管理。
 
 ## API
 
 ### Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| type | 加载样式类型 | `'spinner' \| 'dots' \| 'bars' \| 'pulse'` | `'spinner'` |
-| size | 尺寸 | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| string` | `'md'` |
-| color | 颜色主题 | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| string` | `'primary'` |
-| text | 加载文本 | `string` | `''` |
-| overlay | 是否显示全屏遮罩 | `boolean` | `false` |
-| overlayColor | 遮罩背景色 | `string` | `'rgba(0, 0, 0, 0.5)'` |
-| closeOnClickOverlay | 点击遮罩是否可关闭 | `boolean` | `false` |
-| customStyle | 自定义样式 | `string` | `''` |
-| vertical | 是否垂直排列 | `boolean` | `true` |
+| 属性        | 类型               | 默认值      | 说明                                  |
+| ----------- | ------------------ | ----------- | ------------------------------------- |
+| type        | `string`           | `'spinner'` | spinner / dots / bands / pulse / wave |
+| size        | `string \| number` | `'md'`      | xs / sm / md / lg / xl 或数值/长度    |
+| color       | `string`           | `'primary'` | 语义颜色或实色                        |
+| text        | `string`           | `''`        | 显示文案                              |
+| textSize    | `string \| number` | `''`        | 文案字号；空时使用主题基础字号        |
+| customStyle | `string`           | `''`        | 根节点附加样式                        |
+| vertical    | `boolean`          | `true`      | 有 text 时竖向排列，false 为水平      |
 
 ### Events
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| close | 遮罩关闭时触发 | - |
+无组件自定义事件。
 
-## 尺寸对照表
+### Slots
 
-| 尺寸 | 加载器大小 | 文本大小 |
-| --- | --- | --- |
-| xs | 16px | 12px |
-| sm | 20px | 14px |
-| md | 24px | 16px |
-| lg | 32px | 18px |
-| xl | 40px | 20px |
+无插槽。
 
-## 颜色对照表
+## 主题与平台
 
-| 颜色 | 色值 |
-| --- | --- |
-| primary | #007AFF |
-| success | #34C759 |
-| warning | #FF9500 |
-| danger | #FF3B30 |
-| info | #5AC8FA |
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
+
+## 完整示例
+
+[正式loading演示](../../../../pages-demo/loading/loading.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
+
+包含：基础用法、不同尺寸、自定义尺寸、主题颜色、自定义颜色、带文本、文字大小控制、水平布局、组合样式。

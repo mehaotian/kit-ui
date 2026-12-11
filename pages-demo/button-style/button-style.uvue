@@ -1,8 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex:1">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">Button|按钮-样式覆盖</text>
 				<text class="page-desc">原生 button 复用 k-button 样式体系</text>
@@ -12,13 +25,25 @@
 				<view class="section-title">
 					<text class="title-text">基础覆盖</text>
 				</view>
-				<view class="demo-content demo-column">
-					<button class="k-btn-native kit-ui--root k-button k-button--primary"
-						hover-class="k-button--primary--active">原生主要按钮</button>
-					<button class="k-btn-native kit-ui--root k-button k-button--danger k-button--plain"
-						hover-class="k-button--plain--danger--active">原生镂空按钮</button>
-					<button class="k-btn-native kit-ui--root k-button k-button--primary k-button--gradient"
-						hover-class="k-button--gradient--primary--active">原生渐变按钮</button>
+				<view class="demo-content native-button-grid">
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--primary"
+						hover-class="k-button--primary--active"
+					>
+						原生主要按钮
+					</button>
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--danger k-button--plain"
+						hover-class="k-button--plain--danger--active"
+					>
+						原生镂空按钮
+					</button>
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--primary k-button--gradient"
+						hover-class="k-button--gradient--primary--active"
+					>
+						原生渐变按钮
+					</button>
 				</view>
 			</view>
 
@@ -26,13 +51,25 @@
 				<view class="section-title">
 					<text class="title-text">尺寸与状态覆盖</text>
 				</view>
-				<view class="demo-content demo-column">
-					<button class="k-btn-native kit-ui--root k-button k-button--warning k-button--small"
-						hover-class="k-button--warning--active">原生小号按钮</button>
-					<button class="k-btn-native kit-ui--root k-button k-button--primary k-button--large"
-						hover-class="k-button--primary--active">原生大号按钮</button>
-					<button class="k-btn-native kit-ui--root k-button k-button--default k-button--disabled"
-						disabled>原生禁用按钮</button>
+				<view class="demo-content native-button-grid">
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--warning k-button--small"
+						hover-class="k-button--warning--active"
+					>
+						原生小号按钮
+					</button>
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--primary k-button--large"
+						hover-class="k-button--primary--active"
+					>
+						原生大号按钮
+					</button>
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--default k-button--disabled"
+						disabled
+					>
+						原生禁用按钮
+					</button>
 				</view>
 			</view>
 
@@ -40,57 +77,150 @@
 				<view class="section-title">
 					<text class="title-text">平台能力示例</text>
 				</view>
-				<view class="demo-content demo-column">
+				<view class="demo-content native-button-grid">
 					<!-- #ifdef MP-WEIXIN -->
-					<button class="k-btn-native kit-ui--root k-button k-button--success" open-type="getPhoneNumber"
-						hover-class="k-button--success--active" @getphonenumber="handleGetPhoneNumber">微信平台能力按钮</button>
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--success"
+						open-type="getPhoneNumber"
+						hover-class="k-button--success--active"
+						@getphonenumber="handleGetPhoneNumber"
+					>
+						微信平台能力按钮
+					</button>
 					<!-- #endif -->
 
 					<!-- #ifndef MP-WEIXIN -->
-					<button class="k-btn-native kit-ui--root k-button k-button--success"
-						hover-class="k-button--success--active" @click="handleNativeAbilityFallback">平台能力示例（当前平台不支持）</button>
+					<button
+						class="k-btn-native kit-ui--root k-button k-button--success"
+						hover-class="k-button--success--active"
+						@click="handleNativeAbilityFallback"
+					>
+						平台能力示例（当前平台不支持）
+					</button>
 					<!-- #endif -->
 				</view>
 			</view>
+			<view class="section">
+				<view class="section-title"
+					><text class="title-text">组件样式透传</text
+					><text class="page-desc"
+						>文字、图标、插槽三种内容均支持 class/style 布局定制</text
+					></view
+				>
+				<view class="native-button-grid">
+					<k-button
+						type="primary"
+						text="文字定制"
+						class="custom-demo-button"
+						:style="{ flex: 1 }"
+					/>
+					<k-button
+						type="success"
+						text="图标定制"
+						icon="check-line"
+						class="custom-demo-button"
+						:style="{ flex: 1 }"
+					/>
+				</view>
+				<k-button
+					type="primary"
+					class="custom-demo-button"
+					:style="{ width: '100%', marginTop: '12px' }"
+					>插槽定制，铺满容器</k-button
+				>
+			</view>
+
+			<view class="section"
+				><view class="section-title"
+					><text class="title-text">组合样式与原生提交</text
+					><text class="page-desc"
+						>尺寸、形状、语义和原生表单能力可独立组合</text
+					></view
+				>
+				<view class="native-button-grid">
+					<button class="k-button k-button--primary k-button--round">
+						圆角主要
+					</button>
+					<button
+						class="k-button k-button--success k-button--plain k-button--round"
+					>
+						圆角描边
+					</button>
+					<button
+						class="k-button k-button--primary k-button--circle k-button--small"
+						aria-label="添加"
+					>
+						+
+					</button>
+					<button class="k-button k-button--warning k-button--shadow">
+						强调操作
+					</button>
+				</view>
+				<form @submit="submitNative">
+					<input
+						name="remark"
+						class="native-demo-input"
+						placeholder="输入备注，体验原生表单提交"
+					/>
+					<button
+						form-type="submit"
+						class="k-button k-button--primary k-button--block"
+					>
+						提交表单
+					</button>
+				</form>
+				<text class="page-desc">{{ nativeResult }}</text></view
+			>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script>
-	export default {
-		data() {
-			return {}
-		},
-		methods: {
-			/**
-			 * 处理非微信平台的能力演示点击提示
-			 */
-			handleNativeAbilityFallback() {
-				uni.showToast({
-					title: '当前平台不支持该开放能力',
-					icon: 'none',
-					duration: 1800
-				});
-			},
-			/**
-			 * 处理微信平台 getPhoneNumber 回调事件
-			 */
-			handleGetPhoneNumber(event : any) {
-				console.log('getPhoneNumber 回调:', event);
-				uni.showToast({
-					title: '已触发微信 getPhoneNumber 回调',
-					icon: 'none',
-					duration: 1800
-				});
-			}
-		}
-	}
+<script setup lang="ts">
+const nativeResult = ref('尚未提交')
+function submitNative(event: { detail: { value: Record<string, unknown> } }) {
+	nativeResult.value = '提交内容：' + JSON.stringify(event.detail.value)
+}
+
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+const handleNativeAbilityFallback = () =>
+	uni.showToast({
+		title: '当前平台不支持该开放能力',
+		icon: 'none',
+		duration: 1800,
+	})
+function handleGetPhoneNumber(event: unknown) {
+	console.log('getPhoneNumber 回调:', event)
+	uni.showToast({ title: '已触发微信 getPhoneNumber 回调', icon: 'none' })
+}
 </script>
 
 <style lang="scss">
-	.k-btn-native {
-		margin: 10px 0;
-	}
+.k-btn-native {
+	margin: 0;
+}
+</style>
+
+<style>
+.custom-demo-button {
+	border-radius: 12px;
+}
+.native-button-grid {
+	flex-direction: row;
+	flex-wrap: wrap;
+	column-gap: 10px;
+	row-gap: 12px;
+	align-items: center;
+}
+.native-demo-input {
+	margin: 16px 0 12px;
+	height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--k-border-color);
+	border-radius: 10px;
+	background-color: var(--k-bg-color);
+	color: var(--k-text-color-primary);
+}
 </style>

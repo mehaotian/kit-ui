@@ -2,25 +2,29 @@
   "name": "kit-ui",
   "version": "1.0.0",
   "description": "kit-ui 组件库 - 基于 uni-app x 的跨端组件库",
-  "main": "main.uts",
+  "main": "main.ts",
   "scripts": {
-    "check": "npm run typecheck && npm run format:check && npm run quality && npm test",
-    "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md examples/vapor/README.md \"examples/vapor/*.{ts,json,html}\" \"examples/vapor/{components,pages}/**/*.uvue\" examples/vapor/App.uvue",
-    "format": "prettier --write AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"scripts/test-*.mjs\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md examples/vapor/README.md \"examples/vapor/*.{ts,json,html}\" \"examples/vapor/{components,pages}/**/*.uvue\" examples/vapor/App.uvue",
+    "check": "npm run typecheck && npm run format:check && npm run check:theme && npm run check:icons && npm run quality && npm test",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.theme.json && node --experimental-strip-types scripts/check-demos.mts",
+    "format:check": "prettier --check AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md examples/vapor/README.md \"examples/vapor/*.{ts,json,html}\" \"examples/vapor/{components,pages}/**/*.uvue\" examples/vapor/App.uvue tsconfig.theme.json \"uni_modules/kit-ui/theme/*.ts\" uni_modules/kit-ui/theme/index.scss uni_modules/kit-ui/components/k-config/k-config.uvue uni_modules/kit-ui/components/k-config/README.md pages-demo/config/config.uvue pages-demo/input/input.uvue pages-demo/cell/cell.uvue \"uni_modules/kit-ui/components/k-icon/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-button/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-input/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-cell/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-cell-group/*.{uvue,md}\" \"uni_modules/kit-ui/components/{k-form,k-form-item,k-checkbox,k-checkbox-group,k-radio,k-radio-group,k-switch,k-textarea}/*.{ts,uvue,md}\" \"pages-demo/{form,form-validate,checkbox,radio,switch,textarea}/*.uvue\" \"uni_modules/kit-ui/components/{k-rate,k-slider,k-overlay,k-popup,k-modal,k-toast,k-ring-spinner,k-loading,k-load-more}/*.{ts,uvue,md}\" \"pages-demo/{rate,slider,popup,modal,toast,loading,load-more}/*.uvue\" \"uni_modules/kit-ui/components/{k-tabs,k-tab-pane,k-tabs-nav-wrap,k-swiper,k-swiper-item,k-swiper-item-body,k-navbar,k-image,k-badge}/*.{ts,uvue,md}\" \"pages-demo/{tabs,swiper,navbar,navbar-composite,image,badge}/*.uvue\" \"uni_modules/kit-ui/components/{k-text,k-avatar,k-empty,k-tag,k-divider,k-card,k-row,k-col,k-grid,k-grid-item,k-timeline,k-timeline-item}/*.{ts,uvue,md}\" \"pages-demo/{text,avatar,empty,tag,divider,card,layout,grid,timeline}/*.uvue\" pages-demo/demo-images.ts \"uni_modules/kit-ui/components/{k-collapse,k-collapse-item,k-list,k-pull-refresh}/*.{ts,uvue,md}\" \"pages-demo/{collapse,list,pull-refresh}/*.uvue\" \"pages-demo/**/*.{uvue,ts,scss}\" \"uni_modules/kit-ui/components/k-button/*.scss\" scripts/demo-scenarios.json scripts/component-compatibility.json main.ts App.uvue uni.scss manifest.json pages.json theme.json \"pages/**/*.uvue\"",
+    "format": "prettier --write AGENTS.md README.md package.json package-lock.json project.config.json tsconfig.json .prettierrc.json .github/workflows/quality.yml \"scripts/**/*.mts\" \"tests/**/*.mjs\" \"docs/*.md\" scripts/README.md \".cursor/**/*.md\" \".cursor/**/*.mdc\" CHANGELOG.md uni_modules/kit-ui/package.json uni_modules/kit-ui/readme.md examples/vapor/README.md \"examples/vapor/*.{ts,json,html}\" \"examples/vapor/{components,pages}/**/*.uvue\" examples/vapor/App.uvue tsconfig.theme.json \"uni_modules/kit-ui/theme/*.ts\" uni_modules/kit-ui/theme/index.scss uni_modules/kit-ui/components/k-config/k-config.uvue uni_modules/kit-ui/components/k-config/README.md pages-demo/config/config.uvue pages-demo/input/input.uvue pages-demo/cell/cell.uvue \"uni_modules/kit-ui/components/k-icon/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-button/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-input/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-cell/*.{ts,uvue,md}\" \"uni_modules/kit-ui/components/k-cell-group/*.{uvue,md}\" \"uni_modules/kit-ui/components/{k-form,k-form-item,k-checkbox,k-checkbox-group,k-radio,k-radio-group,k-switch,k-textarea}/*.{ts,uvue,md}\" \"pages-demo/{form,form-validate,checkbox,radio,switch,textarea}/*.uvue\" \"uni_modules/kit-ui/components/{k-rate,k-slider,k-overlay,k-popup,k-modal,k-toast,k-ring-spinner,k-loading,k-load-more}/*.{ts,uvue,md}\" \"pages-demo/{rate,slider,popup,modal,toast,loading,load-more}/*.uvue\" \"uni_modules/kit-ui/components/{k-tabs,k-tab-pane,k-tabs-nav-wrap,k-swiper,k-swiper-item,k-swiper-item-body,k-navbar,k-image,k-badge}/*.{ts,uvue,md}\" \"pages-demo/{tabs,swiper,navbar,navbar-composite,image,badge}/*.uvue\" \"uni_modules/kit-ui/components/{k-text,k-avatar,k-empty,k-tag,k-divider,k-card,k-row,k-col,k-grid,k-grid-item,k-timeline,k-timeline-item}/*.{ts,uvue,md}\" \"pages-demo/{text,avatar,empty,tag,divider,card,layout,grid,timeline}/*.uvue\" pages-demo/demo-images.ts \"uni_modules/kit-ui/components/{k-collapse,k-collapse-item,k-list,k-pull-refresh}/*.{ts,uvue,md}\" \"pages-demo/{collapse,list,pull-refresh}/*.uvue\" \"pages-demo/**/*.{uvue,ts,scss}\" \"uni_modules/kit-ui/components/k-button/*.scss\" scripts/demo-scenarios.json scripts/component-compatibility.json main.ts App.uvue uni.scss manifest.json pages.json theme.json \"pages/**/*.uvue\"",
     "quality": "node --experimental-strip-types scripts/check-project.mts",
     "quality:baseline": "node --experimental-strip-types scripts/check-project.mts --update-baseline",
     "doctor": "node --experimental-strip-types scripts/doctor.mts",
     "doctor:strict": "node --experimental-strip-types scripts/doctor.mts --strict",
-    "test": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/*.test.mjs",
-    "test:slider": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/slider.test.mjs",
-    "test:rate": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/rate.test.mjs",
-    "test:icons": "node --experimental-strip-types --import ./scripts/test-register.mjs --test tests/icons.test.mjs",
-    "generate:icons": "node scripts/generate-icon-config.js",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:slider": "node --experimental-strip-types --test tests/slider.test.mjs",
+    "test:rate": "node --experimental-strip-types --test tests/rate.test.mjs",
+    "test:icons": "node --experimental-strip-types --test tests/icons.test.mjs",
+    "generate:icons": "node --experimental-strip-types scripts/generate-icons.mts",
     "check:icon-pairs": "node scripts/check-icon-pairs.js",
     "doctor:sample": "node --experimental-strip-types scripts/doctor.mts --project examples/vapor --strict",
     "vapor:prepare": "node --experimental-strip-types scripts/prepare-vapor.mts",
-    "vapor:build": "node --experimental-strip-types scripts/build-vapor.mts"
+    "vapor:build": "node --experimental-strip-types scripts/build-vapor.mts",
+    "generate:theme": "node --experimental-strip-types scripts/generate-theme.mts",
+    "check:theme": "node --experimental-strip-types scripts/generate-theme.mts --check",
+    "check:icons": "node --experimental-strip-types scripts/generate-icons.mts --check",
+    "foundation:verify": "node --experimental-strip-types scripts/verify-foundation.mts"
   },
   "keywords": [
     "uni-app",
@@ -48,10 +52,12 @@
     "scripts": {}
   },
   "devDependencies": {
+    "@dcloudio/uni-app-x": "0.7.137",
     "@iconify-json/ant-design": "^1.2.5",
     "@types/node": "22.14.0",
     "prettier": "3.6.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vue": "3.4.21"
   },
   "private": true
 }

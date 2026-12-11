@@ -1,8 +1,21 @@
 <template>
 	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
-	<!-- #endif -->
-		<view class="page">
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-collapse-item 折叠面板</text>
 				<text class="page-desc">可以折叠/展开的内容区域</text>
@@ -14,7 +27,9 @@
 				</view>
 				<view class="demo-content">
 					<k-collapse-item title="这是一个折叠面板">
-						<k-text>这里是折叠面板的内容。可以放置任意的内容，包括文字、图片、其他组件等。当点击标题时，内容会展开或收起。</k-text>
+						<k-text
+							>这里是折叠面板的内容。可以放置任意的内容，包括文字、图片、其他组件等。当点击标题时，内容会展开或收起。</k-text
+						>
 					</k-collapse-item>
 				</view>
 			</view>
@@ -22,11 +37,16 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">默认展开</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过 expanded 属性控制默认展开状态</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过 expanded 属性控制默认展开状态</k-text
+					>
 				</view>
 				<view class="demo-content">
 					<k-collapse-item title="默认展开的面板" :expanded="true">
-						<k-text>这个面板默认是展开状态。你可以通过设置 expanded 属性为 true 来实现默认展开。</k-text>
+						<k-text
+							>这个面板默认是展开状态。你可以通过设置 expanded 属性为 true
+							来实现默认展开。</k-text
+						>
 					</k-collapse-item>
 				</view>
 			</view>
@@ -34,7 +54,9 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">禁用状态</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过 disabled 属性禁用折叠面板</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过 disabled 属性禁用折叠面板</k-text
+					>
 				</view>
 				<view class="demo-content">
 					<k-collapse-item title="禁用的折叠面板" :disabled="true">
@@ -46,10 +68,12 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">自定义图标位置</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过 icon-position 属性设置图标位置</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过 icon-position 属性设置图标位置</k-text
+					>
 				</view>
 				<view class="demo-content">
-					<k-collapse-item title="图标在左侧" icon-position="left" >
+					<k-collapse-item title="图标在左侧" icon-position="left">
 						<k-text>这个面板的图标位置在左侧。</k-text>
 					</k-collapse-item>
 					<view class="demo-gap"></view>
@@ -62,18 +86,33 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">自定义标题</k-text>
-					<k-text class="demo-desc" size="12" color="#999">通过 title 插槽自定义标题内容</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>通过 title 插槽自定义标题内容</k-text
+					>
 				</view>
 				<view class="demo-content">
-					<k-collapse-item >
+					<k-collapse-item>
 						<template #title>
-							<k-cell title='自定义标题' label="测试标题" right-text="点击切换" custom-style="padding-right:0;">
+							<k-cell
+								title="自定义标题"
+								label="测试标题"
+								right-text="点击切换"
+								custom-style="padding:12px 0;"
+							>
 								<template #icon>
-									<k-image shape="round" class="image-icon" src="https://picsum.photos/200/200?random=1" width="35px" height="35px"></k-image>
+									<k-image
+										shape="round"
+										class="image-icon"
+										src="https://cdn.devimg.cn/photo/640/480?scene=product&seed=kit-ui-collapse-0&format=png"
+										width="35px"
+										height="35px"
+									></k-image>
 								</template>
 							</k-cell>
 						</template>
-						<k-text>这里使用了自定义的标题插槽，可以添加图标、徽章等元素。</k-text>
+						<k-text
+							>这里使用了自定义的标题插槽，可以添加图标、徽章等元素。</k-text
+						>
 					</k-collapse-item>
 				</view>
 			</view>
@@ -81,108 +120,119 @@
 			<view class="section">
 				<view class="section-title">
 					<k-text size="16">手风琴模式</k-text>
-					<k-text class="demo-desc" size="12" color="#999">同时只允许打开一个</k-text>
+					<k-text class="demo-desc" size="12" color="#999"
+						>同时只允许打开一个</k-text
+					>
 				</view>
 				<view class="demo-content">
 					<k-collapse accordion @change="change">
-						<k-collapse-item v-for="item in collapseList" :name="item.name" :key="item.name" :expanded="item.expanded" :title="item.title">
-							<k-text>{{item.name}}{{item.content}}</k-text>
+						<k-collapse-item
+							v-for="item in collapseList"
+							:name="item.name"
+							:key="item.name"
+							:expanded="item.expanded"
+							:title="item.title"
+						>
+							<k-text>{{ item.name }}{{ item.content }}</k-text>
 						</k-collapse-item>
 					</k-collapse>
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 </template>
 
-<script setup lang="uts">
-	import { ref } from 'vue'
-	let value = ref('1')
+<script setup lang="ts">
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import { ref } from 'vue'
+let value = ref('1')
 
-	// 多个面板数据
-	type CollapseItem = {
-		name : string
-		title : string
-		content : string
-		expanded : boolean
-	}
+// 多个面板数据
+type CollapseItem = {
+	name: string
+	title: string
+	content: string
+	expanded: boolean
+}
 
-	const collapseList = ref<CollapseItem[]>([
-		{
-			name: '1',
-			title: '面板 1',
-			content: '这是第一个面板的内容，包含一些基础信息和说明文字。',
-			expanded: false
-		},
-		{
-			name: '2',
-			title: '面板 2',
-			content: '这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍。',
-			expanded: true
-		},
-		{
-			name: '3',
-			title: '面板 3',
-			content: '这是第三个面板的内容，提供了额外的配置选项和使用说明。',
-			expanded: false
-		}
-	])
+const collapseList = ref<CollapseItem[]>([
+	{
+		name: '1',
+		title: '面板 1',
+		content: '这是第一个面板的内容，包含一些基础信息和说明文字。',
+		expanded: false,
+	},
+	{
+		name: '2',
+		title: '面板 2',
+		content:
+			'这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍这是第二个面板的内容，展示了更多详细的功能介绍。',
+		expanded: true,
+	},
+	{
+		name: '3',
+		title: '面板 3',
+		content: '这是第三个面板的内容，提供了额外的配置选项和使用说明。',
+		expanded: false,
+	},
+])
 
-	const onCollapseChange = (index : number, expanded : boolean) => {
-		collapseList.value[index].expanded = expanded
-		console.log(`面板 ${index + 1} 状态:`, expanded)
-	}
+const onCollapseChange = (index: number, expanded: boolean) => {
+	if (collapseList.value[index]) collapseList.value[index].expanded = expanded
+	console.log(`面板 ${index + 1} 状态:`, expanded)
+}
 
-	const delColl = (index : number) => {
-		collapseList.value.splice(index, 1)
-	}
-	const add = () => {
-		let len = collapseList.value.length + 1
-		collapseList.value.push({
-			name: len.toString(),
-			title: '面板 ' + len,
-			content: '面板的内容，提供了额外的配置选项和使用说明。面板的内容，提供了额外的配置选项和使用说明。面板的内容，提供了额外的配置选项和使用说明。面板的内容，提供了额外的配置选项和使用说明。',
-			expanded: false
-		} as CollapseItem)
-	}
+const delColl = (index: number) => {
+	collapseList.value.splice(index, 1)
+}
+const add = () => {
+	let len = collapseList.value.length + 1
+	collapseList.value.push({
+		name: len.toString(),
+		title: '面板 ' + len,
+		content:
+			'面板的内容，提供了额外的配置选项和使用说明。面板的内容，提供了额外的配置选项和使用说明。面板的内容，提供了额外的配置选项和使用说明。面板的内容，提供了额外的配置选项和使用说明。',
+		expanded: false,
+	} as CollapseItem)
+}
 
-	const change = (event : UTSJSONObject) => {
-		console.log(event.detail);
-	}
+const change = (event: { detail: unknown }) => {
+	console.log(event.detail)
+}
 </script>
 
 <style>
-	.demo-content {
-		padding: 0;
-		background-color: transparent;
-		/* border-radius: 0; */
+.demo-content {
+	padding: 0;
+	background-color: transparent;
+	/* border-radius: 0; */
+}
 
-	}
+.custom-title {
+	display: flex;
+	align-items: center;
+	flex-direction: row;
+}
 
-	.custom-title {
-		display: flex;
-		align-items: center;
-		flex-direction: row;
-	}
+.custom-title-text {
+	font-size: 16px;
+	color: var(--k-text-color-primary, #333);
+	font-weight: bold;
+	margin-right: 8px;
+}
 
-	.custom-title-text {
-		font-size: 16px;
-		color: #333;
-		font-weight: bold;
-		margin-right: 8px;
-	}
+.custom-badge {
+	background-color: #ff4757;
+	border-radius: 10px;
+	padding: 2px 6px;
+}
 
-	.custom-badge {
-		background-color: #ff4757;
-		border-radius: 10px;
-		padding: 2px 6px;
-	}
-
-	.custom-badge-text {
-		font-size: 10px;
-		color: #fff;
-		font-weight: bold;
-	}
+.custom-badge-text {
+	font-size: 10px;
+	color: var(--k-bg-color, #ffffff);
+	font-weight: bold;
+}
 </style>

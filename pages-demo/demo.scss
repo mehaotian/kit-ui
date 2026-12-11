@@ -1,0 +1,131 @@
+@use '../uni_modules/kit-ui/components/k-button/k-button.scss';
+
+.page {
+	padding: 20px;
+	background-color: var(--k-bg-color-page, #f8fafc);
+}
+
+.page-header {
+	margin-bottom: 16px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	background-color: transparent;
+	padding: 0;
+}
+
+.page-title {
+	font-size: 22px;
+	font-weight: bold;
+	color: var(--k-text-color-primary, #111827);
+	margin-bottom: 4px;
+}
+
+.page-desc {
+	line-height: 20px;
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 20px;
+	padding: 18px;
+	border-radius: 16px;
+	border: 1px solid var(--k-border-color-light, #f3f4f6);
+	background-color: var(--k-bg-color, #ffffff);
+}
+
+.section:last-child {
+	margin-bottom: 0;
+}
+
+.section-title {
+	row-gap: 4px;
+	margin-bottom: 12px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 0;
+	margin-top: 0;
+}
+
+.title-text {
+	font-size: 16px;
+	font-weight: bold;
+	color: var(--k-text-color-primary, #111827);
+}
+
+.demo-content {
+	background-color: transparent;
+	padding: 0;
+	margin: 0;
+	box-sizing: border-box;
+	border-radius: 0;
+}
+
+.demo-content + .demo-content {
+	margin-top: 12px;
+}
+
+.demo-row {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+/* .demo-row .demo-item {
+  margin: 8px;
+  flex: 1;
+  min-width: 80px;
+} */
+
+.demo-column {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+
+/** 演示项垂直间距（包 native view，WEB/APP/MP 均生效，勿直接 margin 自定义组件） */
+.demo-stack-item {
+	width: 100%;
+	margin-bottom: 12px;
+	display: flex;
+	flex-direction: column;
+}
+
+.demo-stack-item:last-child {
+	margin-bottom: 0;
+}
+.demo-theme-controls {
+	flex-direction: row;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+
+/* #ifdef WEB */
+.demo-theme-controls {
+	column-gap: 8px;
+	row-gap: 8px;
+}
+/* #endif */
+
+/* #ifdef WEB */
+.demo-column {
+	row-gap: 12px;
+}
+.demo-column > .demo-stack-item {
+	margin-bottom: 0;
+}
+.demo-row {
+	column-gap: 12px;
+	row-gap: 12px;
+}
+.demo-tip {
+	line-height: 20px;
+	margin-top: 4px;
+}
+/* #endif */

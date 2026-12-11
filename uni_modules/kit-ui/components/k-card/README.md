@@ -1,95 +1,60 @@
-# k-card 卡片组件
+# k-card 卡片
 
-卡片组件用于承载信息，支持标题、内容、操作区域等功能。
+组合标题、副标题、内容和可选页脚的通用容器。
 
 ## 基础用法
 
 ```vue
-<k-card title="卡片标题">
-  <text>卡片内容</text>
-</k-card>
+<template>
+  <k-card title="账户信息" subtitle="最近更新" shadow>
+    <k-text text="卡片内容" />
+    <template #footer><k-button text="查看详情" plain /></template>
+  </k-card>
+  <k-card title="可点击卡片" clickable label="打开项目详情" />
+</template>
 ```
 
-## 属性
+## 使用说明
 
-| 属性名 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| title | String | '' | 卡片标题 |
-| subtitle | String | '' | 卡片副标题 |
-| bordered | Boolean | true | 是否显示边框 |
-| shadow | Boolean | false | 是否显示阴影 |
-| radius | String | 'medium' | 圆角大小，可选值：none, small, medium, large |
-| padding | String | 'medium' | 内边距大小，可选值：none, small, medium, large |
-| clickable | Boolean | false | 是否可点击 |
-| disabled | Boolean | false | 是否禁用 |
-| customStyle | String | '' | 自定义样式 |
+header 插槽替换标题区域；footer 仅在插槽存在时创建。clickable 才启用卡片激活，disabled 阻止事件。交互卡片里的按钮/链接避免重复触发行激活，复杂交互优先由内部控件承担。
 
-## 事件
+## API
 
-| 事件名 | 说明 | 回调参数 |
-| --- | --- | --- |
-| click | 点击卡片时触发（需要设置 clickable 为 true） | - |
+### Props
 
-## 插槽
+| 属性        | 类型      | 默认值     | 说明                          |
+| ----------- | --------- | ---------- | ----------------------------- |
+| title       | `string`  | `''`       | 标题文本                      |
+| subtitle    | `string`  | `''`       | 副标题文本                    |
+| bordered    | `boolean` | `true`     | 显示卡片边框                  |
+| shadow      | `boolean` | `false`    | 显示可选阴影                  |
+| radius      | `string`  | `'medium'` | small / medium / large / none |
+| padding     | `string`  | `'medium'` | small / medium / large / none |
+| clickable   | `boolean` | `false`    | 启用点击/键盘激活             |
+| disabled    | `boolean` | `false`    | 禁用用户交互                  |
+| customStyle | `string`  | `''`       | 根节点附加样式                |
+| label       | `string`  | `''`       | 可点击卡片的可访问名称        |
 
-| 插槽名 | 说明 |
-| --- | --- |
-| default | 卡片内容 |
-| header | 自定义头部内容 |
-| footer | 自定义底部内容 |
+### Events
 
-## 示例
+| 事件  | 参数（按顺序） | 说明         |
+| ----- | -------------- | ------------ |
+| click | 无             | 启用状态激活 |
 
-### 基础卡片
+### Slots
 
-```vue
-<k-card title="基础卡片" subtitle="这是一个基础卡片">
-  <text>卡片内容区域</text>
-</k-card>
-```
+| 名称    | 说明             |
+| ------- | ---------------- |
+| header  | 替换标题与副标题 |
+| default | 卡片主体         |
+| footer  | 底部内容         |
 
-### 带阴影的卡片
+## 主题与平台
 
-```vue
-<k-card title="阴影卡片" shadow>
-  <text>带阴影效果的卡片</text>
-</k-card>
-```
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-### 可点击的卡片
+## 完整示例
 
-```vue
-<k-card title="可点击卡片" clickable @click="handleClick">
-  <text>点击这个卡片</text>
-</k-card>
-```
+[正式card演示](../../../../pages-demo/card/card.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-### 自定义头部和底部
-
-```vue
-<k-card>
-  <template #header>
-    <view class="custom-header">
-      <text>自定义头部</text>
-    </view>
-  </template>
-  
-  <text>卡片内容</text>
-  
-  <template #footer>
-    <k-button type="primary" size="small">操作</k-button>
-  </template>
-</k-card>
-```
-
-### 不同圆角和内边距
-
-```vue
-<k-card title="小圆角" radius="small" padding="small">
-  <text>小圆角，小内边距</text>
-</k-card>
-
-<k-card title="大圆角" radius="large" padding="large">
-  <text>大圆角，大内边距</text>
-</k-card>
-```
+包含：基础用法、带副标题、阴影效果、无边框、圆角变体、内边距变体、可点击、禁用状态、自定义头部、底部操作、复杂内容、常用布局。

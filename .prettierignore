@@ -1,5 +1,9 @@
 node_modules/
 unpackage/
 docs/archive/
-/pages/
-/pages-demo/
+# 生成内容由 check:theme 校验
+/uni_modules/kit-ui/theme/tokens.generated.scss
+/uni_modules/kit-ui/theme/variables.scss
+
+/uni_modules/kit-ui/components/k-icon/fonts/k-icon.ts
+/uni_modules/kit-ui/components/k-icon/fonts/k-icon-base64.ts

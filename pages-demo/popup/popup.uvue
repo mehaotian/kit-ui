@@ -1,13 +1,30 @@
 <template>
 	<!-- 弹层打开时锁定页面滚动（含 WEB） -->
+	<!-- #ifndef WEB -->
 	<page-meta :page-style="'overflow:' + pageOverflow" />
-	<!-- #ifdef APP -->
-	<scroll-view style="flex: 1;">
 	<!-- #endif -->
-		<view class="page">
+	<!-- #ifdef APP -->
+	<scroll-view style="flex: 1">
+		<!-- #endif -->
+		<view class="page" :style="demoTheme.style.value">
+			<view class="demo-theme-controls"
+				><k-button
+					size="small"
+					text="跟随系统"
+					@click="demoTheme.set('auto')" /><k-button
+					size="small"
+					text="亮色"
+					@click="demoTheme.set('light')" /><k-button
+					size="small"
+					text="暗色"
+					@click="demoTheme.set('dark')"
+			/></view>
+
 			<view class="page-header">
 				<text class="page-title">k-popup 弹出层</text>
-				<text class="page-desc">遮罩 + 五方向弹出，k-overlay 为底层遮罩原语</text>
+				<text class="page-desc"
+					>遮罩 + 五方向弹出，k-overlay 为底层遮罩原语</text
+				>
 			</view>
 
 			<!-- 基础用法：bottom -->
@@ -18,7 +35,12 @@
 				</view>
 				<view class="demo-content demo-column">
 					<view class="demo-stack-item">
-						<k-button block type="primary" text="打开底部弹层" @click="bottomShow = true" />
+						<k-button
+							block
+							type="primary"
+							text="打开底部弹层"
+							@click="bottomShow = true"
+						/>
 					</view>
 				</view>
 			</view>
@@ -93,200 +115,216 @@
 				</view>
 			</view>
 		</view>
-	<!-- #ifdef APP -->
+		<!-- #ifdef APP -->
 	</scroll-view>
 	<!-- #endif -->
 
 	<!-- 弹层统一挂载在页面内容之外，避免层级与点击穿透 -->
-		<!-- 底部弹层 -->
-		<k-popup v-model:show="bottomShow" position="bottom" round>
-			<template #header>
-				<text class="popup-title">底部面板</text>
-			</template>
-			<text class="popup-text">适用于操作菜单、筛选面板等场景。</text>
-			<view class="popup-actions">
-				<k-button block type="primary" text="确定" @click="bottomShow = false" />
-			</view>
-		</k-popup>
-
-		<!-- 顶部 -->
-		<k-popup v-model:show="topShow" position="top" round>
-			<text class="popup-text">顶部通知栏样式弹层</text>
-		</k-popup>
-
-		<!-- 居中 -->
-		<k-popup v-model:show="centerShow" position="center" round closeable>
-			<text class="popup-title">居中弹窗</text>
-			<text class="popup-text">center 模式默认带缩放动画（zoom=true）。</text>
-		</k-popup>
-
-		<!-- 左侧 -->
-		<k-popup v-model:show="leftShow" position="left">
-			<text class="popup-title">左侧抽屉</text>
-			<text class="popup-text">默认宽度 280px，可通过 width 属性覆盖。</text>
-		</k-popup>
-
-		<!-- 右侧 -->
-		<k-popup v-model:show="rightShow" position="right">
-			<text class="popup-title">右侧抽屉</text>
-			<text class="popup-text">适用于筛选、设置面板。</text>
-		</k-popup>
-
-		<!-- 圆角 -->
-		<k-popup v-model:show="roundShow" position="bottom" round>
-			<text class="popup-text">round 仅在 top / bottom / center 生效。</text>
-		</k-popup>
-
-		<!-- 关闭图标 -->
-		<k-popup v-model:show="closeableShow" position="bottom" round closeable>
-			<text class="popup-text">点击右上角图标或遮罩关闭。</text>
-		</k-popup>
-
-		<!-- 无遮罩 -->
-		<k-popup v-model:show="noOverlayShow" position="center" :overlay="false">
-			<text class="popup-text">overlay=false，无遮罩层。</text>
-			<k-button block text="关闭" @click="closeNoOverlay" />
-		</k-popup>
-
-		<!-- 遮罩不可关闭 -->
-		<k-popup
-			v-model:show="maskLockShow"
-			position="center"
-			round
-			:close-on-click-overlay="false"
-			@open="appendEvent('open')"
-			@opened="appendEvent('opened')"
-			@close="appendEvent('close')"
-			@closed="appendEvent('closed')"
-			@click-overlay="appendEvent('clickOverlay')"
-		>
-			<text class="popup-title">遮罩不可关闭</text>
-			<text class="popup-text">需点击按钮关闭，用于强确认场景。</text>
-			<k-button block type="primary" text="我知道了" @click="closeMaskLock" />
-		</k-popup>
-
-		<!-- 独立 overlay：包裹在同一 fixed 根节点内，保证层级 -->
-		<view v-if="overlayShow" class="overlay-demo-root">
-			<k-overlay :show="true" :z-index="overlayDemoZIndex" @click="overlayShow = false" />
-			<view class="overlay-content" :style="'z-index:' + (overlayDemoZIndex + 1)">
-				<text class="overlay-content__text">自定义浮层内容</text>
-				<k-button size="small" text="关闭" @click="overlayShow = false" />
-			</view>
+	<!-- 底部弹层 -->
+	<k-popup v-model:show="bottomShow" position="bottom" round>
+		<template #header>
+			<text class="popup-title popup-header">底部面板</text>
+		</template>
+		<text class="popup-text">适用于操作菜单、筛选面板等场景。</text>
+		<view class="popup-actions">
+			<k-button block type="primary" text="确定" @click="bottomShow = false" />
 		</view>
+	</k-popup>
+
+	<!-- 顶部 -->
+	<k-popup v-model:show="topShow" position="top" round>
+		<text class="popup-text">顶部通知栏样式弹层</text>
+	</k-popup>
+
+	<!-- 居中 -->
+	<k-popup v-model:show="centerShow" position="center" round closeable>
+		<text class="popup-title">居中弹窗</text>
+		<text class="popup-text">center 模式默认带缩放动画（zoom=true）。</text>
+	</k-popup>
+
+	<!-- 左侧 -->
+	<k-popup v-model:show="leftShow" position="left">
+		<text class="popup-title">左侧抽屉</text>
+		<text class="popup-text">默认宽度 280px，可通过 width 属性覆盖。</text>
+	</k-popup>
+
+	<!-- 右侧 -->
+	<k-popup v-model:show="rightShow" position="right">
+		<text class="popup-title">右侧抽屉</text>
+		<text class="popup-text">适用于筛选、设置面板。</text>
+	</k-popup>
+
+	<!-- 圆角 -->
+	<k-popup v-model:show="roundShow" position="bottom" round>
+		<text class="popup-text">round 仅在 top / bottom / center 生效。</text>
+	</k-popup>
+
+	<!-- 关闭图标 -->
+	<k-popup v-model:show="closeableShow" position="bottom" round closeable>
+		<text class="popup-text">点击右上角图标或遮罩关闭。</text>
+	</k-popup>
+
+	<!-- 无遮罩 -->
+	<k-popup v-model:show="noOverlayShow" position="center" :overlay="false">
+		<text class="popup-text">overlay=false，无遮罩层。</text>
+		<k-button block text="关闭" @click="closeNoOverlay" />
+	</k-popup>
+
+	<!-- 遮罩不可关闭 -->
+	<k-popup
+		v-model:show="maskLockShow"
+		position="center"
+		round
+		:close-on-click-overlay="false"
+		@open="appendEvent('open')"
+		@opened="appendEvent('opened')"
+		@close="appendEvent('close')"
+		@closed="appendEvent('closed')"
+		@click-overlay="appendEvent('clickOverlay')"
+	>
+		<text class="popup-title">遮罩不可关闭</text>
+		<text class="popup-text">需点击按钮关闭，用于强确认场景。</text>
+		<k-button block type="primary" text="我知道了" @click="closeMaskLock" />
+	</k-popup>
+
+	<!-- 独立 overlay：包裹在同一 fixed 根节点内，保证层级 -->
+	<view v-if="overlayShow" class="overlay-demo-root">
+		<k-overlay
+			:show="true"
+			:z-index="overlayDemoZIndex"
+			@click="overlayShow = false"
+		/>
+		<view class="overlay-content" :style="'z-index:' + (overlayDemoZIndex + 1)">
+			<text class="overlay-content__text">自定义浮层内容</text>
+			<k-button size="small" text="关闭" @click="overlayShow = false" />
+		</view>
+	</view>
 </template>
 
-<script setup lang="uts">
-	import { resolvePageMetaOverflow } from '@/uni_modules/kit-ui/components/k-popup/popup-utils.uts'
-	import { Z_INDEX_POPPER } from '@/uni_modules/kit-ui/components/k-overlay/overlay-stack.uts'
+<script setup lang="ts">
+import { useDemoScrollLock } from '../demo-scroll.ts'
+import { useDemoTheme } from '../demo-theme.ts'
+const demoTheme = useDemoTheme()
+import { Z_INDEX_POPPER } from '@/uni_modules/kit-ui/components/k-overlay/overlay-stack.ts'
 
-	const overlayDemoZIndex = Z_INDEX_POPPER + 100
+const overlayDemoZIndex = Z_INDEX_POPPER + 100
 
-	const bottomShow = ref<boolean>(false)
-	const topShow = ref<boolean>(false)
-	const centerShow = ref<boolean>(false)
-	const leftShow = ref<boolean>(false)
-	const rightShow = ref<boolean>(false)
-	const roundShow = ref<boolean>(false)
-	const closeableShow = ref<boolean>(false)
-	const noOverlayShow = ref<boolean>(false)
-	const maskLockShow = ref<boolean>(false)
-	const overlayShow = ref<boolean>(false)
-	const eventLog = ref<string>('暂无')
+const bottomShow = ref<boolean>(false)
+const topShow = ref<boolean>(false)
+const centerShow = ref<boolean>(false)
+const leftShow = ref<boolean>(false)
+const rightShow = ref<boolean>(false)
+const roundShow = ref<boolean>(false)
+const closeableShow = ref<boolean>(false)
+const noOverlayShow = ref<boolean>(false)
+const maskLockShow = ref<boolean>(false)
+const overlayShow = ref<boolean>(false)
+const eventLog = ref<string>('暂无')
 
-	/**
-	 * 任一弹层打开时锁定页面滚动
-	 */
-	const anyPopupVisible = computed((): boolean => {
-		return bottomShow.value
-			|| topShow.value
-			|| centerShow.value
-			|| leftShow.value
-			|| rightShow.value
-			|| roundShow.value
-			|| closeableShow.value
-			|| noOverlayShow.value
-			|| maskLockShow.value
-			|| overlayShow.value
-	})
+/**
+ * 任一弹层打开时锁定页面滚动
+ */
+const anyPopupVisible = computed((): boolean => {
+	return (
+		bottomShow.value ||
+		topShow.value ||
+		centerShow.value ||
+		leftShow.value ||
+		rightShow.value ||
+		roundShow.value ||
+		closeableShow.value ||
+		noOverlayShow.value ||
+		maskLockShow.value ||
+		overlayShow.value
+	)
+})
 
-	const pageOverflow = computed((): string => {
-		return resolvePageMetaOverflow(anyPopupVisible.value)
-	})
+const releaseScroll = useDemoScrollLock(anyPopupVisible)
+onHide(releaseScroll.clear)
+onShow(() => releaseScroll.sync())
+const pageOverflow = computed((): string => {
+	return anyPopupVisible.value ? 'hidden' : 'visible'
+})
 
-	/**
-	 * 记录 popup 生命周期事件
-	 */
-	const appendEvent = (name: string) => {
-		const time = Date.now() % 100000
-		eventLog.value = `[${time}] ${name}`
-	}
+/**
+ * 记录 popup 生命周期事件
+ */
+const appendEvent = (name: string) => {
+	const time = Date.now() % 100000
+	eventLog.value = `[${time}] ${name}`
+}
 
-	/**
-	 * 关闭无遮罩弹层
-	 */
-	const closeNoOverlay = () => {
-		noOverlayShow.value = false
-	}
+/**
+ * 关闭无遮罩弹层
+ */
+const closeNoOverlay = () => {
+	noOverlayShow.value = false
+}
 
-	/**
-	 * 关闭遮罩不可点击弹层
-	 */
-	const closeMaskLock = () => {
-		maskLockShow.value = false
-	}
+/**
+ * 关闭遮罩不可点击弹层
+ */
+const closeMaskLock = () => {
+	maskLockShow.value = false
+}
 </script>
 
 <style lang="scss">
-	.demo-tip {
-		font-size: 12px;
-		color: var(--k-text-color-secondary, #6b7280);
-		line-height: 18px;
-	}
+.demo-tip {
+	font-size: 12px;
+	color: var(--k-text-color-secondary, #6b7280);
+	line-height: 18px;
+}
 
-	.popup-title {
-		font-size: 16px;
-		font-weight: bold;
-		color: var(--k-text-color-primary, #111827);
-		margin-bottom: 8px;
-	}
+.popup-title {
+	font-size: 16px;
+	font-weight: bold;
+	color: var(--k-text-color-primary, #111827);
+	margin-bottom: 8px;
+}
 
-	.popup-text {
-		font-size: 14px;
-		color: var(--k-text-color-secondary, #6b7280);
-		line-height: 22px;
-	}
+.popup-header {
+	padding: 20px 16px 0;
+	margin-bottom: 0;
+}
 
-	.popup-actions {
-		margin-top: 16px;
-	}
+.popup-text {
+	font-size: 14px;
+	color: var(--k-text-color-secondary, #6b7280);
+	line-height: 22px;
+}
 
-	.overlay-demo-root {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		pointer-events: auto;
-		z-index: 2100;
-	}
+.popup-actions {
+	margin-top: 16px;
+}
 
-	.overlay-content {
-		position: fixed;
-		top: 40%;
-		left: 10%;
-		right: 10%;
-		padding: 20px;
-		border-radius: 12px;
-		background-color: #ffffff;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		pointer-events: auto;
-	}
+.overlay-demo-root {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: auto;
+	z-index: 2100;
+}
 
-	.overlay-content__text {
-		font-size: 14px;
-		color: var(--k-text-color-primary, #111827);
-		margin-bottom: 12px;
-	}
+.overlay-content {
+	position: fixed;
+	top: 40%;
+	left: 10%;
+	right: 10%;
+	padding: 20px;
+	border-radius: 12px;
+	background-color: var(--k-bg-color, #ffffff);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	pointer-events: auto;
+}
+
+.overlay-content__text {
+	font-size: 14px;
+	color: var(--k-text-color-primary, #111827);
+	margin-bottom: 12px;
+}
 </style>

@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import KInput from '../../uni_modules/kit-ui/components/k-input/k-input.uvue'
+import KCell from '../../uni_modules/kit-ui/components/k-cell/k-cell.uvue'
+import KCellGroup from '../../uni_modules/kit-ui/components/k-cell-group/k-cell-group.uvue'
+import KConfig from '../../uni_modules/kit-ui/components/k-config/k-config.uvue'
+import FieldHost from '../../components/field-host.uvue'
+import type {
+	ThemeMode,
+	ThemeConfig,
+} from '../../uni_modules/kit-ui/theme/context.ts'
+const mode = ref<ThemeMode>('auto')
+const custom = ref<ThemeConfig>({})
+const basic = ref('')
+const clearable = ref('可清除')
+const password = ref('secret')
+const errorValue = ref('')
+const zero = ref('')
+const value = ref('只读可选择文本')
+const events = ref<string[]>([])
+const record = (event: string, value: string) => {
+	events.value.push(`${event}:${value}`)
+}
+const rows = ref([1, 2, 3])
+const borders = ref(true)
+const clicks = ref(0)
+const show = ref(true)
+const replace = () => {
+	custom.value = Object.keys(custom.value).length
+		? {}
+		: {
+				colorPrimary: '#be185d',
+				textColorPrimary: '#9d174d',
+				dark: { colorPrimary: '#f9a8d4', textColorPrimary: '#fce7f3' },
+			}
+}
+</script>
+<template>
+	<view class="fields-page">
+		<text class="fields-title">输入与单元格</text>
+		<view class="fields-modes"
+			><button @click="mode = 'auto'">auto</button
+			><button @click="mode = 'light'">light</button
+			><button @click="mode = 'dark'">dark</button></view
+		>
+		<button @click="replace">替换 / 恢复主题</button>
+		<button @click="show = !show">卸载 / 挂载输入</button>
+		<KConfig :mode="mode" :theme="custom">
+			<view class="fields-stack">
+				<KInput
+					class="fields-input"
+					v-if="show"
+					v-model="basic"
+					label="基础输入"
+					placeholder="基础输入"
+					@input="record('input', $event)"
+					@change="record('change', $event)"
+					@blur="record('blur', $event)"
+				/>
+				<text>基础值：{{ basic }}</text>
+				<KInput
+					class="fields-input"
+					v-model="clearable"
+					label="清除输入"
+					placeholder="清除输入"
+					clearable
+					@input="record('clear-input', $event)"
+					@clear="record('clear', '')"
+					@change="record('clear-change', $event)"
+				/>
+				<KInput
+					class="fields-input"
+					v-model="password"
+					label="密码输入"
+					type="password"
+					show-password
+				/>
+				<KInput
+					class="fields-input"
+					model-value="禁用文本"
+					label="禁用输入"
+					disabled
+				/>
+				<KInput class="fields-input" v-model="value" readonly />
+				<KInput
+					class="fields-input"
+					v-model="errorValue"
+					label="错误输入"
+					placeholder="错误输入"
+					error
+					error-message="请补全内容"
+				/>
+				<KInput
+					class="fields-input"
+					v-model="zero"
+					label="零长度"
+					placeholder="maxlength 为 0"
+					:maxlength="0"
+					show-word-limit
+				/>
+				<KInput
+					class="fields-input"
+					v-model="basic"
+					label="前后缀"
+					prefix-icon="search-line"
+					suffix-icon="mail-line"
+				/>
+				<KInput
+					class="fields-input"
+					v-model="basic"
+					size="small"
+					label="小尺寸"
+					placeholder="小尺寸"
+				/>
+				<KInput
+					class="fields-input"
+					v-model="basic"
+					size="large"
+					label="大尺寸"
+					placeholder="大尺寸"
+				/>
+				<KInput
+					class="fields-input"
+					v-model="basic"
+					label="插槽输入"
+					placeholder="插槽输入"
+					><template #prefix><text>https://</text></template
+					><template #suffix><text>.com</text></template></KInput
+				>
+				<text>事件记录：{{ events.join(' | ') }}</text>
+				<FieldHost />
+				<KCell title="单标题" />
+				<KCell title="标题与值" value="已恢复 value" />
+				<KCell
+					title="带描述"
+					label="描述独立布局"
+					right-text="右侧"
+					icon="settings-line"
+					is-link
+					@click="clicks++"
+				/>
+				<KCell title="默认插槽"><text>默认内容已渲染</text></KCell>
+				<KCell title="必填项" required />
+				<KCell title="可点击单元格" clickable @click="clicks++" />
+				<KCell title="禁用单元格" clickable disabled @click="clicks++" />
+				<text>单元格点击：{{ clicks }}</text>
+				<button @click="rows.pop()">删除末行</button>
+				<button @click="rows.push((rows[rows.length - 1] ?? 0) + 1)">
+					增加末行
+				</button>
+				<button @click="borders = !borders">切换组边框</button>
+				<KCellGroup title="动态分组" inset :border="borders"
+					><KCell
+						v-for="row in rows"
+						:key="row"
+						:title="`动态行 ${row}`"
+						value="内容"
+				/></KCellGroup>
+				<KCell title="独立边框" border />
+			</view>
+		</KConfig>
+	</view>
+</template>
+<style lang="scss">
+@use '../../uni_modules/kit-ui/theme/tokens.generated.scss' as theme;
+@include theme.k-theme(
+	'fields-page',
+	(
+		'background-color': 'bg-color-page',
+	)
+);
+@include theme.k-theme(
+	'fields-title',
+	(
+		'color': 'text-color-primary',
+	)
+);
+.fields-page {
+	padding: 20px;
+}
+.fields-title {
+	font-size: 22px;
+	margin-bottom: 16px;
+	font-weight: bold;
+}
+.fields-modes {
+	flex-direction: row;
+}
+.fields-input {
+	margin-bottom: 12px;
+}
+.fields-stack {
+	padding-top: 16px;
+}
+</style>

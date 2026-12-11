@@ -1,70 +1,8 @@
-/**
- * kit-ui 主题变量系统
- * 基于 CSS Variables 和 SCSS 变量的双重主题系统
- */
+// 由 scripts/generate-theme.mts 从 theme/tokens.ts 生成，请勿手改。
 @import './color-function.scss';
-/* ==================== 基础色彩系统 ==================== */
-
-/* 主色调 - 优雅紫蓝渐变系 */
-$k-color-primary: #6366f1 !default;        // 现代紫蓝色，低饱和度
-$k-color-primary-light: #{smart-color-variant($k-color-primary, 'light')} !default;  // 柔和浅紫
-$k-color-primary-dark: #{smart-color-variant($k-color-primary, 'dark')} !default;   // 深邃紫蓝
-$k-color-primary-gradient: linear-gradient(to bottom right, $k-color-primary, $k-color-primary-dark) !default;
-$k-color-primary-active: #4f46e5 !default;
-$k-color-primary-bg: rgba($k-color-primary, 0.1) !default;
-
-/* 功能色彩 - 自然呼吸色系 */
-$k-color-success: #10b981 !default;        // 翡翠绿，温和自然
-$k-color-success-light: #{smart-color-variant($k-color-success, 'light')} !default;  // 浅绿色，柔和成功
-$k-color-success-dark: #{smart-color-variant($k-color-success, 'dark')} !default;   // 深绿，深度成功
-$k-color-success-gradient: linear-gradient(to bottom right, $k-color-success, $k-color-success-dark) !default;
-$k-color-success-active: #0f9f72 !default;
-$k-color-success-bg: rgba($k-color-success, 0.1) !default;
-
-/* 警告色彩 - 温暖舒适系 */
-$k-color-warning: #f59e0b !default;        // 琥珀橙，温暖舒适
-$k-color-warning-light: #{smart-color-variant($k-color-warning, 'light')} !default;  // 浅黄色，柔和警告
-$k-color-warning-dark: #{smart-color-variant($k-color-warning, 'dark')} !default;   // 深橙，深度警告
-$k-color-warning-gradient: linear-gradient(to bottom right, $k-color-warning, $k-color-warning-dark) !default;
-$k-color-warning-active: #d97706 !default;
-$k-color-warning-bg: rgba($k-color-warning, 0.1) !default;
-
-/* 错误色彩 - 柔和警示系 */
-$k-color-error: #ef4444 !default;          // 珊瑚红，柔和警示
-$k-color-error-light: #{smart-color-variant($k-color-error, 'light')} !default;    // 浅红色，柔和错误
-$k-color-error-dark: #{smart-color-variant($k-color-error, 'dark')} !default;     // 深红，深度错误
-$k-color-error-gradient: linear-gradient(to bottom right, $k-color-error, $k-color-error-dark) !default;
-$k-color-error-active: #dc2626 !default;
-$k-color-error-bg: rgba($k-color-error, 0.1) !default;
-
-/* 信息色彩 - 清新淡雅系 */
-$k-color-info: #06b6d4 !default;           // 青蓝色，清新淡雅
-$k-color-info-light: #{smart-color-variant($k-color-info, 'light')} !default;     // 浅绿色，柔和信息
-$k-color-info-dark: #{smart-color-variant($k-color-info, 'dark')} !default;      // 深青蓝色，深度信息
-$k-color-info-gradient: linear-gradient(to bottom right, $k-color-info, $k-color-info-dark) !default;
-$k-color-info-active: #0891b2 !default;
-$k-color-info-bg: rgba($k-color-info, 0.1) !default;
-
-/* 渐变色彩组合 */
-$k-gradient-primary: linear-gradient(to bottom, #7f8cff, #5d6bf4) !default;
-$k-gradient-success: linear-gradient(to bottom, #47cf95, #2bb67d) !default;
-$k-gradient-warning: linear-gradient(to bottom, #f9c04f, #f2a42a) !default;
-$k-gradient-error: linear-gradient(to bottom, #ff6f87, #f2526b) !default;
-$k-gradient-info: linear-gradient(to bottom, #46cde3, #26afcd) !default;
-
-/* 渐变按下态色彩 */
-$k-gradient-primary-active: linear-gradient(to bottom, #7380f9, #5562e8) !default;
-$k-gradient-success-active: linear-gradient(to bottom, #39c68d, #25a870) !default;
-$k-gradient-warning-active: linear-gradient(to bottom, #f3b03f, #e59419) !default;
-$k-gradient-error-active: linear-gradient(to bottom, #f8647d, #e8455f) !default;
-$k-gradient-info-active: linear-gradient(to bottom, #36bddb, #219fbd) !default;
-
-/* 中性色彩 */
 $k-color-white: #ffffff !default;
 $k-color-black: #000000 !default;
 $k-color-transparent: transparent !default;
-
-/* 主色色阶 */
 $k-color-primary-50: #eef2ff !default;
 $k-color-primary-100: #e0e7ff !default;
 $k-color-primary-200: #c7d2fe !default;
@@ -75,8 +13,6 @@ $k-color-primary-600: #4f46e5 !default;
 $k-color-primary-700: #4338ca !default;
 $k-color-primary-800: #3730a3 !default;
 $k-color-primary-900: #312e81 !default;
-
-/* 成功色色阶（500 对齐语义色 #10b981） */
 $k-color-success-50: #ecfdf5 !default;
 $k-color-success-100: #d1fae5 !default;
 $k-color-success-200: #a7f3d0 !default;
@@ -87,8 +23,6 @@ $k-color-success-600: #059669 !default;
 $k-color-success-700: #047857 !default;
 $k-color-success-800: #065f46 !default;
 $k-color-success-900: #064e3b !default;
-
-/* 警告色色阶 */
 $k-color-warning-50: #fffbeb !default;
 $k-color-warning-100: #fef3c7 !default;
 $k-color-warning-200: #fde68a !default;
@@ -99,8 +33,6 @@ $k-color-warning-600: #d97706 !default;
 $k-color-warning-700: #b45309 !default;
 $k-color-warning-800: #92400e !default;
 $k-color-warning-900: #78350f !default;
-
-/* 错误色色阶（500 对齐语义色 #ef4444） */
 $k-color-error-50: #fef2f2 !default;
 $k-color-error-100: #fee2e2 !default;
 $k-color-error-200: #fecaca !default;
@@ -111,8 +43,6 @@ $k-color-error-600: #dc2626 !default;
 $k-color-error-700: #b91c1c !default;
 $k-color-error-800: #991b1b !default;
 $k-color-error-900: #7f1d1d !default;
-
-/* 信息色色阶（500 对齐语义色 #06b6d4） */
 $k-color-info-50: #ecfeff !default;
 $k-color-info-100: #cffafe !default;
 $k-color-info-200: #a5f3fc !default;
@@ -123,74 +53,33 @@ $k-color-info-600: #0891b2 !default;
 $k-color-info-700: #0e7490 !default;
 $k-color-info-800: #155e75 !default;
 $k-color-info-900: #164e63 !default;
-
-
-
-/* 灰度色阶 */
-$k-color-gray-50: #fafbfc !default;   // 云白色，极致纯净
-$k-color-gray-100: #f7f8fa !default; // 晨雾色，轻盈透明
-$k-color-gray-200: #f1f3f5 !default; // 月光色，柔和宁静
-$k-color-gray-300: #e9ecef !default; // 薄雾色，优雅分界
-$k-color-gray-400: #ced4da !default; // 石墨色，温和中性
-$k-color-gray-500: #adb5bd !default; // 银灰色，平衡稳重
-$k-color-gray-600: #6c757d !default; // 暮色灰，深度内敛
-$k-color-gray-700: #495057 !default; // 炭墨色，沉稳大气
-$k-color-gray-800: #343a40 !default; // 夜幕色，神秘深邃
-$k-color-gray-900: #212529 !default; // 墨黑色，极致深沉
-
-/* ==================== 语义化颜色 ==================== */
-
-/* 文本颜色 - 层次分明的阅读体验 */
-$k-text-color-primary: #1f2937 !default;     // 深灰蓝，主要文本
-$k-text-color-secondary: #4b5563 !default;   // 中灰色，次要文本
-$k-text-color-tertiary: #6b7280 !default;    // 浅灰色，辅助文本
-$k-text-color-quaternary: #9ca3af !default;  // 极浅灰，提示文本
-$k-text-color-inverse: #ffffff !default;     // 反色文本
-$k-text-color-placeholder: #d1d5db !default; // 占位符文本
-$k-text-color-disabled: #d1d5db !default;    // 禁用文本
-
-/* 背景颜色 - 简约留白设计 */
-$k-bg-color: #ffffff !default;                    // 纯白背景
-$k-bg-color-page: #fafbfc !default;               // 页面背景，微妙灰调
-$k-bg-color-overlay: rgba(15, 23, 42, 0.6) !default;  // 遮罩层，深蓝调
-$k-bg-color-mask: rgba(15, 23, 42, 0.3) !default;     // 蒙版层，轻透明
-$k-bg-color-disabled: #f8fafc !default;           // 禁用背景
-$k-bg-color-hover: rgba(99, 102, 241, 0.04) !default; // 悬停背景
-$k-bg-color-active: rgba(99, 102, 241, 0.08) !default; // 激活背景
-
-/* 边框颜色 - 新拟态光影效果 */
-$k-border-color: #e5e7eb !default;           // 主边框色
-$k-border-color-light: #f3f4f6 !default;    // 浅边框色
-$k-border-color-lighter: #f9fafb !default;  // 极浅边框色
-$k-border-color-dark: #d1d5db !default;     // 深边框色
-$k-border-color-darker: #9ca3af !default;   // 极深边框色
-
-/* ==================== 尺寸系统 ==================== */
-
-/* 字体大小 */
-$k-font-size-xs: 10px !default;
-$k-font-size-sm: 12px !default;
+$k-color-gray-50: #f8fafc !default;
+$k-color-gray-100: #f1f5f9 !default;
+$k-color-gray-200: #e2e8f0 !default;
+$k-color-gray-300: #cbd5e1 !default;
+$k-color-gray-400: #94a3b8 !default;
+$k-color-gray-500: #64748b !default;
+$k-color-gray-600: #475569 !default;
+$k-color-gray-700: #334155 !default;
+$k-color-gray-800: #1e293b !default;
+$k-color-gray-900: #0f172a !default;
+$k-font-size-xs: 12px !default;
+$k-font-size-sm: 13px !default;
 $k-font-size-base: 14px !default;
 $k-font-size-md: 16px !default;
 $k-font-size-lg: 18px !default;
 $k-font-size-xl: 20px !default;
 $k-font-size-xxl: 24px !default;
-
-/* 字体粗细 */
 $k-font-weight-light: normal !default;
 $k-font-weight-normal: 400 !default;
 $k-font-weight-medium: bold !default;
 $k-font-weight-semibold: 700 !default;
 $k-font-weight-bold: 700 !default;
-
-/* 行高 */
 $k-line-height-xs: 1.2 !default;
 $k-line-height-sm: 1.4 !default;
 $k-line-height-base: 1.5 !default;
 $k-line-height-lg: 1.6 !default;
 $k-line-height-xl: 1.8 !default;
-
-/* 间距系统 */
 $k-spacing-xs: 4px !default;
 $k-spacing-sm: 8px !default;
 $k-spacing-base: 12px !default;
@@ -198,8 +87,6 @@ $k-spacing-md: 16px !default;
 $k-spacing-lg: 20px !default;
 $k-spacing-xl: 24px !default;
 $k-spacing-xxl: 32px !default;
-
-/* 圆角 */
 $k-border-radius-xs: 2px !default;
 $k-border-radius-sm: 4px !default;
 $k-border-radius-base: 6px !default;
@@ -208,90 +95,107 @@ $k-border-radius-lg: 12px !default;
 $k-border-radius-xl: 16px !default;
 $k-border-radius-round: 50% !default;
 $k-border-radius-circle: 50% !default;
-
-/* 边框宽度 */
 $k-border-width-base: 1px !default;
 $k-border-width-thick: 2px !default;
-
-/* 阴影系统 - 新拟态光影设计 */
-$k-box-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05) !default;                                    // 极轻阴影
-$k-box-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06) !default;     // 轻微阴影
-$k-box-shadow-base: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !default; // 基础阴影
-$k-box-shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !default;  // 中等阴影
-$k-box-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !default; // 大阴影
-$k-box-shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !default;                           // 超大阴影
-
-/* 新拟态阴影 - 内凹外凸效果 */
-$k-shadow-neumorphism-raised: 6px 6px 12px rgba(163, 177, 198, 0.6), -6px -6px 12px rgba(255, 255, 255, 0.5) !default;
-$k-shadow-neumorphism-inset: inset 6px 6px 12px rgba(163, 177, 198, 0.6), inset -6px -6px 12px rgba(255, 255, 255, 0.5) !default;
-$k-shadow-neumorphism-flat: 3px 3px 6px rgba(163, 177, 198, 0.4), -3px -3px 6px rgba(255, 255, 255, 0.3) !default;
-
-/* 彩色阴影 - 品牌色光晕 */
+$k-box-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05) !default;
+$k-box-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06) !default;
+$k-box-shadow-base: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !default;
+$k-box-shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !default;
+$k-box-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !default;
+$k-box-shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !default;
 $k-shadow-primary: 0 8px 25px rgba(99, 102, 241, 0.15) !default;
 $k-shadow-success: 0 8px 25px rgba(16, 185, 129, 0.15) !default;
 $k-shadow-warning: 0 8px 25px rgba(245, 158, 11, 0.15) !default;
 $k-shadow-error: 0 8px 25px rgba(239, 68, 68, 0.15) !default;
-
-/* ==================== 动画系统 ==================== */
-
-/* 动画时长 */
 $k-transition-duration-fast: 0.2s !default;
 $k-transition-duration-base: 0.3s !default;
 $k-transition-duration-slow: 0.5s !default;
-
-/* 动画曲线 */
 $k-transition-timing-function-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1) !default;
 $k-transition-timing-function-ease-out: cubic-bezier(0.23, 1, 0.32, 1) !default;
 $k-transition-timing-function-ease-in: cubic-bezier(0.755, 0.05, 0.855, 0.06) !default;
-
-/* 常用动画 */
-$k-transition-all: all $k-transition-duration-base $k-transition-timing-function-ease-in-out !default;
-$k-transition-fade: opacity $k-transition-duration-base $k-transition-timing-function-ease-in-out !default;
-$k-transition-color: color $k-transition-duration-fast $k-transition-timing-function-ease-in-out !default;
-
-/* ==================== 组件尺寸 ==================== */
-
-/* 组件高度 */
+$k-transition-all: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) !default;
+$k-transition-fade: opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) !default;
+$k-transition-color: color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1) !default;
 $k-component-size-xs: 24px !default;
 $k-component-size-sm: 32px !default;
 $k-component-size-base: 40px !default;
 $k-component-size-md: 48px !default;
 $k-component-size-lg: 56px !default;
 $k-component-size-xl: 64px !default;
-
-/* Z-index 层级 */
 $k-z-index-normal: 1 !default;
 $k-z-index-top: 1000 !default;
 $k-z-index-popper: 2000 !default;
 $k-z-index-toast: 3000 !default;
 $k-z-index-modal: 4000 !default;
 $k-z-index-loading: 5000 !default;
+$k-color-primary: #4f46e5 !default;
+$k-color-primary-light: #6366f1 !default;
+$k-color-primary-dark: #4338ca !default;
+$k-color-primary-gradient: linear-gradient(to bottom, #4f46e5, #4338ca) !default;
+$k-color-primary-active: #4338ca !default;
+$k-color-primary-bg: #eef2ff !default;
+$k-color-success: #047857 !default;
+$k-color-success-light: #10b981 !default;
+$k-color-success-dark: #065f46 !default;
+$k-color-success-gradient: linear-gradient(to bottom, #047857, #065f46) !default;
+$k-color-success-active: #065f46 !default;
+$k-color-success-bg: #ecfdf5 !default;
+$k-color-warning: #92400e !default;
+$k-color-warning-light: #f59e0b !default;
+$k-color-warning-dark: #78350f !default;
+$k-color-warning-gradient: linear-gradient(to bottom, #92400e, #78350f) !default;
+$k-color-warning-active: #78350f !default;
+$k-color-warning-bg: #fffbeb !default;
+$k-color-error: #dc2626 !default;
+$k-color-error-light: #ef4444 !default;
+$k-color-error-dark: #b91c1c !default;
+$k-color-error-gradient: linear-gradient(to bottom, #dc2626, #b91c1c) !default;
+$k-color-error-active: #b91c1c !default;
+$k-color-error-bg: #fef2f2 !default;
+$k-color-info: #0e7490 !default;
+$k-color-info-light: #06b6d4 !default;
+$k-color-info-dark: #155e75 !default;
+$k-color-info-gradient: linear-gradient(to bottom, #0e7490, #155e75) !default;
+$k-color-info-active: #155e75 !default;
+$k-color-info-bg: #ecfeff !default;
+$k-gradient-primary: linear-gradient(to bottom, #4f46e5, #4338ca) !default;
+$k-gradient-success: linear-gradient(to bottom, #047857, #065f46) !default;
+$k-gradient-warning: linear-gradient(to bottom, #92400e, #78350f) !default;
+$k-gradient-error: linear-gradient(to bottom, #dc2626, #b91c1c) !default;
+$k-gradient-info: linear-gradient(to bottom, #0e7490, #155e75) !default;
+$k-gradient-primary-active: linear-gradient(to bottom, #4338ca, #3730a3) !default;
+$k-gradient-success-active: linear-gradient(to bottom, #065f46, #064e3b) !default;
+$k-gradient-warning-active: linear-gradient(to bottom, #78350f, #78350f) !default;
+$k-gradient-error-active: linear-gradient(to bottom, #b91c1c, #991b1b) !default;
+$k-gradient-info-active: linear-gradient(to bottom, #155e75, #164e63) !default;
+$k-text-color-primary: #0f172a !default;
+$k-text-color-secondary: #475569 !default;
+$k-text-color-tertiary: #64748b !default;
+$k-text-color-quaternary: #64748b !default;
+$k-text-color-inverse: #ffffff !default;
+$k-text-color-placeholder: #64748b !default;
+$k-text-color-disabled: #94a3b8 !default;
+$k-bg-color: #ffffff !default;
+$k-bg-color-page: #f8fafc !default;
+$k-bg-color-overlay: rgba(15, 23, 42, 0.6) !default;
+$k-bg-color-mask: rgba(15, 23, 42, 0.3) !default;
+$k-bg-color-disabled: #f1f5f9 !default;
+$k-bg-color-hover: rgba(99, 102, 241, 0.04) !default;
+$k-bg-color-active: rgba(99, 102, 241, 0.08) !default;
+$k-border-color: #e2e8f0 !default;
+$k-border-color-light: #f1f5f9 !default;
+$k-border-color-lighter: #f8fafc !default;
+$k-border-color-dark: #cbd5e1 !default;
+$k-border-color-darker: #64748b !default;
+$k-shadow-neumorphism-raised: 6px 6px 12px rgba(163, 177, 198, 0.6), -6px -6px 12px rgba(255, 255, 255, 0.5) !default;
+$k-shadow-neumorphism-inset: inset 6px 6px 12px rgba(163, 177, 198, 0.6), inset -6px -6px 12px rgba(255, 255, 255, 0.5) !default;
+$k-shadow-neumorphism-flat: 3px 3px 6px rgba(163, 177, 198, 0.4), -3px -3px 6px rgba(255, 255, 255, 0.3) !default;
+$k-color-on-primary: #ffffff !default;
+$k-color-on-success: #ffffff !default;
+$k-color-on-warning: #ffffff !default;
+$k-color-on-error: #ffffff !default;
+$k-color-on-info: #ffffff !default;
 
-/* ==================== 暗色主题变量 ==================== */
-
-/* 暗色主题文本颜色 - 温润夜色系 */
-$k-dark-text-color-primary: #f8fafc !default;     // 月光白，主要文本
-$k-dark-text-color-secondary: #e2e8f0 !default;   // 星光银，次要文本
-$k-dark-text-color-tertiary: #cbd5e1 !default;    // 晨曦灰，辅助文本
-$k-dark-text-color-quaternary: #94a3b8 !default;  // 暮光蓝，提示文本
-
-/* 暗色主题背景颜色 - 深邃空间感 */
-$k-dark-bg-color: #0f172a !default;                    // 深空蓝，主背景
-$k-dark-bg-color-page: #020617 !default;               // 宇宙黑，页面背景
-$k-dark-bg-color-overlay: rgba(15, 23, 42, 0.9) !default;   // 深蓝遮罩
-$k-dark-bg-color-mask: rgba(15, 23, 42, 0.6) !default;      // 轻透蒙版
-$k-dark-bg-color-disabled: #1e293b !default;           // 禁用背景
-$k-dark-bg-color-hover: rgba(99, 102, 241, 0.1) !default;   // 悬停背景
-$k-dark-bg-color-active: rgba(99, 102, 241, 0.15) !default; // 激活背景
-
-/* 暗色主题边框颜色 - 柔和分界线 */
-$k-dark-border-color: #334155 !default;           // 主边框色
-$k-dark-border-color-light: #1e293b !default;     // 浅边框色
-$k-dark-border-color-lighter: #0f172a !default;   // 极浅边框色
-$k-dark-border-color-dark: #475569 !default;      // 深边框色
-$k-dark-border-color-darker: #64748b !default;    // 极深边框色
-
-/* 暗色主题阴影 - 深邃光影 */
 $k-dark-shadow-neumorphism-raised: 6px 6px 12px rgba(2, 6, 23, 0.8), -6px -6px 12px rgba(30, 41, 59, 0.3) !default;
 $k-dark-shadow-neumorphism-inset: inset 6px 6px 12px rgba(2, 6, 23, 0.8), inset -6px -6px 12px rgba(30, 41, 59, 0.3) !default;
 $k-dark-shadow-neumorphism-flat: 3px 3px 6px rgba(2, 6, 23, 0.6), -3px -3px 6px rgba(30, 41, 59, 0.2) !default;

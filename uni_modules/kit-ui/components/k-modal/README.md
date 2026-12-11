@@ -1,127 +1,100 @@
-# k-modal 模态框
+# k-modal 对话框
 
-基于 `<k-popup position="center">` 的对话框语义层，预设标题、内容与确认/取消按钮，不 fork 弹层动画。
+用于需要用户确认的短内容，提供确认、取消及异步关闭拦截。
 
 ## 基础用法
 
 ```vue
-<k-modal
-  v-model:show="show"
-  title="提示"
-  content="确认删除该记录吗？"
-  @confirm="onConfirm"
-/>
-```
-
-## Props
-
-| 属性 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| show / v-model:show | 是否显示 | `boolean` | `false` |
-| title | 标题 | `string` | `''` |
-| content | 内容文案 | `string` | `''` |
-| showCancelButton | 显示取消按钮 | `boolean` | `true` |
-| showConfirmButton | 显示确认按钮 | `boolean` | `true` |
-| confirmText | 确认按钮文案 | `string` | `'确定'` |
-| cancelText | 取消按钮文案 | `string` | `'取消'` |
-| confirmType | 确认按钮类型 | `string` | `'primary'` |
-| cancelType | 取消按钮类型 | `string` | `'default'` |
-| confirmDisabled | 禁用确认按钮 | `boolean` | `false` |
-| confirmLoading | 确认按钮 loading（手动控制） | `boolean` | `false` |
-| closeOnClickOverlay | 点击遮罩是否关闭 | `boolean` | `false` |
-| beforeClose | 关闭拦截，见下文 | `(action) => boolean \| Promise<boolean>` | — |
-| duration | 动画时长 ms | `number` | `300` |
-| overlayOpacity | 遮罩透明度 | `number` | `0.5` |
-| width | 弹层宽度 | `string` | `''` |
-| lazyRender | 懒渲染 | `boolean` | `true` |
-| destroyOnClose | 关闭后销毁 | `boolean` | `false` |
-| zIndex | 层级，`0` 自动分配 | `number` | `0` |
-
-### beforeClose
-
-`action`：`confirm` | `cancel` | `overlay`
-
-| 返回值 | 行为 |
-| --- | --- |
-| `true` / `null` / 未返回 | 允许关闭，并 emit 对应事件（overlay 除外，见 Events） |
-| `false` | 阻止关闭，`show` 不变 |
-| `Promise<true>` | 异步结束后关闭；**全程锁定底部按钮** |
-| `Promise<false>` | 异步结束后仍保持打开 |
-
-异步 `confirm` 时：确认按钮自动 `loading` + 禁用；取消按钮同步禁用。
-
-同步示例：
-
-```uts
-function handleBeforeClose(action: string): boolean {
-  if (action == 'confirm' && !agreeChecked.value) {
-    return false
+<script setup lang="ts">
+import { ref } from 'vue'
+const show = ref(false)
+const beforeClose = async (reason: string) => {
+  if (reason === 'confirm') {
+    /* 在此校验或保存；失败返回 false */
   }
   return true
 }
+</script>
+<template>
+  <k-button text="删除记录" @click="show = true" />
+  <k-modal
+    v-model:show="show"
+    title="确认删除"
+    content="删除后无法恢复"
+    :before-close="beforeClose"
+    confirm-type="danger"
+  />
+</template>
 ```
 
-异步示例：
+## 使用说明
 
-```uts
-function handleAsyncClose(action: string): boolean | Promise<boolean> {
-  if (action != 'confirm') return true
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(true), 1500)
-  })
-}
-```
+beforeClose 接收 confirm / cancel / overlay，允许同步/异步返回。守卫仅调用一次，返回 false、异常或拒绝阻止关闭与成功动作事件。等待中显示确认加载并锁住关闭；confirmLoading 也锁住所有关闭动作。confirmDisabled 只禁用确认。
 
-## Events
+默认宽 320px，最大不超视口。自定义 footer 后由应用负责按钮行为。弹层生命周期、挂载和平台限制继承 [Popup](../k-popup/README.md)。
 
-| 事件 | 说明 |
-| --- | --- |
-| update:show | v-model 同步 |
-| open / opened | 打开前 / 动画结束 |
-| close / closed | 关闭前 / 动画结束 |
-| confirm | 点击确定且允许关闭 |
-| cancel | 点击取消且允许关闭 |
-| clickOverlay | 点击遮罩（不论是否关闭） |
+## API
 
-> `overlay` 动作关闭时 **不** emit `confirm` / `cancel`。
+### Props
 
-## Slots
+| 属性                | 类型                 | 默认值      | 说明                                                                |
+| ------------------- | -------------------- | ----------- | ------------------------------------------------------------------- |
+| show                | `boolean`            | `false`     | 受控显隐状态                                                        |
+| title               | `string`             | `''`        | 标题文本                                                            |
+| content             | `string`             | `''`        | 正文文本                                                            |
+| showCancelButton    | `boolean`            | `true`      | 显示取消按钮                                                        |
+| showConfirmButton   | `boolean`            | `true`      | 显示确认按钮                                                        |
+| confirmText         | `string`             | `'确定'`    | 确认按钮文案                                                        |
+| cancelText          | `string`             | `'取消'`    | 取消按钮文案                                                        |
+| confirmType         | `string`             | `'primary'` | 确认按钮语义类型，同 Button                                         |
+| cancelType          | `string`             | `'default'` | 取消按钮语义类型，同 Button                                         |
+| confirmDisabled     | `boolean`            | `false`     | 禁用确认按钮                                                        |
+| confirmLoading      | `boolean`            | `false`     | 确认加载并锁住全部关闭动作                                          |
+| closeOnClickOverlay | `boolean`            | `false`     | 点击遮罩请求关闭                                                    |
+| beforeClose         | `BeforeCloseHandler` | 未指定      | (confirm / cancel / overlay) → boolean / void / null 或对应 Promise |
+| duration            | `number`             | `300`       | 过渡时长，毫秒                                                      |
+| overlayOpacity      | `number`             | `0.5`       | 遮罩透明度，范围 0–1                                                |
+| width               | `string`             | `''`        | 缺省 320px，最大不超视口                                            |
+| lazyRender          | `boolean`            | `true`      | 首次打开时挂载内容                                                  |
+| destroyOnClose      | `boolean`            | `false`     | 关闭后销毁内容                                                      |
+| zIndex              | `number`             | `0`         | 显式层级；0 使用自动层级                                            |
 
-| 插槽 | 说明 |
-| --- | --- |
-| default | 自定义内容区 |
-| title | 自定义标题 |
+类型定义与值域以 [k-modal.uvue](../k-modal/k-modal.uvue) 的 Props 为准；关联类型从同目录 TS 文件或对应依赖导入。
 
-## Expose
+### Events
 
-| 方法 | 说明 |
-| --- | --- |
-| open() | 打开 |
-| close() | 关闭（**不经过 beforeClose**，与 `v-model=false` 一致） |
+| 事件         | 参数（按顺序）   | 说明                         |
+| ------------ | ---------------- | ---------------------------- |
+| update:show  | `value: boolean` | 显隐状态更新请求             |
+| open         | 无               | 开始打开                     |
+| opened       | 无               | 打开过渡结束                 |
+| close        | 无               | 开始关闭                     |
+| closed       | 无               | 关闭过渡结束                 |
+| confirm      | 无               | 守卫允许确认并请求关闭后派发 |
+| cancel       | 无               | 守卫允许取消并请求关闭后派发 |
+| clickOverlay | 无               | 点击遮罩时派发               |
 
-## 与 k-popup 的配合
+### Slots
 
-modal 固定传入：
+| 名称    | 说明             |
+| ------- | ---------------- |
+| title   | 替换标题         |
+| default | 替换 content     |
+| footer  | 替换全部底部操作 |
 
-- `body-padding="0"` — 内边距由 modal 区块自行控制
-- `:default-safe-area="false"` — 避免 center 模式底部 safe-area 空隙过大
-- `:close-on-click-overlay="false"` — 遮罩关闭由 modal 层 `beforeClose` 统一处理
+### 实例方法
 
-## 层级
+| 方法    | 返回值 | 说明                   |
+| ------- | ------ | ---------------------- |
+| open()  | void   | 请求打开               |
+| close() | void   | 外部关闭请求，绕过守卫 |
 
-- 语义基准 `Z_INDEX_MODAL (4000)`，实际值由 `nextZIndex` 全局单调分配
-- 每个打开周期仅 `nextZIndex` 一次（`ensureZIndexOnce`）
+## 主题与平台
 
-## 与 k-toast 同屏
+默认跟随宿主亮暗模式，可通过 [Config](../k-config/README.md) 设置局部 light/dark/auto 与令牌覆盖。自定义颜色需同时考虑前景与背景对比度。各端编译、运行及尚未验证的能力见 [平台支持矩阵](../../../../docs/平台支持矩阵.md)。
 
-- toast 后开时会叠在 modal 之上（见 `overlay-stack.uts`）
-- modal 未关时更新 toast 内容：只改 toast 的 message/type，勿关 modal
+## 完整示例
 
-## 页面滚动
+[正式modal演示](../../../../pages-demo/modal/modal.uvue) 保留原使用场景并迁移为 TS，可在 Web 回归工程的同路径访问。
 
-配合 `page-meta` + `resolvePageMetaOverflow`，参见 `pages/modal/modal.uvue`。
-
-## 注意事项
-
-- 打开期间 `title` / `content` 响应式更新，不重播 popup 动画
-- APP 端改动后需全量运行，不单靠 HMR
+包含：基础用法、状态用法、关闭拦截、组合链路、边界用法。
